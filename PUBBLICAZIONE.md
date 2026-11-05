@@ -1,3 +1,9 @@
+# Pubblicazione — 1.3.12
+
+Pacchetto completo con righello A–B temporaneo. Seguire LEGGIMI_CARICAMENTO_UNICO.md e README_RELEASE_1.3.12.md. La consegna non pubblica il sito; versione attesa dopo il caricamento: **1.3.12 · LIVE**. Nessuna migrazione server richiesta.
+
+## Documentazione precedente
+
 # Pubblicazione — pacchetto completo 1.3.11
 
 Usare lo ZIP 1.3.11 e seguire [LEGGIMI_CARICAMENTO_UNICO.md](LEGGIMI_CARICAMENTO_UNICO.md). Il backend Media privato è attivato sull’istanza LIVE; nessuna nuova attivazione manuale è richiesta per Media. La pubblicazione del sito statico resta il caricamento dell’intero archivio.

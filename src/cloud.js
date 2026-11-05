@@ -1,5 +1,5 @@
-import { projectPayloadToArchiveItem, projectPayloadToState, toProjectRow, toSessionRow, toVisitorRow } from './backend.js?v=1.3.11';
-import { mergeLocalProjects } from './local-projects.js?v=1.3.11';
+import { projectPayloadToArchiveItem, projectPayloadToState, toProjectRow, toSessionRow, toVisitorRow } from './backend.js?v=1.3.12';
+import { mergeLocalProjects } from './local-projects.js?v=1.3.12';
 import { buildResumeUrl, newResumeToken, sha256Hex } from './resume.js';
 
 function projectHasGeometry(project) {

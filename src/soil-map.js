@@ -40,7 +40,7 @@ export function createSoilMapController({map,fetchImpl=globalThis.fetch,onStatus
     return read(url,signal,options);
   }
   async function inspect(event){
-    if(!active||!event?.point)return null;
+    if(!active||!event?.point||event.rulerMeasurement)return null;
     controller?.abort();controller=new AbortController();const current=++sequence;
     try{const coordinate=event.lngLat?[event.lngLat.lng,event.lngLat.lat]:map.unproject?.(event.point)?.toArray?.();const result=coordinate?await queryCoordinate(coordinate,controller.signal):await query(event.point,controller.signal);if(current!==sequence)return null;onObservation(result,layer);onStatus(result?.description??'Dato pedologico non disponibile nel punto selezionato.');return result;}
     catch(error){if(current===sequence&&error.name!=='AbortError'){onObservation(null,layer);onStatus('Dati del suolo temporaneamente non disponibili');}return null;}

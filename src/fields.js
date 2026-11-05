@@ -1,4 +1,4 @@
-import {hydrateTerrainRows} from './terrain-row-mirror.js?v=1.3.11';
+import {hydrateTerrainRows} from './terrain-row-mirror.js?v=1.3.12';
 import {normalizeCadastralReferences} from './cadastral-references.js?v=55.7';
 import {normalizeSoilProfile} from './soil.js?v=55.1';
 

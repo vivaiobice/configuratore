@@ -1,14 +1,14 @@
-import {nativeDirectionalServiceTerms} from './terrain-directional-certificate.js?v=1.3.11';
-import {readExactNativeDomainAreaTerms} from './terrain-contour-domain-owner.js?v=1.3.11';
+import {nativeDirectionalServiceTerms} from './terrain-directional-certificate.js?v=1.3.12';
+import {readExactNativeDomainAreaTerms} from './terrain-contour-domain-owner.js?v=1.3.12';
 import {
   createTerrainBudget
 }
-from './terrain-budget.js?v=1.3.11';
+from './terrain-budget.js?v=1.3.12';
 import {
   fromUTM,
   toUTM
 }
-from './coordinate-system.js?v=1.3.11';
+from './coordinate-system.js?v=1.3.12';
 import {
   Q,
   rationalSquareRoot,
@@ -34,27 +34,27 @@ import {
   nextUp,
   nextDown
 }
-from './terrain-exact.js?v=1.3.11';
-import {SOURCE_DOMAIN_AXIS_CONVENTION,SOURCE_PARAMETER_OPERATION,resolveSourceAxis} from './terrain-axis-geometry.js?v=1.3.11';
-import {FINITE_POLYLINE_AXIS_CONVENTION,POLYLINE_SOURCE_PARAMETER_OPERATION,validFinitePolylineSourceAxisSchema} from './terrain-polyline-source.js?v=1.3.11';
+from './terrain-exact.js?v=1.3.12';
+import {SOURCE_DOMAIN_AXIS_CONVENTION,SOURCE_PARAMETER_OPERATION,resolveSourceAxis} from './terrain-axis-geometry.js?v=1.3.12';
+import {FINITE_POLYLINE_AXIS_CONVENTION,POLYLINE_SOURCE_PARAMETER_OPERATION,validFinitePolylineSourceAxisSchema} from './terrain-polyline-source.js?v=1.3.12';
 import {
   axisPieces
 }
-from './terrain-surface-flow.js?v=1.3.11';
+from './terrain-surface-flow.js?v=1.3.12';
 import {
   certifyContourElevation
 }
-from './terrain-contour-validation.js?v=1.3.11';
+from './terrain-contour-validation.js?v=1.3.12';
 import {
   createAlgebraicField
 }
-from './terrain-algebraic.js?v=1.3.11';
-import {canonicalCutDomainScope} from './terrain-canonical-domain.js?v=1.3.11';
+from './terrain-algebraic.js?v=1.3.12';
+import {canonicalCutDomainScope} from './terrain-canonical-domain.js?v=1.3.12';
 import {
   createBandKernel,
   traceBandBundles
 }
-from './terrain-geodesic-flow.js?v=1.3.11';
+from './terrain-geodesic-flow.js?v=1.3.12';
 /** Compare an outward binary64 enclosure to exact binary-input thresholds.
  * Adding the ceiling in floating point first could admit an extra ULP. */
 export function widthBoundsWithin(bounds,centerM) {

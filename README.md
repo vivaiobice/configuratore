@@ -1,3 +1,9 @@
+# Vivai Obice — piattaforma completa 1.3.12
+
+Nuovo righello temporaneo A–B sulla mappa desktop/mobile. Uso e caricamento in README_RELEASE_1.3.12.md; verifiche in QA_RELEASE_1.3.12.md. Versione coordinata **1.3.12 · LIVE**.
+
+## Documentazione precedente
+
 # Vivai Obice — piattaforma completa 1.3.11
 
 Configuratore, Conteggi, PDF e amministrazione nello stesso ZIP. Versione coordinata **1.3.11 · LIVE**. Questa release aggiunge Media privati per campo e aggiorna l’interfaccia mobile.

@@ -1,8 +1,8 @@
-import {serializeTerrainSnapshot,assertTerrainWireFieldBudget} from './terrain-serialization.js?v=1.3.11';
+import {serializeTerrainSnapshot,assertTerrainWireFieldBudget} from './terrain-serialization.js?v=1.3.12';
 const KEY='vivai-obice:configuratore:projects:v1';
-import {migrateProjectArchive} from './local-migrations.js?v=1.3.11';
+import {migrateProjectArchive} from './local-migrations.js?v=1.3.12';
 import {ownerStorageKey} from './local-owner-scope.js';
-import {APP_CONFIG} from './config.js?v=1.3.11';
+import {APP_CONFIG} from './config.js?v=1.3.12';
 const archiveKey=()=>ownerStorageKey(KEY,APP_CONFIG.environment);
 export function readLocalProjects(storage){
  const raw=storage?.getItem?.(archiveKey());

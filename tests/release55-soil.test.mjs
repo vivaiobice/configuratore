@@ -9,6 +9,13 @@ import {buildSoilMapUrl,buildSoilIdentifyUrl,parseSoilResponse,soilSamplePoints,
 import {toProjectRow,projectPayloadToState} from '../src/backend.js';
 import {buildCloudSnapshot,snapshotToFieldRows} from '../src/cloud-project-model.js';
 import {createSoilMapController} from '../src/soil-map.js';
+test('measuring A–B does not inspect or fetch soil data on the same map click',async()=>{
+ let requests=0,observations=0;
+ const controller=createSoilMapController({map:{loaded:()=>false},fetchImpl:async()=>{requests++;return {ok:true,text:async()=>''};},onObservation:()=>observations++});
+ controller.setActive(true);
+ await controller.inspect({rulerMeasurement:true,point:{x:20,y:20},lngLat:{lng:8,lat:44}});
+ assert.equal(requests,0);assert.equal(observations,0);controller.destroy();
+});
 import {renderSoilCard} from '../src/soil-card.js';
 import {parseHTML} from 'linkedom';
 

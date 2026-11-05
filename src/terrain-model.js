@@ -1,6 +1,6 @@
-import {createContourDomain} from './terrain-contour-domain.js?v=1.3.11';
-import { toUTM, fromUTM } from './coordinate-system.js?v=1.3.11';
-import polygonClipping from './vendor/polygon-clipping.js?v=1.3.11';
+import {createContourDomain} from './terrain-contour-domain.js?v=1.3.12';
+import { toUTM, fromUTM } from './coordinate-system.js?v=1.3.12';
+import polygonClipping from './vendor/polygon-clipping.js?v=1.3.12';
 export const MAX_TERRAIN_CELLS = 262144;
 export const MAX_TERRAIN_FIELD_BYTES = 1024 * 1024;
 export class TerrainModelError extends Error {

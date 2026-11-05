@@ -1,3 +1,9 @@
+# Stato attuale — 1.3.12
+
+Aggiunto il righello temporaneo sulla mappa, desktop/mobile, senza salvataggio o modifiche ai calcoli del progetto. Funzioni precedenti conservate. Adatta al terreno mantiene i limiti documentati nella 1.3.11. Dettagli in README_RELEASE_1.3.12.md e QA_RELEASE_1.3.12.md.
+
+## Documentazione precedente
+
 # Stato attuale — 1.3.11
 
 Pacchetto completo con editor mobile compatto, nome progetto nell’intestazione, versione sotto navigazione, profilo ottimizzato e Media per campo su mobile e desktop. Backend Media privato attivato e verificato separatamente; nessuna pubblicazione del sito statico eseguita da questa consegna.

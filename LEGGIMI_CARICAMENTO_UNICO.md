@@ -1,3 +1,9 @@
+# Caricamento completo 1.3.12
+
+Estrarre lo ZIP e caricare **tutto il contenuto** nella radice del repository, senza una cartella contenitore. Conservare CNAME e impostazioni Pages. Controllare **1.3.12 · LIVE** nel Configuratore e in Conteggi. Per il righello non occorrono interventi server. Non cancellare i dati locali. Dettagli in README_RELEASE_1.3.12.md e QA_RELEASE_1.3.12.md.
+
+## Istruzioni precedenti
+
 # Configuratore + Conteggi — caricamento unico 1.3.11
 
 Consultare [README_RELEASE_1.3.11.md](README_RELEASE_1.3.11.md) e [QA_RELEASE_1.3.11.md](QA_RELEASE_1.3.11.md).

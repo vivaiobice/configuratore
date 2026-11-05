@@ -1,22 +1,23 @@
 import { buildGeocodeUrl, buildSuggestionUrl, buildSuggestionPlaceUrl, normalizeGeocodeResults, normalizeSuggestionResults, normalizeSuggestionPlaces, coordinatesFromDrawEvent, GEOLOCATION_OPTIONS, configureDrawForMapLibre, closeManualPolygon, isManualCloseClick, removeClosedRingVertex } from './map-adapters.js?v=46';
 import { rowsToFeatureCollection, sideMeasurements, pointInPolygon, interiorLabelPoint, corridorPolygonFromLine, normalizeIntersectionRings } from './geometry.js?v=45';
-import {createMapFieldLabelOverlay} from './map-field-label-overlay.js?v=1.3.11';
-import {createTerrainAnnotationPresentation} from './terrain-annotation-presentation.js?v=1.3.11';
-import { buildCadastralWmsUrl, buildCadastralIdentifyUrl, cadastralLayerMode } from './cadastre.js?v=1.3.11';
-import { createCadastralOverlay } from './cadastral-overlay.js?v=1.3.11';
+import {createMapFieldLabelOverlay} from './map-field-label-overlay.js?v=1.3.12';
+import {createTerrainAnnotationPresentation} from './terrain-annotation-presentation.js?v=1.3.12';
+import { buildCadastralWmsUrl, buildCadastralIdentifyUrl, cadastralLayerMode } from './cadastre.js?v=1.3.12';
+import { createCadastralOverlay } from './cadastral-overlay.js?v=1.3.12';
 import { createCadastralDwellIdentifier } from './cadastral-identify.js?v=53.2';
-import {installTrackpadRotation,createMapGesturePolicy} from './map-gestures.js?v=1.3.11';
-import {createMapTerrainControl} from './map-terrain-control.js?v=1.3.11';
-import { curvePointToLonLat,lonLatToCurvePoint,normalizeRowCurvePoints,resolveRowCurvePoints,getRowCurveSegments } from './row-curves.js?v=1.3.11';
-import {satelliteSources,satelliteLayers} from './satellite-style.js?v=1.3.11';
-import polygonClipping from './vendor/polygon-clipping.js?v=1.3.11';
-import {portionAtCoordinate} from './row-portions.js?v=1.3.11';
-import {createMapOverlayVisibility} from './map-overlay-visibility.js?v=1.3.11';
-import {createCoordinateEditor,replaceRingVertex} from './coordinate-editor.js?v=1.3.11';
-import {regeneratePassage,reshapeExclusion,nativePassageFamilyPresent} from './passage-coordinates.js?v=1.3.11';
-import {mapTerrainExclusionFeatures} from './map-terrain-exclusions.js?v=1.3.11';
-import {resolveTerrainExclusionGroups} from './terrain-exclusion-groups.js?v=1.3.11';
-import {parseCoordinateSearch} from './coordinate-search.js?v=1.3.11';
+import {installTrackpadRotation,createMapGesturePolicy} from './map-gestures.js?v=1.3.12';
+import {createMapTerrainControl} from './map-terrain-control.js?v=1.3.12';
+import { curvePointToLonLat,lonLatToCurvePoint,normalizeRowCurvePoints,resolveRowCurvePoints,getRowCurveSegments } from './row-curves.js?v=1.3.12';
+import {satelliteSources,satelliteLayers} from './satellite-style.js?v=1.3.12';
+import polygonClipping from './vendor/polygon-clipping.js?v=1.3.12';
+import {portionAtCoordinate} from './row-portions.js?v=1.3.12';
+import {createMapOverlayVisibility} from './map-overlay-visibility.js?v=1.3.12';
+import {createCoordinateEditor,replaceRingVertex} from './coordinate-editor.js?v=1.3.12';
+import {regeneratePassage,reshapeExclusion,nativePassageFamilyPresent} from './passage-coordinates.js?v=1.3.12';
+import {mapTerrainExclusionFeatures} from './map-terrain-exclusions.js?v=1.3.12';
+import {resolveTerrainExclusionGroups} from './terrain-exclusion-groups.js?v=1.3.12';
+import {parseCoordinateSearch} from './coordinate-search.js?v=1.3.12';
+import {createMapRuler} from './map-ruler.js?v=1.3.12';
 
 const SATELLITE_ID = 'base-satellite';
 const SATELLITE_REFERENCE_ID = 'base-satellite-reference';
@@ -100,6 +101,7 @@ export function initMap({ container, onGeometryChange = () => {}, onExclusionAdd
   map.on('remove',()=>{gesturePolicy.destroy({restoreCamera:false});wheelPolicy();terrainControl.destroy();});
 
   let draw = null;
+  let rulerControl = null;
   let searchMarker = null;
   let gpsMarker = null;
   let sideMeasurementMarkers = [];
@@ -176,6 +178,7 @@ export function initMap({ container, onGeometryChange = () => {}, onExclusionAdd
   function clearCurveControlMarkers(){for(const marker of curveControlMarkers)marker.remove?.();curveControlMarkers=[];}
 
   function setRowCurveEditor({geometry=null,orientationDeg=0,exclusions=[],points=[],active=false}={}){
+    if(active)rulerControl?.close();
     const version=++curveEditorVersion;
     clearCurveControlMarkers();
     const normalized=resolveRowCurvePoints({polygon:geometry,orientationDeg,exclusions,rowCurvePoints:points});
@@ -342,6 +345,7 @@ export function initMap({ container, onGeometryChange = () => {}, onExclusionAdd
   }
 
   function cancelManualDrawing() {
+    rulerControl?.close();
     const mode = manualMode;
     removeManualCloseMarker();
     manualVertices = [];
@@ -423,6 +427,7 @@ export function initMap({ container, onGeometryChange = () => {}, onExclusionAdd
   }
 
   function finishManualPolygon() {
+    rulerControl?.close();
     if (manualMode === 'linear-exclusion') return finishLinearExclusion();
     const ring = closeManualPolygon(manualVertices);
     if (!ring) return false;
@@ -499,6 +504,11 @@ export function initMap({ container, onGeometryChange = () => {}, onExclusionAdd
       : 'Ora chiudi il perimetro cliccando/toccando il primo punto verde.');
   }
   map.on('click', event => {
+    if(rulerControl?.isActive()){
+      event.rulerMeasurement=true;
+      if(Date.now()-lastTouchEnd>=700)rulerControl.addPoint([Number(event.lngLat?.lng),Number(event.lngLat?.lat)]);
+      return;
+    }
     if (Date.now()-lastTouchEnd < 700) return;
     if (manualDrawing) { handleDrawingPoint(event); return; }
     if (selectRowPortion(event)) return;
@@ -517,6 +527,11 @@ export function initMap({ container, onGeometryChange = () => {}, onExclusionAdd
     lastTouchEnd=Date.now();
     const point=touchStartPoint;
     touchStartPoint=null;
+    if(rulerControl?.isActive()){
+      event.rulerMeasurement=true;
+      if(point){const position=map.unproject(point);rulerControl.addPoint([position.lng,position.lat]);}
+      return;
+    }
     if (point && manualDrawing) handleDrawingPoint({...event,point:event.point ?? point});
     else if (point) {
       if(selectRowPortion({...event,point}))return;
@@ -527,12 +542,14 @@ export function initMap({ container, onGeometryChange = () => {}, onExclusionAdd
   map.on('touchcancel',()=>{touchStartPoint=null;});
 
   map.on('dblclick', (event) => {
+    if(rulerControl?.isActive()){event?.originalEvent?.preventDefault?.();return;}
     if (!manualDrawing || manualMode === 'linear-exclusion' || manualVertices.length < 3) return;
     event?.originalEvent?.preventDefault?.();
     finishManualPolygon();
   });
 
   map.on('mousemove', (event) => {
+    if(rulerControl?.isActive())return;
     if (!manualDrawing || !manualVertices.length) return;
     const lon = Number(event?.lngLat?.lng);
     const lat = Number(event?.lngLat?.lat);
@@ -542,6 +559,11 @@ export function initMap({ container, onGeometryChange = () => {}, onExclusionAdd
   });
 
   map.getContainer().addEventListener('keydown', (event) => {
+    if(rulerControl?.isActive()){
+      if(event.key==='Escape'){event.preventDefault?.();rulerControl.close();}
+      if(event.key==='Enter')event.preventDefault?.();
+      return;
+    }
     if (!manualDrawing) return;
     if (event.key === 'Escape') { cancelManualDrawing(); onStatus('Disegno annullato.'); }
     if (event.key === 'Enter' && manualVertices.length >= 3) finishManualPolygon();
@@ -801,6 +823,7 @@ export function initMap({ container, onGeometryChange = () => {}, onExclusionAdd
   }
 
   function setGeometry(coords) {
+    rulerControl?.close();
     if (!Array.isArray(coords) || coords.length < 4) return false;
     stopVertexEditing();
     clearVertexRemovalMarkers();
@@ -831,6 +854,7 @@ export function initMap({ container, onGeometryChange = () => {}, onExclusionAdd
   }
 
   function beginDraw() {
+    rulerControl?.close();
     clearVertexRemovalMarkers();
     manualMode = 'perimeter';
     suspendDrawEditing();
@@ -847,6 +871,7 @@ export function initMap({ container, onGeometryChange = () => {}, onExclusionAdd
   }
 
   function beginVertexEditing() {
+    rulerControl?.close();
     clearVertexRemovalMarkers();
     if (!committedGeometry) { onStatus('Disegna prima il perimetro del campo.'); return false; }
     if (manualDrawing) cancelManualDrawing();
@@ -863,6 +888,7 @@ export function initMap({ container, onGeometryChange = () => {}, onExclusionAdd
   }
 
   function finishVertexEditing() {
+    rulerControl?.close();
     if (!vertexEditing) return false;
     stopVertexEditing();
     onStatus('Modifica conclusa. Perimetro, quote e progetto aggiornati.');
@@ -882,6 +908,7 @@ export function initMap({ container, onGeometryChange = () => {}, onExclusionAdd
   }
 
   function beginExclusionEditing(id) {
+    rulerControl?.close();
     const item = currentExclusions.find(x=>x.id===id);
     if (!item?.geometry) return false;
     let nativeGroup=null,nativeFingerprint=null;
@@ -1007,6 +1034,7 @@ export function initMap({ container, onGeometryChange = () => {}, onExclusionAdd
   }
 
   function beginExclusionDraw() {
+    rulerControl?.close();
     if (!committedGeometry) { onStatus('Disegna prima il perimetro del campo.'); return false; }
     clearVertexRemovalMarkers();
     manualMode = 'exclusion';
@@ -1017,6 +1045,7 @@ export function initMap({ container, onGeometryChange = () => {}, onExclusionAdd
   }
 
   function beginLinearExclusionDraw() {
+    rulerControl?.close();
     if (!committedGeometry) { onStatus('Disegna prima il perimetro del campo.'); return false; }
     clearVertexRemovalMarkers();
     manualMode = 'linear-exclusion';
@@ -1027,6 +1056,7 @@ export function initMap({ container, onGeometryChange = () => {}, onExclusionAdd
   }
 
   function clearGeometry() {
+    rulerControl?.close();
     stopVertexEditing();
     clearVertexRemovalMarkers();
     resumeDrawEditing();
@@ -1046,6 +1076,7 @@ export function initMap({ container, onGeometryChange = () => {}, onExclusionAdd
   }
 
   function beginVertexRemoval() {
+    rulerControl?.close();
     stopVertexEditing();
     clearVertexRemovalMarkers();
     if (!committedGeometry || committedGeometry.length <= 4) {
@@ -1225,7 +1256,7 @@ export function initMap({ container, onGeometryChange = () => {}, onExclusionAdd
   }
 
   map.on('mousemove', (event) => {
-    if (cadastralVisible && cadastralOverlay.state().renderable) cadastralIdentifier.pointerMoved(event?.point);
+    if (!rulerControl?.isActive() && cadastralVisible && cadastralOverlay.state().renderable) cadastralIdentifier.pointerMoved(event?.point);
   });
   map.on('movestart', () => cadastralIdentifier.cancel());
   map.getCanvas()?.addEventListener?.('pointerleave', () => cadastralIdentifier.cancel());
@@ -1268,6 +1299,7 @@ export function initMap({ container, onGeometryChange = () => {}, onExclusionAdd
   }
 
   function stopTools() {
+    rulerControl?.close();
     toolsVersion++;
     map.getCanvas().style.cursor = '';
     if (manualDrawing) cancelManualDrawing();
@@ -1356,5 +1388,6 @@ export function initMap({ container, onGeometryChange = () => {}, onExclusionAdd
       map.jumpTo?.({center:snapshot.camera.center,zoom:snapshot.camera.zoom,bearing:snapshot.camera.bearing});
     return true;
   }
-  return { map, draw, gesturePolicy, terrainControl, getTerrainSceneSnapshot,setTerrainSceneActive, setOverlayVisibility:next=>{const state=overlayVisibility.set(next);refreshTerrainPreviewVisibility();return state;}, getOverlayVisibility:overlayVisibility.state, whenEditorReady, stopTools, undoDrawPoint, beginDraw, beginExclusionDraw, beginLinearExclusionDraw, finishDraw:finishManualPolygon, clearGeometry, beginVertexEditing, finishVertexEditing, beginExclusionEditing, beginVertexRemoval, finishVertexRemoval, removeSelectedVertex, setGeometry, setExclusions, setOtherFields, setActiveFieldLabel, setRowPortions, setRowCurveEditor, finishRowCurveEditing, focusActiveField, focusAllFields, setBaseMap, setRows, setTerrainProposalPreview, search, searchSuggestion, suggest, locate, rotateBy, resetNorth, setCadastralVisible, setCadastralOpacity, capturePendingEdit, restorePendingEdit };
+  rulerControl=createMapRuler({map,onActivate:()=>cadastralIdentifier.cancel()});
+  return { map, draw, gesturePolicy, terrainControl, rulerControl, getTerrainSceneSnapshot,setTerrainSceneActive, setOverlayVisibility:next=>{const state=overlayVisibility.set(next);refreshTerrainPreviewVisibility();return state;}, getOverlayVisibility:overlayVisibility.state, whenEditorReady, stopTools, undoDrawPoint, beginDraw, beginExclusionDraw, beginLinearExclusionDraw, finishDraw:finishManualPolygon, clearGeometry, beginVertexEditing, finishVertexEditing, beginExclusionEditing, beginVertexRemoval, finishVertexRemoval, removeSelectedVertex, setGeometry, setExclusions, setOtherFields, setActiveFieldLabel, setRowPortions, setRowCurveEditor, finishRowCurveEditing, focusActiveField, focusAllFields, setBaseMap, setRows, setTerrainProposalPreview, search, searchSuggestion, suggest, locate, rotateBy, resetNorth, setCadastralVisible, setCadastralOpacity, capturePendingEdit, restorePendingEdit };
 }
