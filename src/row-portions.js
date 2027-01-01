@@ -1,7 +1,7 @@
-import clipping from './vendor/polygon-clipping.js?v=1.3.17';
-import {terrainSurfaceGroupsPresent,resolveTerrainUsablePresentation,rankTerrainUsablePortionOverlaps} from './terrain-exclusion-groups.js?v=1.3.17';
-import {createTerrainBudget} from './terrain-budget.js?v=1.3.17';
-import {normalizeRowCurvePoints} from './row-curves.js?v=1.3.17';
+import clipping from './vendor/polygon-clipping.js?v=1.3.18';
+import {terrainSurfaceGroupsPresent,resolveTerrainUsablePresentation,rankTerrainUsablePortionOverlaps} from './terrain-exclusion-groups.js?v=1.3.18';
+import {createTerrainBudget} from './terrain-budget.js?v=1.3.18';
+import {normalizeRowCurvePoints} from './row-curves.js?v=1.3.18';
 
 const clone=value=>JSON.parse(JSON.stringify(value));
 const topologyCache=new Map();

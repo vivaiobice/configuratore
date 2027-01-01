@@ -1,4 +1,14 @@
 <!-- release-documentation:current -->
+# Vivai Obice — piattaforma completa 1.3.18
+
+Pacchetto unico del configuratore con Conteggi, Media, 3D e PDF. Caricamento manuale.
+
+[Novità](README_RELEASE_1.3.18.md) · [Verifiche e limiti](QA_RELEASE_1.3.18.md) · [Caricamento](LEGGIMI_CARICAMENTO_UNICO.md).
+
+<details>
+<summary>Documentazione precedente, fino alla 1.3.17</summary>
+
+<!-- release-documentation:historical -->
 # Vivai Obice — piattaforma completa 1.3.17
 
 Pacchetto unico del configuratore con Conteggi, Media, 3D e PDF. Caricamento manuale.
@@ -593,6 +603,8 @@ La mappa può mostrare su richiesta i temi pedologici della Regione Piemonte. La
 
 </details>
 <!-- release-documentation:history-end -->
+
+</details>
 
 </details>
 

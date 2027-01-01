@@ -1,5 +1,5 @@
 import { suggestRowOrientation } from './geometry.js?v=45';
-import { ensureProjectFields, updateActiveFieldProject } from './fields.js?v=1.3.17';
+import { ensureProjectFields, updateActiveFieldProject } from './fields.js?v=1.3.18';
 
 export function normalizeMapState(map = {}) {
   return { base:map?.base === 'street' ? 'street' : 'satellite' };

@@ -1,4 +1,4 @@
-import {calculateManualArea} from './project-calculator.js?v=1.3.17';
+import {calculateManualArea} from './project-calculator.js?v=1.3.18';
 
 function formatItalianInteger(value){
  const integer=Math.trunc(Number(value));

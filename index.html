@@ -14,9 +14,9 @@
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
   <link rel="stylesheet" href="https://unpkg.com/@mapbox/mapbox-gl-draw@1.5.0/dist/mapbox-gl-draw.css" />
   <link rel="stylesheet" href="./styles.css?v=18" />
-  <link rel="stylesheet" href="./mobile.css?v=1.3.17" />
-  <link rel="stylesheet" href="./counts-integration.css?v=1.3.17" />
-  <link rel="stylesheet" href="./profile.css?v=1.3.17" />
+  <link rel="stylesheet" href="./mobile.css?v=1.3.18" />
+  <link rel="stylesheet" href="./counts-integration.css?v=1.3.18" />
+  <link rel="stylesheet" href="./profile.css?v=1.3.18" />
   <link rel="stylesheet" href="./desktop-library.css?v=51" />
   <link rel="stylesheet" href="./desktop-v36.css?v=36" />
   <link rel="stylesheet" href="./desktop-v37.css?v=37" />
@@ -42,17 +42,17 @@
   <link rel="stylesheet" href="./v1.0.3.css?v=1.0.3" />
   <link rel="stylesheet" href="./v1.0.4.css?v=1.0.4" />
   <link rel="stylesheet" href="./v1.0.5.css?v=1.2.4" />
-  <link rel="stylesheet" href="./row-portions.css?v=1.3.17" />
-  <link rel="stylesheet" href="./map-visibility.css?v=1.3.17" />
-  <link rel="stylesheet" href="./map-ruler.css?v=1.3.17" />
-  <link rel="stylesheet" href="./coordinates.css?v=1.3.17" />
-  <link rel="stylesheet" href="./terrain.css?v=1.3.17" />
-  <link rel="stylesheet" href="./refinement-cards.css?v=1.3.17" />
-  <link rel="stylesheet" href="./refinement-windows.css?v=1.3.17" />
+  <link rel="stylesheet" href="./row-portions.css?v=1.3.18" />
+  <link rel="stylesheet" href="./map-visibility.css?v=1.3.18" />
+  <link rel="stylesheet" href="./map-ruler.css?v=1.3.18" />
+  <link rel="stylesheet" href="./coordinates.css?v=1.3.18" />
+  <link rel="stylesheet" href="./terrain.css?v=1.3.18" />
+  <link rel="stylesheet" href="./refinement-cards.css?v=1.3.18" />
+  <link rel="stylesheet" href="./refinement-windows.css?v=1.3.18" />
   <link rel="preload" href="./assets/fonts/Comfortaa-Variable.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="./fonts.css?v=1.2.4">
-  <link rel="stylesheet" href="./button-feedback.css?v=1.3.17" media="screen">
-  <link rel="stylesheet" href="./field-media.css?v=1.3.17">
+  <link rel="stylesheet" href="./button-feedback.css?v=1.3.18" media="screen">
+  <link rel="stylesheet" href="./field-media.css?v=1.3.18">
 </head>
 <body>
   <header class="topbar">
@@ -60,7 +60,7 @@
       <img class="brand-logo" src="./assets/logo-vivai-obice-v14.png?v=14" alt="Vivai Obice · Barbatelle di vite innestate" />
       <span class="brand-caption">Configuratore</span>
     </a>
-    <div class="topbar-actions"><div class="project-history-actions" role="group" aria-label="Cronologia delle modifiche"><button id="project-undo" type="button" aria-label="Annulla modifica" title="Annulla (Cmd/Ctrl+Z)" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4-5 5 5 5M4 9h9a7 7 0 0 1 7 7v4"/></svg></button><button id="project-redo" type="button" aria-label="Ripristina modifica" title="Ripristina (Cmd/Ctrl+Shift+Z)" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4 5 5-5 5M20 9h-9a7 7 0 0 0-7 7v4"/></svg></button></div><div class="map-command-bar"><button id="public-project-trigger" class="map-load-project" type="button">Carica progetto</button></div><button id="quick-calculator-trigger" type="button">Calcolo rapido</button><span class="test-badge" data-release-version></span><button id="theme-toggle" type="button" aria-label="Attiva tema scuro" title="Attiva tema scuro"><svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.3A8.8 8.8 0 0 1 8.7 3.8 8.8 8.8 0 1 0 20.2 15.3Z"/></svg><svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19"/></svg></button><button id="profile-trigger" type="button" aria-haspopup="menu" aria-expanded="false">Login</button><div id="profile-menu" role="menu" hidden></div></div>
+    <div class="topbar-actions"><div class="map-command-bar"><button id="public-project-trigger" class="map-load-project" type="button">Carica progetto</button></div><button id="quick-calculator-trigger" type="button">Calcolo rapido</button><span class="test-badge" data-release-version></span><button id="theme-toggle" type="button" aria-label="Attiva tema scuro" title="Attiva tema scuro"><svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.3A8.8 8.8 0 0 1 8.7 3.8 8.8 8.8 0 1 0 20.2 15.3Z"/></svg><svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19"/></svg></button><button id="profile-trigger" type="button" aria-haspopup="menu" aria-expanded="false">Login</button><div id="profile-menu" role="menu" hidden></div></div>
   </header>
 
   <div id="mobile-search-home" hidden>        <div class="search-shell">
@@ -72,7 +72,9 @@
         </div></div>
   <main class="app-shell">
     <aside class="panel" aria-label="Configurazione vigneto">
-      <div class="panel-scroll">
+      <button id="refinement-sidebar-toggle" class="refinement-sidebar-toggle" type="button" aria-controls="config-panel-scroll" aria-expanded="false" aria-label="Mostra pannello configurazione" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+      <div id="refinement-sidebar-edge" class="refinement-sidebar-edge" aria-hidden="true" hidden></div>
+      <div class="panel-scroll" id="config-panel-scroll">
       <div class="project-manager" aria-label="Gestione progetto">
         <label>Nome progetto<input id="project-name" class="control-input" type="text" maxlength="80" placeholder="es. Impianto 2026" /></label>
       </div>
@@ -170,6 +172,7 @@
 
       <section id="project-advice" class="project-advice" aria-live="polite" hidden></section>
 
+      </div>
       <aside id="map-summary" class="map-summary" aria-label="Riepilogo progetto">
         <div class="map-summary-grid">
           <div class="summary-secondary"><span>Superficie</span><strong id="summary-area">—</strong></div>
@@ -191,7 +194,6 @@
         </div>
         <p class="summary-disclaimer">Stima preliminare e indicativa: quantità, filari, pali e materiali vanno verificati in fase di progettazione definitiva. I dati cliente sono richiesti solo per salvataggio definitivo e preventivo.</p>
       </aside>
-      </div>
     </aside>
 
     <section class="map-wrap" aria-label="Mappa del progetto">
@@ -202,15 +204,19 @@
             <div id="exclusion-list" class="exclusion-list"><p class="empty-exclusions">Nessuna area esclusa.</p></div>
           </div>
           </div></details></div>
-      <div id="soil-legend" class="soil-legend" hidden>Tessitura superficiale · Regione Piemonte · 1:50.000</div>
       <aside id="soil-point-card" class="soil-point-card" aria-label="Informazioni sul suolo nel punto selezionato" hidden></aside>
       <div class="map-watermark-layer" aria-hidden="true"></div>
       <div class="map-toolbar desktop-map-tools">
+        <div class="map-top-controls">
         <div class="map-tool-group map-tools-visual" data-map-tools="visual" aria-label="Visualizzazione mappa">
           <div class="segmented"><button class="active" data-base="satellite">Satellite</button><button data-base="street">Stradale</button></div>
           <button id="cadastre-button" class="tool-button" type="button" aria-pressed="false">▦ Catasto</button>
 
           <label id="cadastre-opacity-control" class="cadastre-opacity-control" hidden>Visibilità catasto <span><input id="cadastre-opacity" type="range" min="10" max="100" step="10" value="60" aria-label="Visibilità della cartografia catastale"><output id="cadastre-opacity-output" for="cadastre-opacity">60%</output></span></label>
+        </div>
+          <div class="project-history-actions" role="group" aria-label="Cronologia delle modifiche"><button id="project-undo" type="button" aria-label="Annulla modifica" title="Annulla (Cmd/Ctrl+Z)" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4-5 5 5 5M4 9h9a7 7 0 0 1 7 7v4"/></svg></button><button id="project-redo" type="button" aria-label="Ripristina modifica" title="Ripristina (Cmd/Ctrl+Shift+Z)" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4 5 5-5 5M20 9h-9a7 7 0 0 0-7 7v4"/></svg></button></div>
+          <label class="map-field-picker"><select id="map-field-select" aria-label="Campo selezionato sulla mappa"></select></label>
+          <div class="map-search-control map-tool-group" aria-label="Ricerca località o coordinate"><button id="map-search-button" class="tool-button" type="button" aria-label="Cerca località o coordinate" title="Cerca località o coordinate" aria-expanded="false" aria-controls="map-search-form">⌕</button><form id="map-search-form" class="map-search-form" hidden><input id="map-search-input" type="search" autocomplete="off" aria-autocomplete="list" aria-controls="map-search-suggestions" placeholder="Località o coordinate" aria-label="Località o coordinate"><button type="submit" aria-label="Cerca">Cerca</button><div id="map-search-suggestions" class="map-search-suggestions" role="listbox" hidden></div></form></div>
         </div>
         <div class="desktop-tool-rail" aria-label="Strumenti mappa">
           <div class="map-tool-group map-tools-editor" data-map-tools="editor" aria-label="Modifica campo">
@@ -221,20 +227,21 @@
           <div class="map-tool-group map-tools-positioning" data-map-tools="positioning" aria-label="Posizionamento"><button id="map-gps-button" class="tool-button" type="button" aria-label="Posizione attuale" title="Posizione attuale"><span class="tool-icon" aria-hidden="true">◎</span><span class="tool-label">GPS</span></button><button id="center-field-button" class="tool-button" type="button" aria-label="Torna al campo selezionato" title="Torna al campo selezionato" disabled><span class="tool-icon" aria-hidden="true">⌖</span><span class="tool-label">Vai al campo</span></button></div>
           <div class="map-tool-group map-tools-exclusions" data-map-tools="exclusions" aria-label="Gestione aree escluse"><button id="exclude-zone-button" class="tool-button" type="button"><span class="tool-icon" aria-hidden="true">⊖</span><span class="tool-label">Escludi zona</span></button><button id="exclude-line-button" class="tool-button" type="button" title="Escludi un passaggio rettilineo largo 1,50 m"><span class="tool-icon" aria-hidden="true">↔</span><span class="tool-label">Passaggio 1,50 m</span></button><button id="manage-exclusions-button" class="tool-button" type="button" aria-label="Gestione aree escluse" aria-pressed="false"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 8l8 8m0-8-8 8"/></svg></span><span class="tool-label">Gestione aree escluse</span></button></div>
         </div>
-        <div class="map-search-control map-tool-group" aria-label="Ricerca località o coordinate"><button id="map-search-button" class="tool-button" type="button" aria-label="Cerca località o coordinate" title="Cerca località o coordinate" aria-expanded="false" aria-controls="map-search-form">⌕</button><form id="map-search-form" class="map-search-form" hidden><input id="map-search-input" type="search" autocomplete="off" aria-autocomplete="list" aria-controls="map-search-suggestions" placeholder="Località o coordinate" aria-label="Località o coordinate"><button type="submit" aria-label="Cerca">Cerca</button><div id="map-search-suggestions" class="map-search-suggestions" role="listbox" hidden></div></form></div>
         <div class="map-rotation map-tool-group" data-map-tools="rotation" aria-label="Rotazione mappa" title="Desktop: Shift + scorrimento del trackpad; su mobile usa le frecce">
           <button id="rotate-left" class="tool-button" type="button" aria-label="Ruota a sinistra" title="Ruota a sinistra">↶</button>
           <button id="north-button" class="tool-button north-button" type="button" aria-label="Riporta il Nord in alto" title="Nord in alto">N</button>
           <button id="rotate-right" class="tool-button" type="button" aria-label="Ruota a destra" title="Ruota a destra">↷</button>
         </div>
       </div>
-      <label class="map-field-picker"><select id="map-field-select" aria-label="Campo selezionato sulla mappa"></select></label>
+      <div class="map-bottom-dock">
       <button id="map-add-field-button" class="map-add-field-button" type="button"><b aria-hidden="true">＋</b><span>Aggiungi campo</span></button>
       <div id="map-status" class="map-status">Cerca la zona e disegna il perimetro dell’appezzamento.</div>
       <div class="cadastre-disclosure" aria-live="polite">
         <p id="cadastre-parcel-status" class="cadastre-parcel-status" aria-live="polite" hidden>Fermati su una particella per identificarla.</p>
         <p id="cadastre-attribution" hidden>Cartografia catastale — Agenzia delle Entrate · CC BY 4.0</p>
         <p id="cadastre-notice" hidden>Riferimento cartografico informativo. Non sostituisce visura catastale o rilievo dei confini.</p>
+      </div>
+      <div id="soil-legend" class="soil-legend" hidden>Tessitura superficiale · Regione Piemonte · 1:50.000</div>
       </div>
       <details id="fullscreen-exclusions"><summary>Aree escluse</summary><div id="fullscreen-exclusions-content"></div></details>
     </section>
@@ -293,6 +300,6 @@
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <script src="https://unpkg.com/@mapbox/mapbox-gl-draw@1.5.0/dist/mapbox-gl-draw.js"></script>
   <footer class="vo-service-footer"><span>Uno strumento Vivai Obice</span><span>© 2026 Vivai Obice. Tutti i diritti riservati.</span></footer>
-  <script type="module" src="./src/app.js?v=1.3.17"></script>
+  <script type="module" src="./src/app.js?v=1.3.18"></script>
 </body>
 </html>

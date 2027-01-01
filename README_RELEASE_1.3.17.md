@@ -1,4 +1,4 @@
-<!-- release-documentation:current -->
+<!-- release-documentation:historical -->
 # Vivai Obice — 1.3.17
 
 - Rimossa la riga tra barra laterale e mappa, conservando il fondo trasparente.

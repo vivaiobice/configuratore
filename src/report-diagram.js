@@ -1,5 +1,5 @@
-import { buildReportMapModel, buildTechnicalReportMapModel } from './report-map-model.js?v=1.3.17';
-import {reportExclusionGeometry} from './report-satellite.js?v=1.3.17';
+import { buildReportMapModel, buildTechnicalReportMapModel } from './report-map-model.js?v=1.3.18';
+import {reportExclusionGeometry} from './report-satellite.js?v=1.3.18';
 
 function pathFromPoints(points) {
   if (!Array.isArray(points) || !points.length) return '';

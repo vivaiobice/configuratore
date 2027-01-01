@@ -1,6 +1,6 @@
-import {createTerrainBudget} from './terrain-budget.js?v=1.3.17';
-import {createRegularTerrainRegionOperations} from './terrain-surface-bands.js?v=1.3.17';
-import {terrainInputHash} from './terrain-model.js?v=1.3.17';
+import {createTerrainBudget} from './terrain-budget.js?v=1.3.18';
+import {createRegularTerrainRegionOperations} from './terrain-surface-bands.js?v=1.3.18';
+import {terrainInputHash} from './terrain-model.js?v=1.3.18';
 
 const fail=detail=>Object.assign(new Error(`Invalid surface group: ${detail}`),{status:'invalid-surface-group',detail});
 const proofs=new WeakMap();

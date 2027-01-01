@@ -1,4 +1,14 @@
 <!-- release-documentation:current -->
+# Documentazione corrente — 1.3.18
+
+[Note](README_RELEASE_1.3.18.md) · [QA](QA_RELEASE_1.3.18.md) · [Stato](STATO_PIATTAFORMA.md) · [Caricamento](LEGGIMI_CARICAMENTO_UNICO.md).
+
+Le note precedenti sono evidenze storiche. Il solver e i servizi server non sono stati modificati.
+
+<details>
+<summary>Documentazione precedente, fino alla 1.3.17</summary>
+
+<!-- release-documentation:historical -->
 # Documentazione corrente — 1.3.17
 
 [Note](README_RELEASE_1.3.17.md) · [QA](QA_RELEASE_1.3.17.md) · [Stato](STATO_PIATTAFORMA.md) · [Caricamento](LEGGIMI_CARICAMENTO_UNICO.md).
@@ -130,6 +140,8 @@ Le vecchie indicazioni «Conteggi 404», «backend non attivo» o «attivazione 
 </details>
 
 I piani e i documenti di progettazione in `docs/superpowers/` descrivono decisioni e attività della loro data: non sostituiscono lo stato operativo o la procedura di pubblicazione. Le licenze dei fornitori e i README delle fixture restano documentazione tecnica dei rispettivi file.
+
+</details>
 
 </details>
 

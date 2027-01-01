@@ -1,10 +1,10 @@
 // Exact, conservative distance-to-row footprints. These raw integral terms do
 // not carry public measurement authority: surface-bands binds that evidence
 // only after acquiring the real owners and their complete native patch proof.
-import {Q,ZERO,ONE,TWO,add,sub,mul,div,neg,cmp,sign,min,max,dot,vsub,key,mid,inRegion,sqrtBounds,numberBounds,nextDown,nextUp,exactDomain} from './terrain-exact.js?v=1.3.17';
-import {axisPieces} from './terrain-surface-flow.js?v=1.3.17';
-import {SOURCE_DOMAIN_AXIS_CONVENTION,resolveSourceAxis,intersectSourceIntervals} from './terrain-axis-geometry.js?v=1.3.17';
-import {FINITE_POLYLINE_AXIS_CONVENTION} from './terrain-polyline-source.js?v=1.3.17';
+import {Q,ZERO,ONE,TWO,add,sub,mul,div,neg,cmp,sign,min,max,dot,vsub,key,mid,inRegion,sqrtBounds,numberBounds,nextDown,nextUp,exactDomain} from './terrain-exact.js?v=1.3.18';
+import {axisPieces} from './terrain-surface-flow.js?v=1.3.18';
+import {SOURCE_DOMAIN_AXIS_CONVENTION,resolveSourceAxis,intersectSourceIntervals} from './terrain-axis-geometry.js?v=1.3.18';
+import {FINITE_POLYLINE_AXIS_CONVENTION} from './terrain-polyline-source.js?v=1.3.18';
 
 export const NATIVE_COPLANAR_SERVICE_METHOD='native-coplanar-conservative-ribbon-1';
 const fail=detail=>Object.assign(new Error(detail),{status:'numeric-unresolved',detail});

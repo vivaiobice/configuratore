@@ -1,4 +1,4 @@
-import {TERRAIN_MAX_NODES,TERRAIN_OPERATION_CAP_MS} from './terrain-contour-contracts.js?v=1.3.17';
+import {TERRAIN_MAX_NODES,TERRAIN_OPERATION_CAP_MS} from './terrain-contour-contracts.js?v=1.3.18';
 
 export const TERRAIN_CUT_VERIFICATION_MAX_NODES=200000;
 
@@ -13,7 +13,7 @@ export function createTerrainCutVerificationBudget({initialNodeCount,deadlineMs,
  return createBudget({kind:'cut',initialNodeCount,deadlineMs,clock,onProgress},initialNodeCount+TERRAIN_CUT_VERIFICATION_MAX_NODES);
 }
 
-/** @returns {import('./terrain-contour-contracts.js?v=1.3.17').TerrainBudget} */
+/** @returns {import('./terrain-contour-contracts.js?v=1.3.18').TerrainBudget} */
 function createBudget({kind,deadlineMs,initialNodeCount=0,clock=()=>performance.now(),onProgress=()=>{}}={},nodeLimit){
  const cap=TERRAIN_OPERATION_CAP_MS[kind];
  if(!Object.hasOwn(TERRAIN_OPERATION_CAP_MS,kind)||deadlineMs!==undefined&&(!Number.isFinite(deadlineMs)||deadlineMs<0)||!Number.isSafeInteger(initialNodeCount)||initialNodeCount<0||initialNodeCount>TERRAIN_MAX_NODES)throw new RangeError('Budget terreno non valido.');

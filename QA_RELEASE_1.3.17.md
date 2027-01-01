@@ -1,4 +1,4 @@
-<!-- release-documentation:current -->
+<!-- release-documentation:historical -->
 # Verifica 1.3.17
 
 292 test mirati superati, zero falliti e zero saltati. Ulteriore controllo finale dei nuovi flussi: 14/14 superati. Verifica sintattica di 240 file JavaScript/MJS senza errori.

@@ -58,8 +58,8 @@ test('obsolete drag-to-rotate control is removed while arrow and north controls 
   assert.match(html, /id="rotate-right"/);
 });
 
-test('project summary lives inside the scrollable sidebar so sticky docking becomes natural at the bottom', () => {
-  assert.match(html, /id="project-advice"[\s\S]*?<\/section>\s*<aside id="map-summary"/);
+test('project summary is a sibling of the scrolling sidebar for independent docking', () => {
+  assert.match(html, /id="project-advice"[\s\S]*?<\/section>\s*<\/div>\s*<aside id="map-summary"/);
   assert.match(css, /\.map-summary\{[^}]*position:sticky[^}]*bottom:0/);
   assert.doesNotMatch(css, /\.map-summary\{[^}]*bottom:-20px/);
 });

@@ -1,4 +1,4 @@
-import {serializeTerrainSnapshot} from './terrain-serialization.js?v=1.3.17';
+import {serializeTerrainSnapshot} from './terrain-serialization.js?v=1.3.18';
 export const CLOUD_SNAPSHOT_VERSION = 2;
 
 function clone(value) {

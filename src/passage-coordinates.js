@@ -1,7 +1,7 @@
-import polygonClipping from './vendor/polygon-clipping.js?v=1.3.17';
+import polygonClipping from './vendor/polygon-clipping.js?v=1.3.18';
 import {corridorPolygonFromLine,normalizeIntersectionRings,polygonMetrics} from './geometry.js?v=45';
-import {validateCoordinate} from './coordinate-editor.js?v=1.3.17';
-import {terrainSurfaceGroupMarkerPresent} from './terrain-exclusion-groups.js?v=1.3.17';
+import {validateCoordinate} from './coordinate-editor.js?v=1.3.18';
+import {terrainSurfaceGroupMarkerPresent} from './terrain-exclusion-groups.js?v=1.3.18';
 export function nativePassageFamilyPresent(exclusions,id){
  const selected=(exclusions??[]).filter(item=>item?.id===id);
  return selected.some(item=>terrainSurfaceGroupMarkerPresent(item)||(item.passageGroupId&&(exclusions??[]).some(member=>member?.passageGroupId===item.passageGroupId&&terrainSurfaceGroupMarkerPresent(member))));

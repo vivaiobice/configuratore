@@ -60,7 +60,7 @@ html[data-theme="dark"] :is(.advanced,.refinement-window) #terrain-curve-control
 html[data-theme="dark"] :is(.advanced,.refinement-window) #terrain-curve-controls .terrain-curve-modes>.terrain-curve-action[aria-pressed="true"]{background:#426b4c!important;color:#f4fcf6!important;border-color:#789f80!important}
 html[data-theme="dark"] :is(.advanced,.refinement-window) #terrain-curve-controls .terrain-curve-modes>.terrain-curve-action:hover:not(:disabled){background:#507b5b!important;color:#fff!important}
 
-/* 1.3.17 · compact controls and unobstructed map background */
+/* 1.3.18 · compact controls and unobstructed map background */
 body .app-shell>.panel,body .panel .panel-scroll,html[data-theme="dark"] body .app-shell>.panel,html[data-theme="dark"] body .panel .panel-scroll{background:transparent!important}
 .advanced-information .refinement-content select,.advanced-information .refinement-content .control-input{box-sizing:border-box;appearance:none;-webkit-appearance:none;height:42px;min-height:42px;padding:8px 12px;border:1px solid var(--line,#cfd7d1);border-radius:11px;background:var(--surface,#fff);font:inherit;color:inherit;width:100%;margin-top:5px}
 .advanced-information .field-lifecycle-row{align-items:end;gap:12px}
@@ -93,3 +93,39 @@ body .app-shell>.panel,body .panel .panel-scroll,html[data-theme="dark"] body .a
 }
 
 #mobile-app .advanced-information .refinement-content .mobile-select-trigger{height:42px;min-height:42px;margin-top:5px;padding:8px 12px;font-size:inherit;box-sizing:border-box}
+
+/* The header and expanded Affina menu form one bordered card. */
+body :is(.panel,#mobile-app) details.advanced{
+ border:1px solid var(--line,#dce2dd);border-radius:14px;background:var(--surface,#fff);
+ overflow:hidden;padding:0;box-shadow:none;
+}
+body :is(.panel,#mobile-app) details.advanced>summary{
+ margin:0!important;border:0;border-radius:13px;box-shadow:none;
+}
+body :is(.panel,#mobile-app) details.advanced[open]>summary{border-radius:13px 13px 0 0;border-bottom:1px solid var(--line,#dce2dd)}
+body :is(.panel,#mobile-app) details.advanced>.advanced-body{border:0;border-radius:0;background:transparent;margin:0;gap:0;padding:4px!important}
+html[data-theme=dark] body :is(.panel,#mobile-app) details.advanced>summary{background:#375b40!important}
+
+/* Curvatura: five equally tall, readable actions; the main action is centered. */
+:is(.advanced,.refinement-window) .refinement-content .row-curve-heading{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:100%;
+}
+:is(.advanced,.refinement-window) .refinement-content .row-curve-heading>div{flex:0 0 auto;width:100%;text-align:center}
+.refinement-window .refinement-content .row-curve-heading small{white-space:nowrap;font-size:clamp(10px,.98vw,12px);margin:0}
+:is(.advanced,.refinement-window) .refinement-content #terrain-curve-controls .terrain-curve-modes{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;justify-content:center;margin:10px 0 6px
+}
+:is(.advanced,.refinement-window) .refinement-content .row-curve-actions{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px
+}
+body :is(.advanced,.refinement-window) .refinement-content :is(#curve-add-button,#curve-edit-button,#curve-reset-button,#terrain-curve-controls .terrain-curve-modes>.terrain-curve-action){
+ display:flex;align-items:center;justify-content:center;box-sizing:border-box;height:44px;min-height:44px;
+ padding:8px 9px;font-size:12px;font-weight:700;line-height:1.15;border-radius:9px;text-align:center
+}
+body :is(.advanced,.refinement-window) .refinement-content :is(#curve-edit-button,#curve-reset-button){
+ border:1px solid var(--line,#d0ddd4);background:var(--soft,#edf4ef);color:var(--green,#183f28)
+}
+body :is(.advanced,.refinement-window) .refinement-content #curve-edit-button[aria-pressed=true]{background:var(--green,#183f28);color:#fff}
+body :is(.advanced,.refinement-window) .refinement-content :is(#curve-edit-button,#curve-reset-button):hover:not(:disabled){filter:brightness(.95)}
+html[data-theme=dark] body :is(.advanced,.refinement-window) .refinement-content :is(#curve-edit-button,#curve-reset-button){background:#375b40;color:#eff8f1;border-color:#58705e}
+html[data-theme=dark] body :is(.advanced,.refinement-window) .refinement-content #curve-edit-button[aria-pressed=true]{background:#b3d4b8;color:#112a1c}

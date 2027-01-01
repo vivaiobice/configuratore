@@ -1,11 +1,11 @@
-import {CATEGORY_LABELS,CountsError,summarizeCounts,patchCount,validateCountPatch,quantityAfter,countDetailLines as storedDetailLines} from './model.js?v=1.3.17';
-import {scopeKey} from './store.js?v=1.3.17';
-import {buildCountsUrl} from './navigation.js?v=1.3.17';
-import {buildSubmission} from './submission.js?v=1.3.17';
-import {counterView,icon} from './counter-view.js?v=1.3.17';
+import {CATEGORY_LABELS,CountsError,summarizeCounts,patchCount,validateCountPatch,quantityAfter,countDetailLines as storedDetailLines} from './model.js?v=1.3.18';
+import {scopeKey} from './store.js?v=1.3.18';
+import {buildCountsUrl} from './navigation.js?v=1.3.18';
+import {buildSubmission} from './submission.js?v=1.3.18';
+import {counterView,icon} from './counter-view.js?v=1.3.18';
 import {listRootstocksForSelection} from '../src/plant-catalog.js';
-import {generatedReadingTitle,displayDetailValue,selectedDetailLines,createReadingTitleState} from './reading-title.js?v=1.3.17';
-import {NOTICE_TEXT} from './storage-banner.js?v=1.3.17';
+import {generatedReadingTitle,displayDetailValue,selectedDetailLines,createReadingTitleState} from './reading-title.js?v=1.3.18';
+import {NOTICE_TEXT} from './storage-banner.js?v=1.3.18';
 export {NOTICE_TEXT};
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const states={local:'Salvato sul dispositivo',pending:'Sincronizzazione in attesa',synced:'Sincronizzato',error:'Salvato sul dispositivo · sincronizzazione da riprovare',conflict:'Conflitto da risolvere'};

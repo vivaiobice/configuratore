@@ -1,4 +1,22 @@
 <!-- release-documentation:current -->
+# Caricamento completo 1.3.18
+
+1. Conservare il pacchetto precedente e i dati locali del browser.
+2. Estrarre lo ZIP e caricare tutto il contenuto nella radice del repository esistente: index.html, src/, conteggi/, admin/, assets/ e CNAME allo stesso livello, senza cartella contenitore.
+3. Conservare CNAME e impostazioni Pages. Non servono node_modules o SQL.
+4. Verificare 1.3.18 · LIVE. Riaprire Conteggi online per aggiornare la cache senza cancellare i dati locali.
+5. Sul desktop verificare che la barra sia distanziata da sinistra, il riepilogo rimanga fermo anche con la barra in scorrimento e che le sei voci Affina aprano una sola finestra al posto della barra.
+6. Aprire Curvatura, avvicinare il puntatore a sinistra, spostarsi nel menu e poi sulla mappa: il popup deve ricomparire. Su touch o da tastiera usare la linguetta. Chiudendo il popup torna la barra.
+7. Aggiungere più punti e chiudere con ×: riaprendo Curvatura, i punti devono essere mantenuti e il pulsante deve leggere Modifica sulla mappa. Controllare Altezza uniforme dei cinque pulsanti e descrizione su una sola riga desktop.
+8. Provare visualizzazione satellitare/stradale, opacity Catasto, ricerca, campo, Undo/Redo nella barra sulla mappa, 3D, righello, visibilità, rotazione e zoom. Controllare il fondo della mappa senza sovrapposizioni.
+9. Controllare a diverse larghezze e altezze, in tema scuro e su tablet/telefono. Sul telefono si mantiene la disposizione mobile a finestre inferiori.
+
+[Note](README_RELEASE_1.3.18.md) · [QA](QA_RELEASE_1.3.18.md).
+
+<details>
+<summary>Documentazione precedente, fino alla 1.3.17</summary>
+
+<!-- release-documentation:historical -->
 # Caricamento completo 1.3.17
 
 1. Conservare il pacchetto precedente e i dati locali del browser.
@@ -132,6 +150,8 @@ Release 1.2.5: dopo il caricamento chiudere le vecchie schede Conteggi e riaprir
 
 </details>
 <!-- release-documentation:history-end -->
+
+</details>
 
 </details>
 

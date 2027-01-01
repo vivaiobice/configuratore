@@ -1,0 +1,31 @@
+{
+  "version": "1.3.18",
+  "baselineVersion": "1.3.17",
+  "date": "2027-01-01",
+  "tests": {
+    "tests": 689,
+    "pass": 683,
+    "fail": 5,
+    "preexistingFailures": 5,
+    "skipped": 1
+  },
+  "syntax": {
+    "checked": 240,
+    "errors": []
+  },
+  "offlineResources": 49,
+  "browserVisualCheckCompleted": false,
+  "productionChanges": false,
+  "functionalCoverage": [
+    "Hover and explicit touch/keyboard sidebar reveal, one live refinement window, persistent independent summary",
+    "Map top controls and lower dock structure, consistent curvature action styling",
+    "Real app-shell automatic finish of curvature on closing popup; saved points retained",
+    "Real desktop and mobile app-shell history, field creation and restoration",
+    "Counts offline resources and UI regressions"
+  ],
+  "limitations": [
+    "Five legacy assertions reproduced unchanged on 1.3.17; one skipped profile test",
+    "Real browser unavailable; layout not visually certified",
+    "No full geometry suite rerun or cloud publication"
+  ]
+}

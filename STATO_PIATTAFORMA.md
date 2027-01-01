@@ -1,4 +1,12 @@
 <!-- release-documentation:current -->
+# Stato corrente — 1.3.18
+
+Revisione del 1 gennaio 2027: una sola colonna di modifica lato mappa, riepilogo indipendente, menu Affina accorpato, comandi della mappa separati e chiusura Curvatura equivalente a Fine modifica. La 1.3.17 rimane la base. Nessun aggiornamento remoto. [QA](QA_RELEASE_1.3.18.md).
+
+<details>
+<summary>Documentazione precedente, fino alla 1.3.17</summary>
+
+<!-- release-documentation:historical -->
 # Stato corrente — 1.3.17
 
 Revisione del 1 gennaio 2027: Affina progetto compatto con una finestra sulla mappa alla volta; Suolo automatico; 50 passaggi Annulla/Ripristina sul progetto; controlli e riepilogo riposizionati.
@@ -270,6 +278,8 @@ Pubblicare il pacchetto completo nel checkout esistente. Chiudere le vecchie sch
 
 </details>
 <!-- release-documentation:history-end -->
+
+</details>
 
 </details>
 
