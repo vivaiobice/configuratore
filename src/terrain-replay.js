@@ -1,22 +1,22 @@
-import {actualTerrainContentKey} from './terrain-actual-content.js?v=1.3.19';
-import {hydrateTerrainRows} from './terrain-row-mirror.js?v=1.3.19';
-import {validTerrainRowPreview} from './terrain-row-preview.js?v=1.3.19';
-import {DIRECTIONAL_SPACING_METHOD,DIRECTIONAL_SERVICE_METHOD} from './terrain-directional-certificate.js?v=1.3.19';
-import {NATIVE_COPLANAR_SERVICE_METHOD,measureDomainSurfaceArea,sumMeasuredSurfaceAreas} from './terrain-surface-bands.js?v=1.3.19';
-import {terrainInputHash,validateTerrainModel} from './terrain-model.js?v=1.3.19';
-import {TERRAIN_CONTOUR_ALGORITHM_VERSION,TERRAIN_ENVELOPE_SCHEMA_VERSION,TERRAIN_PORTION_GEOMETRY_KEYS,TERRAIN_EXCLUSION_GEOMETRY_KEYS} from './terrain-contour-contracts.js?v=1.3.19';
+import {actualTerrainContentKey} from './terrain-actual-content.js?v=1.3.20';
+import {hydrateTerrainRows} from './terrain-row-mirror.js?v=1.3.20';
+import {validTerrainRowPreview} from './terrain-row-preview.js?v=1.3.20';
+import {DIRECTIONAL_SPACING_METHOD,DIRECTIONAL_SERVICE_METHOD} from './terrain-directional-certificate.js?v=1.3.20';
+import {NATIVE_COPLANAR_SERVICE_METHOD,measureDomainSurfaceArea,sumMeasuredSurfaceAreas} from './terrain-surface-bands.js?v=1.3.20';
+import {terrainInputHash,validateTerrainModel} from './terrain-model.js?v=1.3.20';
+import {TERRAIN_CONTOUR_ALGORITHM_VERSION,TERRAIN_ENVELOPE_SCHEMA_VERSION,TERRAIN_PORTION_GEOMETRY_KEYS,TERRAIN_EXCLUSION_GEOMETRY_KEYS} from './terrain-contour-contracts.js?v=1.3.20';
 
-import {SOURCE_DOMAIN_AXIS_CONVENTION,SOURCE_PARAMETER_OPERATION,validSourceAxisSchema,axisSourceHash} from './terrain-axis-geometry.js?v=1.3.19';
-import {terrainSurfaceGroupsPresent,resolveTerrainExclusionGroups} from './terrain-exclusion-groups.js?v=1.3.19';
-import {deriveCanonicalCutScopes,createCanonicalCutPhysicalDomain,canonicalCutDomainScope} from './terrain-canonical-domain.js?v=1.3.19';
-import {createTerrainBudget} from './terrain-budget.js?v=1.3.19';
-import {FINITE_POLYLINE_AXIS_CONVENTION,validFinitePolylineSourceAxisSchema} from './terrain-polyline-source.js?v=1.3.19';
-import {createContourDomain} from './terrain-contour-domain.js?v=1.3.19';
-import {measureContourAxes,rebuildLegacyFiniteCandidate,rebuildCertifiedNativeCandidate} from './terrain-contour-family.js?v=1.3.19';
-import {resolveRowPortions} from './row-portions.js?v=1.3.19';
-import {sourceManualRows,manualAxes,manualStraightIntent,preserveFlatManualQuantities} from './terrain-manual-axes.js?v=1.3.19';
-import {groundSpaceManualAxes} from './terrain-ground-spacing.js?v=1.3.19';
-import {calculateProject} from './project-calculator.js?v=1.3.19';
+import {SOURCE_DOMAIN_AXIS_CONVENTION,SOURCE_PARAMETER_OPERATION,validSourceAxisSchema,axisSourceHash} from './terrain-axis-geometry.js?v=1.3.20';
+import {terrainSurfaceGroupsPresent,resolveTerrainExclusionGroups} from './terrain-exclusion-groups.js?v=1.3.20';
+import {deriveCanonicalCutScopes,createCanonicalCutPhysicalDomain,canonicalCutDomainScope} from './terrain-canonical-domain.js?v=1.3.20';
+import {createTerrainBudget} from './terrain-budget.js?v=1.3.20';
+import {FINITE_POLYLINE_AXIS_CONVENTION,validFinitePolylineSourceAxisSchema} from './terrain-polyline-source.js?v=1.3.20';
+import {createContourDomain} from './terrain-contour-domain.js?v=1.3.20';
+import {measureContourAxes,rebuildLegacyFiniteCandidate,rebuildCertifiedNativeCandidate} from './terrain-contour-family.js?v=1.3.20';
+import {resolveRowPortions} from './row-portions.js?v=1.3.20';
+import {sourceManualRows,manualAxes,manualStraightIntent,preserveFlatManualQuantities} from './terrain-manual-axes.js?v=1.3.20';
+import {groundSpaceManualAxes} from './terrain-ground-spacing.js?v=1.3.20';
+import {calculateProject} from './project-calculator.js?v=1.3.20';
 const clone=value=>JSON.parse(JSON.stringify(value));
 // Successful validity belongs to one live operation allowance. Keys describe
 // actual plain operands, including property descriptors; public digests and
@@ -152,7 +152,7 @@ function envelopeHash(applied,budget){
  return checkedHash(Object.hasOwn(applied,'schemaVersion')?{schemaVersion:applied.schemaVersion,algorithmVersion:applied.algorithmVersion,...contents}:contents,budget);
 }
 export function hashTerrainEnvelope(applied){return envelopeHash(applied);}
-/** @returns {import('./terrain-contour-contracts.js?v=1.3.19').AppliedEnvelopeV2} */
+/** @returns {import('./terrain-contour-contracts.js?v=1.3.20').AppliedEnvelopeV2} */
 export function createContourEnvelope({project,model,result,portionResults,validation,budget}){
  budget?.check();
  const inputs=geometryInputs(project,budget);

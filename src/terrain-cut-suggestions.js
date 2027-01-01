@@ -1,9 +1,9 @@
-import {createTerrainBudget} from './terrain-budget.js?v=1.3.19';
-import {createScopedTerrainCutEvaluator} from './terrain-contour-design.js?v=1.3.19';
-import {preselectTerrainPassageCandidates} from './terrain-cut-candidates.js?v=1.3.19';
-import {compareMeasuredSurfaceAreas,measuredSurfaceAreasComparable} from './terrain-surface-bands.js?v=1.3.19';
-import {legacyTerrainInputs} from './terrain-replay.js?v=1.3.19';
-import {terrainInputHash,validateTerrainModel} from './terrain-model.js?v=1.3.19';
+import {createTerrainBudget} from './terrain-budget.js?v=1.3.20';
+import {createScopedTerrainCutEvaluator} from './terrain-contour-design.js?v=1.3.20';
+import {preselectTerrainPassageCandidates} from './terrain-cut-candidates.js?v=1.3.20';
+import {compareMeasuredSurfaceAreas,measuredSurfaceAreasComparable} from './terrain-surface-bands.js?v=1.3.20';
+import {legacyTerrainInputs} from './terrain-replay.js?v=1.3.20';
+import {terrainInputHash,validateTerrainModel} from './terrain-model.js?v=1.3.20';
 
 const failure=(status,message)=>Object.assign(new Error(message),{status});
 function geometryNodes(value,budget,path=new WeakSet()){

@@ -1,4 +1,4 @@
-import { cadastralOverlayPolicy } from './cadastre.js?v=1.3.19';
+import { cadastralOverlayPolicy } from './cadastre.js?v=1.3.20';
 
 export const CADASTRAL_SOURCE_ID = 'cadastre-image';
 export const CADASTRAL_LAYER_ID = 'cadastre-image-layer';

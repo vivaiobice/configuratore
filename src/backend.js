@@ -1,7 +1,7 @@
-import {serializeTerrainSnapshot,assertTerrainWireFieldBudget} from './terrain-serialization.js?v=1.3.19';
-import {hydrateTerrainRows} from './terrain-row-mirror.js?v=1.3.19';
-import { ensureProjectFields } from './fields.js?v=1.3.19';
-import { normalizeMapState } from './state.js?v=1.3.19';
+import {serializeTerrainSnapshot,assertTerrainWireFieldBudget} from './terrain-serialization.js?v=1.3.20';
+import {hydrateTerrainRows} from './terrain-row-mirror.js?v=1.3.20';
+import { ensureProjectFields } from './fields.js?v=1.3.20';
+import { normalizeMapState } from './state.js?v=1.3.20';
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 function hydrateProjectPayload(payload,fieldKey='fields'){
   if(!payload||!Array.isArray(payload[fieldKey]))return payload;

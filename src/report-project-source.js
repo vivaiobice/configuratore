@@ -1,10 +1,10 @@
-import {normalizeTerrainStorageForComparison} from './terrain-history.js?v=1.3.19';
-import {createProjectSync} from './project-sync.js?v=1.3.19';
+import {normalizeTerrainStorageForComparison} from './terrain-history.js?v=1.3.20';
+import {createProjectSync} from './project-sync.js?v=1.3.20';
 import {createSyncQueue} from './sync-queue.js';
-import {projectPayloadToArchiveItem} from './backend.js?v=1.3.19';
+import {projectPayloadToArchiveItem} from './backend.js?v=1.3.20';
 import {mergeCloudSnapshot} from './cloud-state.js';
-import {prepareReportContext,assertReportContextScope} from './report-context.js?v=1.3.19';
-import {buildCloudSnapshot} from './cloud-project-model.js?v=1.3.19';
+import {prepareReportContext,assertReportContextScope} from './report-context.js?v=1.3.20';
+import {buildCloudSnapshot} from './cloud-project-model.js?v=1.3.20';
 const clone=value=>structuredClone(value);
 export function hasReportProjectChanges(current,reported){
  const shape=value=>{const {name,campaignYear,origin,fields}=buildCloudSnapshot(value);return {name,campaignYear,origin,fields};};

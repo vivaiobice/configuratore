@@ -1,6 +1,6 @@
-import {buildCadastralWmsUrl} from './cadastre.js?v=1.3.19';
-import {satelliteStyle,SATELLITE_ATTRIBUTION} from './satellite-style.js?v=1.3.19';
-import {terrainExclusionPresentationVerified} from './terrain-exclusion-groups.js?v=1.3.19';
+import {buildCadastralWmsUrl} from './cadastre.js?v=1.3.20';
+import {satelliteStyle,SATELLITE_ATTRIBUTION} from './satellite-style.js?v=1.3.20';
+import {terrainExclusionPresentationVerified} from './terrain-exclusion-groups.js?v=1.3.20';
 
 const projectedExclusionProofs=new WeakMap();
 const geographicExclusionProofs=new WeakMap();

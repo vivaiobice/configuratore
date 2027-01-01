@@ -123,7 +123,7 @@ html[data-theme=dark] .project-history-actions button:hover:not(:disabled){backg
  .map-search-control>.tool-button{width:44px;min-width:44px;height:44px;min-height:44px}
 }
 
-/* 1.3.19: a single left editing column, a fixed summary, and clear map controls. */
+/* 1.3.20: a single left editing column, a fixed summary, and clear map controls. */
 .refinement-sidebar-toggle[hidden]{display:none!important}
 .map-top-controls,.map-bottom-dock{display:contents}
 @media(min-width:1101px),(min-width:801px) and (pointer:fine){
@@ -281,7 +281,7 @@ html[data-theme=dark] .project-history-actions button:hover:not(:disabled){backg
 }
 body #mobile-app .mobile-sheet[data-section] details.advanced{border:0;background:transparent;overflow:visible}
 
-/* 1.3.19 — Compact desktop chrome; the map canvas and hit testing remain at 1:1. */
+/* 1.3.20 — Compact desktop chrome; the map canvas and hit testing remain at 1:1. */
 .map-curve-editing :is(.map-field-label-overlay,.field-label-marker){display:none!important}
 #map-summary .summary-secondary:not([hidden]){display:flex;flex-direction:column;justify-content:space-between;align-items:stretch}
 #map-summary .summary-secondary strong{margin-top:auto}
@@ -337,4 +337,38 @@ body #mobile-app .mobile-sheet[data-section] details.advanced{border:0;backgroun
  body.mobile-app-active #mobile-app[data-screen=editor] .map-terrain-control{top:calc(106px + env(safe-area-inset-top))}
  body.mobile-app-active #mobile-app[data-screen=editor] .map-ruler-control{top:calc(158px + env(safe-area-inset-top))}
  body.mobile-app-active #mobile-app[data-screen=editor] .map-visibility-control{top:calc(210px + env(safe-area-inset-top))}
+}
+
+/* 1.3.20 — restore the compass, align map tools at the upper left and keep
+   the selected field label legible without forcing a fixed-width picker. */
+select:not(:disabled),.refinement-window select:not(:disabled),.soil-section select:not(:disabled){color:var(--ink,#142019);-webkit-text-fill-color:currentColor;opacity:1}
+select:not(:disabled):has(option[value=""]:checked){color:var(--muted,#68736b)}
+select option:not(:disabled){color:var(--ink,#142019);-webkit-text-fill-color:currentColor}
+select option[value=""]{color:var(--muted,#68736b)}
+@media(min-width:1101px),(min-width:801px) and (pointer:fine){
+ .desktop-map-tools .map-top-controls>.map-tools-visual{top:0;left:var(--map-control-edge)}
+ .desktop-map-tools .map-top-controls>.project-history-actions{left:calc(var(--map-control-edge) + 44px);right:auto;top:calc(var(--compact-utility-top,60px) - var(--panel-inset));padding:2px;gap:4px;margin:0}
+ .map-wrap>.map-terrain-control{top:var(--compact-utility-top,60px)}
+ .map-wrap>.map-ruler-control{top:calc(var(--compact-utility-top,60px) + 43px)}
+ .map-wrap>.map-visibility-control{top:calc(var(--compact-utility-top,60px) + 86px)}
+ .map-wrap>.soil-point-card{top:calc(var(--compact-utility-top,60px) + 56px)}
+ .desktop-map-tools .map-top-controls>.map-field-picker{
+  display:block;position:absolute;left:var(--picker-x,50vw);top:var(--picker-y,0px);right:auto;
+  width:var(--picker-w,140px);max-width:calc(100% - var(--map-control-edge));min-width:0;
+  transform:none;padding:4px;box-sizing:border-box;pointer-events:auto;font-size:12px;letter-spacing:normal;
+ }
+ .desktop-map-tools .map-field-picker:not([data-positioned]){transform:translateX(-50%);visibility:hidden}
+ .map-field-picker-label{display:block;position:relative;min-height:32px;padding:8px 26px 8px 10px;line-height:16px;border-radius:8px;background:var(--surface,#fff);color:var(--ink,#142019);overflow-wrap:anywhere;white-space:normal}
+ .map-field-picker-label::after{content:'';position:absolute;top:calc(50% - 5px);right:12px;width:7px;height:7px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg)}
+ .map-field-picker-measure{position:absolute;left:0;top:0;width:max-content;max-width:none;white-space:nowrap;visibility:hidden;pointer-events:none;line-height:16px}
+ .desktop-map-tools .map-field-picker select{position:absolute;inset:4px;width:calc(100% - 8px);height:calc(100% - 8px);opacity:0;cursor:pointer;margin:0}
+ .desktop-map-tools .map-field-picker:focus-within{outline:2px solid #6f9576;outline-offset:2px}
+ html[data-theme="dark"] .map-field-picker-label{background:#294735;color:#eef6ef}
+ .app-shell>.map-wrap .maplibregl-ctrl-compass,.map-wrap.fullscreen-map .maplibregl-ctrl-compass{display:block}
+}
+@media(max-width:800px),(max-width:1100px) and (pointer:coarse){
+ #mobile-app .mobile-select-trigger[data-placeholder="false"]{color:var(--ink,#142019);opacity:1;font-weight:650}
+ #mobile-app .mobile-select-trigger[data-placeholder="true"]{color:var(--muted,#68736b)}
+ body.mobile-app-active #mobile-app[data-screen=map]>.mobile-home-bottom{width:max-content;max-width:calc(100% - 116px);align-items:center}
+ #mobile-app[data-screen=map] #mobile-active-field{width:auto;max-width:100%;white-space:normal;overflow-wrap:anywhere;text-overflow:clip}
 }

@@ -18,6 +18,7 @@ export function createMobileChoices(root, isActive) {
   if(native.tagName==='SELECT'){
    const label=[...native.options].find(o=>o.selected||o.value===native.value)?.textContent||'Da definire';
    if(button.textContent!==label)button.textContent=label;
+   const placeholder=String(native.value==='');if(button.dataset.placeholder!==placeholder)button.dataset.placeholder=placeholder;
   }else{const checked=String(Boolean(native.checked));if(button.getAttribute('aria-checked')!==checked)button.setAttribute('aria-checked',checked);}
  }
  function close(restoreFocus=true){

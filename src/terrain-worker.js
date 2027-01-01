@@ -1,12 +1,12 @@
-import {buildTerrainProposal} from './terrain-design.js?v=1.3.19';
-import {createTerrainBudget} from './terrain-budget.js?v=1.3.19';
-import {TERRAIN_CONTOUR_ALGORITHM_VERSION} from './terrain-contour-contracts.js?v=1.3.19';
-import {buildTerrainRestoreProposal,attachTerrainRestore,assertTerrainRestoreHistory} from './terrain-history.js?v=1.3.19';
-import {buildTerrainCutSuggestions} from './terrain-cut-suggestions.js?v=1.3.19';
-import {buildOwnedTerrainEndpointReplacement} from './terrain-contour-design.js?v=1.3.19';
-import {resolveTerrainExclusionGroups} from './terrain-exclusion-groups.js?v=1.3.19';
-import {validateCoordinate} from './coordinate-editor.js?v=1.3.19';
-import {chargeTerrainOperationCopy} from './terrain-worker-client.js?v=1.3.19';
+import {buildTerrainProposal} from './terrain-design.js?v=1.3.20';
+import {createTerrainBudget} from './terrain-budget.js?v=1.3.20';
+import {TERRAIN_CONTOUR_ALGORITHM_VERSION} from './terrain-contour-contracts.js?v=1.3.20';
+import {buildTerrainRestoreProposal,attachTerrainRestore,assertTerrainRestoreHistory} from './terrain-history.js?v=1.3.20';
+import {buildTerrainCutSuggestions} from './terrain-cut-suggestions.js?v=1.3.20';
+import {buildOwnedTerrainEndpointReplacement} from './terrain-contour-design.js?v=1.3.20';
+import {resolveTerrainExclusionGroups} from './terrain-exclusion-groups.js?v=1.3.20';
+import {validateCoordinate} from './coordinate-editor.js?v=1.3.20';
+import {chargeTerrainOperationCopy} from './terrain-worker-client.js?v=1.3.20';
 
 const invalidCut=message=>Object.assign(new Error(message),{status:'invalid-input'});
 function cutProposal(options,budget){

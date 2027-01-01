@@ -1,4 +1,4 @@
-import {createMapGesturePolicy} from './map-gestures.js?v=1.3.19';
+import {createMapGesturePolicy} from './map-gestures.js?v=1.3.20';
 
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
 

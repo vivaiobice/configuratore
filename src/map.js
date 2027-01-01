@@ -1,23 +1,23 @@
 import { buildGeocodeUrl, buildSuggestionUrl, buildSuggestionPlaceUrl, normalizeGeocodeResults, normalizeSuggestionResults, normalizeSuggestionPlaces, coordinatesFromDrawEvent, GEOLOCATION_OPTIONS, configureDrawForMapLibre, closeManualPolygon, isManualCloseClick, removeClosedRingVertex } from './map-adapters.js?v=46';
 import { rowsToFeatureCollection, sideMeasurements, pointInPolygon, interiorLabelPoint, corridorPolygonFromLine, normalizeIntersectionRings } from './geometry.js?v=45';
-import {createMapFieldLabelOverlay} from './map-field-label-overlay.js?v=1.3.19';
-import {createTerrainAnnotationPresentation} from './terrain-annotation-presentation.js?v=1.3.19';
-import { buildCadastralWmsUrl, buildCadastralIdentifyUrl, cadastralLayerMode } from './cadastre.js?v=1.3.19';
-import { createCadastralOverlay } from './cadastral-overlay.js?v=1.3.19';
+import {createMapFieldLabelOverlay} from './map-field-label-overlay.js?v=1.3.20';
+import {createTerrainAnnotationPresentation} from './terrain-annotation-presentation.js?v=1.3.20';
+import { buildCadastralWmsUrl, buildCadastralIdentifyUrl, cadastralLayerMode } from './cadastre.js?v=1.3.20';
+import { createCadastralOverlay } from './cadastral-overlay.js?v=1.3.20';
 import { createCadastralDwellIdentifier } from './cadastral-identify.js?v=53.2';
-import {installTrackpadRotation,createMapGesturePolicy} from './map-gestures.js?v=1.3.19';
-import {createMapTerrainControl} from './map-terrain-control.js?v=1.3.19';
-import { curvePointToLonLat,lonLatToCurvePoint,normalizeRowCurvePoints,resolveRowCurvePoints,getRowCurveSegments } from './row-curves.js?v=1.3.19';
-import {satelliteSources,satelliteLayers} from './satellite-style.js?v=1.3.19';
-import polygonClipping from './vendor/polygon-clipping.js?v=1.3.19';
-import {portionAtCoordinate} from './row-portions.js?v=1.3.19';
-import {createMapOverlayVisibility} from './map-overlay-visibility.js?v=1.3.19';
-import {createCoordinateEditor,replaceRingVertex} from './coordinate-editor.js?v=1.3.19';
-import {regeneratePassage,reshapeExclusion,nativePassageFamilyPresent} from './passage-coordinates.js?v=1.3.19';
-import {mapTerrainExclusionFeatures} from './map-terrain-exclusions.js?v=1.3.19';
-import {resolveTerrainExclusionGroups} from './terrain-exclusion-groups.js?v=1.3.19';
-import {parseCoordinateSearch} from './coordinate-search.js?v=1.3.19';
-import {createMapRuler} from './map-ruler.js?v=1.3.19';
+import {installTrackpadRotation,createMapGesturePolicy} from './map-gestures.js?v=1.3.20';
+import {createMapTerrainControl} from './map-terrain-control.js?v=1.3.20';
+import { curvePointToLonLat,lonLatToCurvePoint,normalizeRowCurvePoints,resolveRowCurvePoints,getRowCurveSegments } from './row-curves.js?v=1.3.20';
+import {satelliteSources,satelliteLayers} from './satellite-style.js?v=1.3.20';
+import polygonClipping from './vendor/polygon-clipping.js?v=1.3.20';
+import {portionAtCoordinate} from './row-portions.js?v=1.3.20';
+import {createMapOverlayVisibility} from './map-overlay-visibility.js?v=1.3.20';
+import {createCoordinateEditor,replaceRingVertex} from './coordinate-editor.js?v=1.3.20';
+import {regeneratePassage,reshapeExclusion,nativePassageFamilyPresent} from './passage-coordinates.js?v=1.3.20';
+import {mapTerrainExclusionFeatures} from './map-terrain-exclusions.js?v=1.3.20';
+import {resolveTerrainExclusionGroups} from './terrain-exclusion-groups.js?v=1.3.20';
+import {parseCoordinateSearch} from './coordinate-search.js?v=1.3.20';
+import {createMapRuler} from './map-ruler.js?v=1.3.20';
 
 const SATELLITE_ID = 'base-satellite';
 const SATELLITE_REFERENCE_ID = 'base-satellite-reference';
@@ -93,7 +93,7 @@ export function initMap({ container, onGeometryChange = () => {}, onExclusionAdd
     return ()=>editorReadyTasks.delete(callback);
   }
 
-  map.addControl(new globalThis.maplibregl.NavigationControl({ visualizePitch: true, showCompass: false }), 'bottom-right');
+  map.addControl(new globalThis.maplibregl.NavigationControl({ visualizePitch: true, showCompass: true }), 'bottom-right');
   const scaleControl=new globalThis.maplibregl.ScaleControl({ maxWidth: 120, unit: 'metric' });
   map.addControl(scaleControl, 'bottom-left');
   const terrainAnnotations=createTerrainAnnotationPresentation({map,scaleControl});

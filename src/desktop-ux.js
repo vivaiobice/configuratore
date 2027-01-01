@@ -1,4 +1,5 @@
-import {calculateManualArea} from './project-calculator.js?v=1.3.19';
+import {createMapToolbarLayout} from './map-toolbar-layout.js?v=1.3.20';
+import {calculateManualArea} from './project-calculator.js?v=1.3.20';
 
 function formatItalianInteger(value){
  const integer=Math.trunc(Number(value));
@@ -64,6 +65,13 @@ export function createDesktopQuickCalculator({document=globalThis.document,calcu
 
 export function createDesktopFieldSelectors({document=globalThis.document,onSelect=()=>{}}={}){
  const selectors=['#field-select','#map-field-select'];
+ const layout=createMapToolbarLayout({document});
+ function updateMapLabel(label){
+  const picker=document?.querySelector?.('.map-field-picker');if(!picker)return;
+  for(const node of picker.querySelectorAll('.map-field-picker-label,.map-field-picker-measure'))if(node.textContent!==label)node.textContent=label;
+  if(picker.title!==label)picker.title=label;
+  layout.schedule();
+ }
  const nodes=()=>selectors.map(selector=>document?.querySelector?.(selector)).filter(Boolean);
  function render(fields=[],activeId=''){
   for(const select of nodes()){
@@ -71,12 +79,18 @@ export function createDesktopFieldSelectors({document=globalThis.document,onSele
    const none=document.createElement("option");none.value="";none.textContent="Nessun campo";none.selected=!activeId;select.append(none);
    for(const field of fields){const option=document.createElement('option');option.value=field.id;option.textContent=field.label;option.selected=field.id===activeId;select.append(option);}
   }
+  updateMapLabel(fields.find(field=>field.id===activeId)?.label||'Nessun campo');
  }
  function mount(){
+  layout.mount();
   for(const select of nodes())select.addEventListener('change',event=>{
    const target=event.target;
    const value=target.value??target.selectedOptions?.[0]?.value??[...(target.options??[])].find(option=>option.selected)?.value;
-   if(value!==undefined&&value!==null)onSelect(value);
+   if(value!==undefined&&value!==null){
+    const option=[...(target.options??[])].find(option=>option.value===value);
+    if(option)updateMapLabel(option.textContent);
+    onSelect(value);
+   }
   });
   return controller;
  }
