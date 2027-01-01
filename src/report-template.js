@@ -1,7 +1,7 @@
-import {terrainMeasureText,terrainUsesCertifiedQuantities,terrainRowCountText} from './terrain-report-summary.js?v=1.3.18';
-import {hasPortionDesign,formatPortionDesign,portionReportPages} from './row-portion-summary.js?v=1.3.18';
+import {terrainMeasureText,terrainUsesCertifiedQuantities,terrainRowCountText} from './terrain-report-summary.js?v=1.3.19';
+import {hasPortionDesign,formatPortionDesign,portionReportPages} from './row-portion-summary.js?v=1.3.19';
 import {soilRows,SOIL_DISCLAIMER} from './soil.js';
-import { renderProjectDiagramSvg } from './report-diagram.js?v=1.3.18';
+import { renderProjectDiagramSvg } from './report-diagram.js?v=1.3.19';
 
 function esc(value) {
   return String(value ?? '')
@@ -151,7 +151,7 @@ function portionContinuationBody(field,index,total,lines){
 
 function disclaimerBody(model){
   const qr=String(model.qrSvg??'').trim().startsWith('<svg')?model.qrSvg:'';
-  return `<section class="document-disclaimer-page"><p class="document-kicker">Validità e consultazione</p><h1>Avvertenze</h1><p>${esc(model.disclaimer?.full||'')}</p><div class="document-final-qr">${qr}<div><strong>Consulta il progetto</strong><span>ID progetto: ${esc(model.project?.code||'—')}</span><small>Il QR apre questa versione; “Carica progetto” apre l’ultima versione disponibile.</small></div></div><p>Versione disclaimer: ${esc(model.disclaimer?.version||'—')} · Revisione progetto: ${esc(model.project?.revisionNumber??'—')} · Documento: ${esc(model.project?.documentId||'—')}</p></section>`;
+  return `<section class="document-disclaimer-page"><p class="document-kicker">Validità e consultazione</p><h1>Avvertenze</h1><p>${esc(model.disclaimer?.full||'')}</p><div class="document-final-qr">${qr}<div><strong>Consulta il progetto</strong><span>ID progetto: ${esc(model.project?.code||'—')}</span><small>Il QR apre questa versione condivisa; solo il proprietario autenticato, tramite “Carica progetto”, apre l’ultima versione disponibile.</small></div></div><p>Versione disclaimer: ${esc(model.disclaimer?.version||'—')} · Revisione progetto: ${esc(model.project?.revisionNumber??'—')} · Documento: ${esc(model.project?.documentId||'—')}</p></section>`;
 }
 
 export function renderProjectReportHtml(model,{mobile=false}={}){

@@ -123,7 +123,7 @@ html[data-theme=dark] .project-history-actions button:hover:not(:disabled){backg
  .map-search-control>.tool-button{width:44px;min-width:44px;height:44px;min-height:44px}
 }
 
-/* 1.3.18: a single left editing column, a fixed summary, and clear map controls. */
+/* 1.3.19: a single left editing column, a fixed summary, and clear map controls. */
 .refinement-sidebar-toggle[hidden]{display:none!important}
 .map-top-controls,.map-bottom-dock{display:contents}
 @media(min-width:1101px),(min-width:801px) and (pointer:fine){
@@ -280,3 +280,61 @@ html[data-theme=dark] .project-history-actions button:hover:not(:disabled){backg
  }
 }
 body #mobile-app .mobile-sheet[data-section] details.advanced{border:0;background:transparent;overflow:visible}
+
+/* 1.3.19 — Compact desktop chrome; the map canvas and hit testing remain at 1:1. */
+.map-curve-editing :is(.map-field-label-overlay,.field-label-marker){display:none!important}
+#map-summary .summary-secondary:not([hidden]){display:flex;flex-direction:column;justify-content:space-between;align-items:stretch}
+#map-summary .summary-secondary strong{margin-top:auto}
+@media(min-width:1101px),(min-width:801px) and (pointer:fine){
+ body:not(.mobile-app-active)>.topbar{height:68px;zoom:.8}
+ body:not(.mobile-app-active) .app-shell{
+  --config-sidebar-width:clamp(288px,26vw,328px);
+  --panel-inset:12px;--refinement-inset:28px;--summary-height:208px;
+  --map-control-edge:calc(var(--config-sidebar-width) + 12px);
+  --map-utility-top:112px;--map-rail-top:66px;
+  height:calc(100dvh - 54.4px);
+ }
+ body .app-shell>.panel>.panel-scroll,body .app-shell>.panel>#map-summary{zoom:.8}
+ .refinement-window-header,.refinement-window-body{zoom:.8}
+ .desktop-map-tools .map-top-controls{left:0;right:var(--panel-inset);display:block}
+ .desktop-map-tools .map-top-controls>.map-field-picker{
+  position:absolute;left:50vw;right:auto;top:0;bottom:auto;
+  transform:translateX(-50%);width:clamp(130px,16vw,205px);min-width:0;max-width:none;padding:4px;
+ }
+ .desktop-map-tools .map-field-picker select{min-height:32px;font-size:12px}
+ .desktop-map-tools .map-top-controls>.map-tools-visual{
+  position:absolute;left:var(--map-control-edge);top:48px;right:auto;bottom:auto;
+  max-width:calc(100vw - var(--map-control-edge) - 100px);padding:4px;
+ }
+ .desktop-map-tools .map-top-controls>.map-tools-visual>:is(.segmented,#cadastre-button,#cadastre-opacity-control){zoom:.8}
+ .desktop-map-tools .map-top-controls>.map-search-control{position:absolute;right:0;top:0;left:auto;bottom:auto}
+ .desktop-map-tools .project-history-actions{position:absolute;right:54px;top:0;padding:3px}
+ .desktop-map-tools .project-history-actions button{height:32px;min-height:32px;width:32px}
+ .desktop-map-tools .map-search-control>.tool-button{width:40px;height:40px;min-height:40px}
+ .map-wrap>.map-terrain-control{left:var(--map-control-edge);right:auto;top:var(--map-utility-top);width:36px;height:36px;border-radius:10px}
+ .map-wrap>.map-ruler-control{left:var(--map-control-edge);right:auto;top:calc(var(--map-utility-top) + 43px)}
+ .map-wrap>.map-ruler-control #map-ruler-button{width:36px;height:36px;min-height:36px;border-radius:10px;padding:7px}
+ .map-wrap>.map-visibility-control{left:var(--map-control-edge);right:auto;top:calc(var(--map-utility-top) + 86px)}
+ .map-wrap>.map-visibility-control .map-visibility-trigger{width:36px;height:36px;min-height:36px;padding:7px;border-radius:10px}
+ .map-wrap .map-ruler-hint{left:44px;right:auto}
+ .map-wrap .map-visibility-panel{left:44px;right:auto;top:0}
+ .desktop-tool-rail .map-tool-group{zoom:.8}
+ .desktop-tool-rail{top:var(--map-rail-top);bottom:100px;padding-left:112px}
+ .map-bottom-dock>.map-add-field-button,.map-bottom-dock>.map-status,.map-bottom-dock>.cadastre-disclosure,.map-bottom-dock>.soil-legend{zoom:.8}
+ .app-shell:has(#cadastre-opacity-control:not([hidden])){--map-utility-top:144px!important}
+ body.map-fullscreen-open .map-wrap{--map-utility-top:112px;--map-rail-top:66px}
+ body.map-fullscreen-open .map-wrap:has(#cadastre-opacity-control:not([hidden])){--map-utility-top:144px}
+}
+@media(max-width:800px),(max-width:1100px) and (pointer:coarse){
+ #mobile-app .project-history-actions{display:none!important}
+ body.mobile-app-active #mobile-app[data-screen=map]>.mobile-home-bottom{
+  top:calc(62px + env(safe-area-inset-top));left:50%;right:auto;transform:translateX(-50%);width:min(65vw,320px)
+ }
+ #mobile-app[data-screen=map] #mobile-active-field{text-align:center}
+ body.mobile-app-active #mobile-app[data-screen=map] .map-terrain-control{top:calc(106px + env(safe-area-inset-top))}
+ body.mobile-app-active #mobile-app[data-screen=map] .map-ruler-control{top:calc(158px + env(safe-area-inset-top))}
+ body.mobile-app-active #mobile-app[data-screen=map] .map-visibility-control{top:calc(210px + env(safe-area-inset-top))}
+ body.mobile-app-active #mobile-app[data-screen=editor] .map-terrain-control{top:calc(106px + env(safe-area-inset-top))}
+ body.mobile-app-active #mobile-app[data-screen=editor] .map-ruler-control{top:calc(158px + env(safe-area-inset-top))}
+ body.mobile-app-active #mobile-app[data-screen=editor] .map-visibility-control{top:calc(210px + env(safe-area-inset-top))}
+}

@@ -1,20 +1,20 @@
-import {buildOverviewMapModel} from './report-overview.js?v=1.3.18';
+import {buildOverviewMapModel} from './report-overview.js?v=1.3.19';
 import {refreshFieldSoilForReport} from './soil-report.js';
-import { loadDraft } from './storage.js?v=1.3.18';
-import { ensureProjectFields } from './fields.js?v=1.3.18';
-import { calculateProject } from './project-calculator.js?v=1.3.18';
-import { buildProjectReportModel } from './pdf-model.js?v=1.3.18';
-import { createReportPreflight, updateReportPreflight, canIssueReport, DISCLAIMER_VERSION, resolveFieldLocations, locationForSelection } from './report-preflight.js?v=1.3.18';
-import { buildReportMapModel } from './report-map-model.js?v=1.3.18';
-import { captureSatelliteImage } from './report-satellite.js?v=1.3.18';
-import { newReportShareToken, hashReportShareToken, buildSharedReportUrl } from './report-share.js';
+import { loadDraft } from './storage.js?v=1.3.19';
+import { ensureProjectFields } from './fields.js?v=1.3.19';
+import { calculateProject } from './project-calculator.js?v=1.3.19';
+import { buildProjectReportModel } from './pdf-model.js?v=1.3.19';
+import { createReportPreflight, updateReportPreflight, canIssueReport, DISCLAIMER_VERSION, resolveFieldLocations, locationForSelection } from './report-preflight.js?v=1.3.19';
+import { buildReportMapModel } from './report-map-model.js?v=1.3.19';
+import { captureSatelliteImage } from './report-satellite.js?v=1.3.19';
+import { newReportShareToken, hashReportShareToken, buildSharedReportUrl } from './report-share.js?v=1.3.19';
 import { renderReportQrSvg } from './report-qr.js';
-import { renderProjectReportHtml } from './report-template.js?v=1.3.18';
-import { APP_CONFIG } from './config.js?v=1.3.18';
-import { connectSupabase, createBackend } from './backend.js?v=1.3.18';
+import { renderProjectReportHtml } from './report-template.js?v=1.3.19';
+import { APP_CONFIG } from './config.js?v=1.3.19';
+import { connectSupabase, createBackend } from './backend.js?v=1.3.19';
 import {bindBackendToIdentity} from './identity-guard.js';
 import { REPORT_HANDOFF_KEY } from './report-handoff.js';
-import {readReportContext,mountReportProjectContext,assertReportContextScope,refreshReportPreflight} from './report-context.js?v=1.3.18';
+import {readReportContext,mountReportProjectContext,assertReportContextScope,refreshReportPreflight} from './report-context.js?v=1.3.19';
 import { buildReportPdfFilename } from './report-filename.js?v=45';
 import { mountReportAddressAutocomplete } from './report-address.js?v=45';
 
@@ -161,6 +161,7 @@ export async function bootReportPage({documentRef=globalThis.document,storage=gl
   const generate=documentRef.querySelector('#report-generate');
   const print=documentRef.querySelector('#report-print');
   const copy=documentRef.querySelector('#report-copy-link');
+  const revoke=documentRef.querySelector('#report-revoke-link');
   const printTop=documentRef.querySelector('#report-print-top'),copyTop=documentRef.querySelector('#report-copy-link-top');
   const warning=documentRef.querySelector('#report-warning');
   const preview=documentRef.querySelector('#report-preview');
@@ -201,6 +202,7 @@ export async function bootReportPage({documentRef=globalThis.document,storage=gl
     refreshProject.disabled=busy||identityStopped||!backend||!requestId;refreshProject.setAttribute('aria-busy',String(busy));
     print.disabled=busy||identityStopped||!finalResult?.printEnabled;copy.disabled=busy||identityStopped||!finalResult?.copyEnabled;
     if(printTop)printTop.disabled=print.disabled;if(copyTop)copyTop.disabled=copy.disabled;
+    if(revoke)revoke.disabled=busy||identityStopped||!finalResult?.reportId||!finalResult?.copyEnabled;
     for(const input of form.querySelectorAll('input'))input.disabled=busy||identityStopped;
     for(const input of options.querySelectorAll('input'))input.disabled=busy||identityStopped||!preflight.fieldOptions.find(field=>field.id===input.value)?.valid;
     accept.disabled=busy||identityStopped;overviewInput.disabled=busy||identityStopped;cadastreInput.disabled=busy||identityStopped||!overviewInput.checked;
@@ -253,6 +255,7 @@ export async function bootReportPage({documentRef=globalThis.document,storage=gl
     globalThis.print?.();
   });
   copy.addEventListener('click',async()=>{if(finalResult?.shareUrl){await copyWithFallback(finalResult.shareUrl,documentRef);copy.textContent='Link copiato';setTimeout(()=>{copy.textContent='Copia link';},1600);}});
+  revoke?.addEventListener('click',async()=>{if(!finalResult?.reportId||busy||identityStopped)return;if(!globalThis.confirm?.('Disattivare il link? Chi lo ha ricevuto non potrà più aprire il documento online.'))return;busy=true;refresh();try{await backend.revokeProjectReport(finalResult.reportId);finalResult=null;preview.replaceChildren();warning.textContent='Link disattivato. Per condividere di nuovo genera un nuovo documento.';warning.hidden=false;}catch{warning.textContent='Non è stato possibile disattivare il link.';warning.hidden=false;}finally{busy=false;refresh();}});
   printTop?.addEventListener('click',()=>print.click());copyTop?.addEventListener('click',()=>copy.click());
   if(identityStopped)onIdentityChange();
   refresh();return {getPreflight:()=>preflight,getState:()=>state};

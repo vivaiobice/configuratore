@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /supabase/
+Disallow: /tests/
+Disallow: /docs/
+Disallow: /scripts/
+Sitemap: https://progettaimpianto.vivaiobice.com/sitemap.xml

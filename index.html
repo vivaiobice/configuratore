@@ -2,6 +2,8 @@
 <html lang="it">
 <head>
   <meta charset="utf-8" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://unpkg.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https: wss:; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; media-src 'self' blob: data: https:" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#16251c" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -9,14 +11,22 @@
   <link rel="manifest" href="./manifest.webmanifest?v=45" />
   <link rel="icon" type="image/png" sizes="48x48" href="./assets/favicon-v26.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon-v26.png" />
-  <title>Configuratore | Vivai Obice</title>
+  <title>Progetta il tuo vigneto online | Vivai Obice</title>
+  <meta name="description" content="Progetta il tuo vigneto online: disegna i campi sulla mappa, calcola barbatelle, filari e pali, valuta orientamento, curvatura e altimetria. Uno strumento di Vivai Obice." />
+  <link rel="canonical" href="https://progettaimpianto.vivaiobice.com/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="it_IT" />
+  <meta property="og:title" content="Progetta il tuo vigneto | Vivai Obice" />
+  <meta property="og:description" content="Disegna e configura il tuo vigneto, calcola le quantità e affina il progetto sulla mappa." />
+  <meta property="og:url" content="https://progettaimpianto.vivaiobice.com/" />
+  <meta property="og:image" content="https://progettaimpianto.vivaiobice.com/assets/logo-vivai-obice-v14.png" />
   <link rel="preconnect" href="https://unpkg.com" />
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
   <link rel="stylesheet" href="https://unpkg.com/@mapbox/mapbox-gl-draw@1.5.0/dist/mapbox-gl-draw.css" />
   <link rel="stylesheet" href="./styles.css?v=18" />
-  <link rel="stylesheet" href="./mobile.css?v=1.3.18" />
-  <link rel="stylesheet" href="./counts-integration.css?v=1.3.18" />
-  <link rel="stylesheet" href="./profile.css?v=1.3.18" />
+  <link rel="stylesheet" href="./mobile.css?v=1.3.19" />
+  <link rel="stylesheet" href="./counts-integration.css?v=1.3.19" />
+  <link rel="stylesheet" href="./profile.css?v=1.3.19" />
   <link rel="stylesheet" href="./desktop-library.css?v=51" />
   <link rel="stylesheet" href="./desktop-v36.css?v=36" />
   <link rel="stylesheet" href="./desktop-v37.css?v=37" />
@@ -42,17 +52,17 @@
   <link rel="stylesheet" href="./v1.0.3.css?v=1.0.3" />
   <link rel="stylesheet" href="./v1.0.4.css?v=1.0.4" />
   <link rel="stylesheet" href="./v1.0.5.css?v=1.2.4" />
-  <link rel="stylesheet" href="./row-portions.css?v=1.3.18" />
-  <link rel="stylesheet" href="./map-visibility.css?v=1.3.18" />
-  <link rel="stylesheet" href="./map-ruler.css?v=1.3.18" />
-  <link rel="stylesheet" href="./coordinates.css?v=1.3.18" />
-  <link rel="stylesheet" href="./terrain.css?v=1.3.18" />
-  <link rel="stylesheet" href="./refinement-cards.css?v=1.3.18" />
-  <link rel="stylesheet" href="./refinement-windows.css?v=1.3.18" />
+  <link rel="stylesheet" href="./row-portions.css?v=1.3.19" />
+  <link rel="stylesheet" href="./map-visibility.css?v=1.3.19" />
+  <link rel="stylesheet" href="./map-ruler.css?v=1.3.19" />
+  <link rel="stylesheet" href="./coordinates.css?v=1.3.19" />
+  <link rel="stylesheet" href="./terrain.css?v=1.3.19" />
+  <link rel="stylesheet" href="./refinement-cards.css?v=1.3.19" />
+  <link rel="stylesheet" href="./refinement-windows.css?v=1.3.19" />
   <link rel="preload" href="./assets/fonts/Comfortaa-Variable.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="./fonts.css?v=1.2.4">
-  <link rel="stylesheet" href="./button-feedback.css?v=1.3.18" media="screen">
-  <link rel="stylesheet" href="./field-media.css?v=1.3.18">
+  <link rel="stylesheet" href="./button-feedback.css?v=1.3.19" media="screen">
+  <link rel="stylesheet" href="./field-media.css?v=1.3.19">
 </head>
 <body>
   <header class="topbar">
@@ -87,7 +97,7 @@
       </div>
 
       <section class="step" data-step="2">
-        <div class="step-heading"><div><h2>Sesto d’impianto</h2><p>Imposta le distanze principali.</p></div></div>
+        <div class="step-heading"><div><h2>Sesto d’impianto</h2></div></div>
         <div class="field-grid">
           <label>Distanza piante <span>m</span><input id="plant-spacing" type="number" min="0.3" max="5" step="0.05" value="0.90" /></label>
           <label>Distanza filari <span>m</span><input id="row-spacing" type="number" min="1" max="8" step="0.05" value="2.50" /></label>
@@ -221,17 +231,13 @@
         <div class="desktop-tool-rail" aria-label="Strumenti mappa">
           <div class="map-tool-group map-tools-editor" data-map-tools="editor" aria-label="Modifica campo">
             <button id="draw-map-button" class="tool-button" type="button"><span class="tool-icon" aria-hidden="true">✎</span><span class="tool-label">Disegna terreno</span></button>
-            <button id="edit-vertices-button" class="tool-button" type="button" aria-pressed="false"><span class="tool-icon" aria-hidden="true">✥</span><span class="tool-label">Modifica punti</span></button><button id="clear-field-button" class="tool-button danger-soft" type="button"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg></span><span class="tool-label">Elimina campo</span></button><button id="remove-vertex-button" class="tool-button" type="button" aria-pressed="false"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m4 16-1 5 5-1L21 7l-4-4L4 16ZM14 6l4 4"/></svg></span><span class="tool-label">Punto</span></button>
+            <button id="edit-vertices-button" class="tool-button" type="button" aria-pressed="false"><span class="tool-icon" aria-hidden="true">✥</span><span class="tool-label">Modifica punti</span></button><button id="clear-field-button" class="tool-button danger-soft" type="button"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg></span><span class="tool-label">Elimina campo</span></button><button id="remove-vertex-button" class="tool-button" type="button" aria-pressed="false"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m4 16-1 5 5-1L21 7l-4-4L4 16ZM14 6l4 4"/></svg></span><span class="tool-label">Rimuovi Punto</span></button>
             <button id="map-fullscreen-button" class="tool-button map-fullscreen-button" type="button" aria-label="Apri la mappa a tutto schermo" aria-pressed="false" title="Mappa a tutto schermo"><span class="tool-icon" aria-hidden="true">⛶</span><span class="tool-label">Mappa</span></button><button id="close-perimeter-button" class="tool-button close-perimeter-button" type="button" hidden disabled><span class="tool-icon" aria-hidden="true">✓</span><span class="tool-label">Chiudi perimetro</span></button>
           </div>
           <div class="map-tool-group map-tools-positioning" data-map-tools="positioning" aria-label="Posizionamento"><button id="map-gps-button" class="tool-button" type="button" aria-label="Posizione attuale" title="Posizione attuale"><span class="tool-icon" aria-hidden="true">◎</span><span class="tool-label">GPS</span></button><button id="center-field-button" class="tool-button" type="button" aria-label="Torna al campo selezionato" title="Torna al campo selezionato" disabled><span class="tool-icon" aria-hidden="true">⌖</span><span class="tool-label">Vai al campo</span></button></div>
           <div class="map-tool-group map-tools-exclusions" data-map-tools="exclusions" aria-label="Gestione aree escluse"><button id="exclude-zone-button" class="tool-button" type="button"><span class="tool-icon" aria-hidden="true">⊖</span><span class="tool-label">Escludi zona</span></button><button id="exclude-line-button" class="tool-button" type="button" title="Escludi un passaggio rettilineo largo 1,50 m"><span class="tool-icon" aria-hidden="true">↔</span><span class="tool-label">Passaggio 1,50 m</span></button><button id="manage-exclusions-button" class="tool-button" type="button" aria-label="Gestione aree escluse" aria-pressed="false"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 8l8 8m0-8-8 8"/></svg></span><span class="tool-label">Gestione aree escluse</span></button></div>
         </div>
-        <div class="map-rotation map-tool-group" data-map-tools="rotation" aria-label="Rotazione mappa" title="Desktop: Shift + scorrimento del trackpad; su mobile usa le frecce">
-          <button id="rotate-left" class="tool-button" type="button" aria-label="Ruota a sinistra" title="Ruota a sinistra">↶</button>
-          <button id="north-button" class="tool-button north-button" type="button" aria-label="Riporta il Nord in alto" title="Nord in alto">N</button>
-          <button id="rotate-right" class="tool-button" type="button" aria-label="Ruota a destra" title="Ruota a destra">↷</button>
-        </div>
+
       </div>
       <div class="map-bottom-dock">
       <button id="map-add-field-button" class="map-add-field-button" type="button"><b aria-hidden="true">＋</b><span>Aggiungi campo</span></button>
@@ -269,7 +275,7 @@
   </dialog>
 
   <div id="consent-banner" class="consent-banner" hidden>
-    <div><strong>Privacy e utilizzo</strong><p>Per salvare e rendere disponibile il progetto memorizziamo i dati tecnici inseriti, inclusi perimetri, geometrie e coordinate geografiche della mappa, necessari al salvataggio e alla condivisione. Solo con il tuo consenso misuriamo anche l’utilizzo e riconosciamo le visite successive per migliorare il servizio.</p></div>
+    <div><strong>Privacy e utilizzo</strong><p>Perimetri, geometrie e coordinate geografiche sono necessari per la progettazione, il salvataggio e la condivisione dei campi. Solo se acconsenti misuriamo le funzioni utilizzate, il tempo di utilizzo attivo e la velocità di apertura. Non salviamo le coordinate GPS negli eventi di analisi. Puoi cambiare scelta dal profilo. <a href="./privacy.html" target="_blank" rel="noopener noreferrer">Privacy e dati</a>.</p></div>
     <div class="consent-actions"><button id="consent-necessary" class="secondary-button" type="button">Solo necessari</button><button id="consent-analytics" class="primary-button" type="button">Accetta analisi</button></div>
   </div>
 
@@ -280,7 +286,7 @@
       <div class="field-grid"><label>Nome<input name="firstName" autocomplete="given-name" required /></label><label>Cognome<input name="lastName" autocomplete="family-name" required /></label></div>
       <label>Telefono<input name="phone" type="tel" autocomplete="tel" required /></label>
       <label>E-mail<input name="email" type="email" autocomplete="email" required /></label>
-      <label class="check-row"><input name="privacy" type="checkbox" required /> Ho letto l’informativa privacy necessaria alla gestione del progetto.</label>
+      <label class="check-row"><input name="privacy" type="checkbox" required /> Ho letto le <a href="./privacy.html" target="_blank" rel="noopener noreferrer">informazioni sul trattamento dei dati</a>.</label>
       <label class="check-row optional-consent"><input name="marketing" type="checkbox" /> Desidero ricevere comunicazioni e aggiornamenti commerciali da Vivai Obice (facoltativo).</label>
       <button class="primary-button wide" type="submit">Associa i dati al progetto</button>
       <p id="contact-feedback" class="form-feedback" role="status"></p>
@@ -289,17 +295,17 @@
 
   <dialog id="public-project-dialog" class="public-project-dialog">
     <form id="public-project-form" method="dialog">
-      <div class="dialog-heading"><div><p class="eyebrow">PROGETTO CONDIVISO</p><h2>Carica progetto</h2><p>Inserisci l’ID riportato sul documento.</p></div><button id="public-project-close" class="dialog-close" type="button" aria-label="Chiudi">×</button></div>
+      <div class="dialog-heading"><div><p class="eyebrow">CARICA PROGETTO</p><h2>Carica progetto</h2><p>Accedi e inserisci l’ID di un tuo progetto. Per consultare un progetto di terzi serve il link di condivisione.</p></div><button id="public-project-close" class="dialog-close" type="button" aria-label="Chiudi">×</button></div>
       <label>ID progetto<input id="public-project-code" class="control-input" inputmode="text" autocomplete="off" maxlength="10" placeholder="VO-1234567" required /></label>
       <button class="primary-button wide" type="submit">Carica progetto</button>
       <p id="public-project-feedback" class="form-feedback" role="status"></p>
-      <a id="public-project-readonly" class="primary-button wide" hidden>Visualizza in sola lettura</a>
+      <span id="public-project-readonly" hidden></span>
     </form>
   </dialog>
 
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <script src="https://unpkg.com/@mapbox/mapbox-gl-draw@1.5.0/dist/mapbox-gl-draw.js"></script>
   <footer class="vo-service-footer"><span>Uno strumento Vivai Obice</span><span>© 2026 Vivai Obice. Tutti i diritti riservati.</span></footer>
-  <script type="module" src="./src/app.js?v=1.3.18"></script>
+  <script type="module" src="./src/app.js?v=1.3.19"></script>
 </body>
 </html>

@@ -1,7 +1,7 @@
-import {terrainMeasureText,terrainUsesCertifiedQuantities,terrainRowCountText} from './terrain-report-summary.js?v=1.3.18';
-import {hasPortionDesign,portionReportPages} from './row-portion-summary.js?v=1.3.18';
-import { buildReportMapModel, buildTechnicalReportMapModel } from './report-map-model.js?v=1.3.18';
-import {reportExclusionGeometry} from './report-satellite.js?v=1.3.18';
+import {terrainMeasureText,terrainUsesCertifiedQuantities,terrainRowCountText} from './terrain-report-summary.js?v=1.3.19';
+import {hasPortionDesign,portionReportPages} from './row-portion-summary.js?v=1.3.19';
+import { buildReportMapModel, buildTechnicalReportMapModel } from './report-map-model.js?v=1.3.19';
+import {reportExclusionGeometry} from './report-satellite.js?v=1.3.19';
 import { buildReportPdfFilename } from './report-filename.js?v=45';
 
 const A4=[595.28,841.89];
@@ -220,7 +220,7 @@ export async function buildProjectPdfBytes(model,{pdfLib=globalThis.PDFLib,asset
   wrapped(page,model.disclaimer?.full||'',{x:50,y,width:485,size:11,lineHeight:18,font:fonts.regular,color:colors.ink,maxLines:21});
   if(images.qr)page.drawImage(images.qr,{x:50,y:166,width:132,height:132});
   page.drawText(pdfText(`ID progetto: ${model.project?.code||'-'}`),{x:205,y:250,size:12,font:fonts.bold,color:colors.green});
-  wrapped(page,'Il QR apre questa versione del progetto. Il codice apre l\'ultima versione disponibile.',{x:205,y:222,width:330,size:10,font:fonts.regular,color:colors.muted,maxLines:4});
+  wrapped(page,'Il QR apre questa versione condivisa. Il codice è riservato al proprietario autenticato.',{x:205,y:222,width:330,size:10,font:fonts.regular,color:colors.muted,maxLines:4});
   return pdf.save();
 }
 

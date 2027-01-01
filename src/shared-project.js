@@ -1,18 +1,16 @@
-import {hydrateTerrainRows} from './terrain-row-mirror.js?v=1.3.18';
-import {terrainReportMetadata,terrainMeasureText,terrainUsesCertifiedQuantities,terrainRowCountText} from './terrain-report-summary.js?v=1.3.18';
-import {rowPortionDescriptors,hasPortionDesign,formatPortionDesign} from './row-portion-summary.js?v=1.3.18';
-import { parseSharedReportUrl } from './report-share.js';
-import { parsePublicProjectCodeUrl } from './public-project-access.js';
-import { calculateProject } from './project-calculator.js?v=1.3.18';
-import { buildReportMapModel } from './report-map-model.js?v=1.3.18';
-import { renderProjectDiagramSvg } from './report-diagram.js?v=1.3.18';
-import { buildProjectReportModel } from './pdf-model.js?v=1.3.18';
-import { captureSatelliteImage } from './report-satellite.js?v=1.3.18';
-import { renderProjectReportHtml } from './report-template.js?v=1.3.18';
+import {hydrateTerrainRows} from './terrain-row-mirror.js?v=1.3.19';
+import {terrainReportMetadata,terrainMeasureText,terrainUsesCertifiedQuantities,terrainRowCountText} from './terrain-report-summary.js?v=1.3.19';
+import {rowPortionDescriptors,hasPortionDesign,formatPortionDesign} from './row-portion-summary.js?v=1.3.19';
+import { parseSharedReportUrl, buildSharedReportUrl } from './report-share.js?v=1.3.19';
+import { calculateProject } from './project-calculator.js?v=1.3.19';
+import { buildReportMapModel } from './report-map-model.js?v=1.3.19';
+import { renderProjectDiagramSvg } from './report-diagram.js?v=1.3.19';
+import { buildProjectReportModel } from './pdf-model.js?v=1.3.19';
+import { captureSatelliteImage } from './report-satellite.js?v=1.3.19';
+import { renderProjectReportHtml } from './report-template.js?v=1.3.19';
 import { buildReportPdfFilename } from './report-filename.js?v=45';
 import { renderReportQrSvg } from './report-qr.js';
-import { buildPublicProjectUrl } from './public-project-access.js';
-import {satelliteStyle} from './satellite-style.js?v=1.3.18';
+import {satelliteStyle} from './satellite-style.js?v=1.3.19';
 
 export const SHARED_UNAVAILABLE_MESSAGE = 'Collegamento non disponibile. Chiedi a Vivai Obice un nuovo collegamento.';
 const DISCLAIMER = 'Il presente documento è uno studio preliminare ed esemplificativo. Non costituisce progetto tecnico firmato, rilievo topografico o catastale, pratica autorizzativa, asseverazione o garanzia di realizzabilità. Prima dell’esecuzione devono essere verificati sul posto confini, quote, pendenze, vincoli, accessi e prescrizioni applicabili.';
@@ -54,10 +52,8 @@ function fieldPresentation(field, index) {
 export async function loadSharedProject({ url, backend } = {}) {
   try {
     const parsed = parseSharedReportUrl(url);
-    const publicCode=parsePublicProjectCodeUrl(url);
     let payload=null;
     if(parsed&&backend?.getSharedProjectReport)payload=await backend.getSharedProjectReport(parsed.reportId,parsed.token);
-    else if(publicCode&&backend?.getPublicProjectByCode)payload=await backend.getPublicProjectByCode(publicCode);
     else throw new Error('invalid');
     if (!payload || !Array.isArray(payload.fields)) throw new Error('unavailable');
     payload={...payload,fields:hydrateTerrainRows({fields:payload.fields}).fields};
@@ -73,12 +69,13 @@ export function sharedPrintAllowed({ accepted, payload, authenticated = false } 
   return authenticated === true && accepted === true && Boolean(payload?.reportId||payload?.projectCode) && Array.isArray(payload?.fields) && payload.fields.length > 0;
 }
 
-export function buildSharedPrintModel(payload,profile={},mapAssets={}){
+export function buildSharedPrintModel(payload,profile={},mapAssets={},shareHref=null){
   const fields=Array.isArray(payload?.fields)?payload.fields:[];
   const names=String(profile.display_name??profile.displayName??'').trim().split(/\s+/).filter(Boolean);
   const recipient={firstName:profile.first_name||names[0]||'',lastName:profile.last_name||names.slice(1).join(' '),
     email:profile.email||'',companyName:profile.company_name||''};
-  const shareUrl=payload.projectCode?buildPublicProjectUrl(globalThis.location?.href||'https://vivaiobice.github.io/configuratore/',payload.projectCode):null;
+  const credential=shareHref?parseSharedReportUrl(shareHref):null;
+  const shareUrl=credential&&credential.reportId===payload.reportId?buildSharedReportUrl(shareHref,credential.reportId,credential.token):null;
   return buildProjectReportModel({state:{project:{localProjectName:payload.projectName,fields}},
     getMetrics:field=>fieldPresentation(field,fields.indexOf(field)).metrics,mapAssets,recipient,
     report:{id:payload.reportId,projectId:payload.projectId,projectCode:payload.projectCode,
@@ -164,9 +161,9 @@ export async function bootSharedProjectPage({ documentRef = globalThis.document,
   if (!root) return null;
   root.innerHTML='<p class="shared-loading">Caricamento documento…</p>';
   const result = await loadSharedProject({url:locationHref,backend});
-  if (result.state !== 'ready') { root.innerHTML=renderSharedProjectHtml({}); return result; }
+  if (result.state !== 'ready') { root.innerHTML=renderSharedProjectHtml({})+'<p><a href="./">Accedi al configuratore per caricare un tuo progetto</a>.</p>'; return result; }
   const mapAssets=await captureSharedMapAssets({payload:result.payload,documentRef,maplibregl,captureSatellite});
-  let previewModel=buildSharedPrintModel(result.payload,{},mapAssets);
+  let previewModel=buildSharedPrintModel(result.payload,{},mapAssets,locationHref);
   root.innerHTML=renderSharedPrintHtml(previewModel);
   const accept=documentRef.querySelector('#shared-disclaimer-accept');
   const print=documentRef.querySelector('#shared-print');
@@ -214,7 +211,7 @@ export async function bootSharedProjectPage({ documentRef = globalThis.document,
     try{
       const profileState=authService.getState();
       const profile=profileState.user?.id?await backend?.getProfile?.(profileState.user.id):null;
-      const model=buildSharedPrintModel(result.payload,{...profileState,...profile},mapAssets);
+      const model=buildSharedPrintModel(result.payload,{...profileState,...profile},mapAssets,locationHref);
       previewModel=model;
       await printReport(model);
     }catch(error){

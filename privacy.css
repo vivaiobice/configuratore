@@ -1,0 +1,6 @@
+:root{font-family:system-ui,sans-serif;color:#193a28;background:#f0f5ef;line-height:1.55}
+body{margin:0;padding:24px}
+main{max-width:760px;margin:0 auto;background:white;border:1px solid #dfe8df;border-radius:20px;padding:clamp(20px,5vw,45px)}
+h1{font-size:clamp(1.7rem,4vw,2.4rem);line-height:1.2}
+h2{font-size:1.1rem;margin-top:1.7rem}
+a{color:#235e40;text-underline-offset:3px}

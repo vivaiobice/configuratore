@@ -1,23 +1,23 @@
 import { buildGeocodeUrl, buildSuggestionUrl, buildSuggestionPlaceUrl, normalizeGeocodeResults, normalizeSuggestionResults, normalizeSuggestionPlaces, coordinatesFromDrawEvent, GEOLOCATION_OPTIONS, configureDrawForMapLibre, closeManualPolygon, isManualCloseClick, removeClosedRingVertex } from './map-adapters.js?v=46';
 import { rowsToFeatureCollection, sideMeasurements, pointInPolygon, interiorLabelPoint, corridorPolygonFromLine, normalizeIntersectionRings } from './geometry.js?v=45';
-import {createMapFieldLabelOverlay} from './map-field-label-overlay.js?v=1.3.18';
-import {createTerrainAnnotationPresentation} from './terrain-annotation-presentation.js?v=1.3.18';
-import { buildCadastralWmsUrl, buildCadastralIdentifyUrl, cadastralLayerMode } from './cadastre.js?v=1.3.18';
-import { createCadastralOverlay } from './cadastral-overlay.js?v=1.3.18';
+import {createMapFieldLabelOverlay} from './map-field-label-overlay.js?v=1.3.19';
+import {createTerrainAnnotationPresentation} from './terrain-annotation-presentation.js?v=1.3.19';
+import { buildCadastralWmsUrl, buildCadastralIdentifyUrl, cadastralLayerMode } from './cadastre.js?v=1.3.19';
+import { createCadastralOverlay } from './cadastral-overlay.js?v=1.3.19';
 import { createCadastralDwellIdentifier } from './cadastral-identify.js?v=53.2';
-import {installTrackpadRotation,createMapGesturePolicy} from './map-gestures.js?v=1.3.18';
-import {createMapTerrainControl} from './map-terrain-control.js?v=1.3.18';
-import { curvePointToLonLat,lonLatToCurvePoint,normalizeRowCurvePoints,resolveRowCurvePoints,getRowCurveSegments } from './row-curves.js?v=1.3.18';
-import {satelliteSources,satelliteLayers} from './satellite-style.js?v=1.3.18';
-import polygonClipping from './vendor/polygon-clipping.js?v=1.3.18';
-import {portionAtCoordinate} from './row-portions.js?v=1.3.18';
-import {createMapOverlayVisibility} from './map-overlay-visibility.js?v=1.3.18';
-import {createCoordinateEditor,replaceRingVertex} from './coordinate-editor.js?v=1.3.18';
-import {regeneratePassage,reshapeExclusion,nativePassageFamilyPresent} from './passage-coordinates.js?v=1.3.18';
-import {mapTerrainExclusionFeatures} from './map-terrain-exclusions.js?v=1.3.18';
-import {resolveTerrainExclusionGroups} from './terrain-exclusion-groups.js?v=1.3.18';
-import {parseCoordinateSearch} from './coordinate-search.js?v=1.3.18';
-import {createMapRuler} from './map-ruler.js?v=1.3.18';
+import {installTrackpadRotation,createMapGesturePolicy} from './map-gestures.js?v=1.3.19';
+import {createMapTerrainControl} from './map-terrain-control.js?v=1.3.19';
+import { curvePointToLonLat,lonLatToCurvePoint,normalizeRowCurvePoints,resolveRowCurvePoints,getRowCurveSegments } from './row-curves.js?v=1.3.19';
+import {satelliteSources,satelliteLayers} from './satellite-style.js?v=1.3.19';
+import polygonClipping from './vendor/polygon-clipping.js?v=1.3.19';
+import {portionAtCoordinate} from './row-portions.js?v=1.3.19';
+import {createMapOverlayVisibility} from './map-overlay-visibility.js?v=1.3.19';
+import {createCoordinateEditor,replaceRingVertex} from './coordinate-editor.js?v=1.3.19';
+import {regeneratePassage,reshapeExclusion,nativePassageFamilyPresent} from './passage-coordinates.js?v=1.3.19';
+import {mapTerrainExclusionFeatures} from './map-terrain-exclusions.js?v=1.3.19';
+import {resolveTerrainExclusionGroups} from './terrain-exclusion-groups.js?v=1.3.19';
+import {parseCoordinateSearch} from './coordinate-search.js?v=1.3.19';
+import {createMapRuler} from './map-ruler.js?v=1.3.19';
 
 const SATELLITE_ID = 'base-satellite';
 const SATELLITE_REFERENCE_ID = 'base-satellite-reference';
@@ -93,7 +93,7 @@ export function initMap({ container, onGeometryChange = () => {}, onExclusionAdd
     return ()=>editorReadyTasks.delete(callback);
   }
 
-  map.addControl(new globalThis.maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-right');
+  map.addControl(new globalThis.maplibregl.NavigationControl({ visualizePitch: true, showCompass: false }), 'bottom-right');
   const scaleControl=new globalThis.maplibregl.ScaleControl({ maxWidth: 120, unit: 'metric' });
   map.addControl(scaleControl, 'bottom-left');
   const terrainAnnotations=createTerrainAnnotationPresentation({map,scaleControl});
@@ -190,7 +190,9 @@ export function initMap({ container, onGeometryChange = () => {}, onExclusionAdd
     const normalized=resolveRowCurvePoints({polygon:geometry,orientationDeg,exclusions,rowCurvePoints:points});
     const segments=getRowCurveSegments({polygon:geometry,orientationDeg,exclusions});
     rowCurveEditor={geometry,orientationDeg:Number(orientationDeg)||0,exclusions,points:normalized,active:Boolean(active)};
-    if(!rowCurveEditor.active||!Array.isArray(geometry)||geometry.length<4)return false;
+    const editing=Boolean(rowCurveEditor.active&&Array.isArray(geometry)&&geometry.length>=4);
+    map.getContainer()?.classList?.toggle?.('map-curve-editing',editing);
+    if(!editing)return false;
     normalized.forEach((point,index)=>{
       const element=document.createElement('button');element.type='button';element.className='curve-control-marker';element.textContent=String(index+1);element.title=`Punto di curvatura ${index+1}${segments.length>1?' · '+segments.find(segment=>segment.id===point.segmentId)?.label:''}`;element.setAttribute?.('aria-label',element.title);
       element.addEventListener?.('pointerdown',event=>event.stopPropagation?.());
@@ -215,7 +217,7 @@ export function initMap({ container, onGeometryChange = () => {}, onExclusionAdd
     return true;
   }
 
-  function finishRowCurveEditing(){const wasActive=rowCurveEditor.active||curveControlMarkers.length>0;++curveEditorVersion;clearCurveControlMarkers();rowCurveEditor={...rowCurveEditor,active:false};return Boolean(wasActive);}
+  function finishRowCurveEditing(){const wasActive=rowCurveEditor.active||curveControlMarkers.length>0;++curveEditorVersion;clearCurveControlMarkers();rowCurveEditor={...rowCurveEditor,active:false};map.getContainer()?.classList?.remove?.('map-curve-editing');return Boolean(wasActive);}
 
   const emitDrawingState = () => onDrawingState({
     active:manualDrawing,

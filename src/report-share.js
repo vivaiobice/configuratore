@@ -29,15 +29,16 @@ export function buildSharedReportUrl(baseUrl,reportId,token){
   if(!TOKEN_RE.test(normalizedToken))throw new TypeError('Invalid report share token');
   const url=new URL('shared-project.html',baseUrl);
   url.search='';url.hash='';
-  url.searchParams.set('report',normalizedId);
-  url.searchParams.set('token',normalizedToken);
+  url.hash=new URLSearchParams({report:normalizedId,token:normalizedToken}).toString();
   return url.toString();
 }
 
 export function parseSharedReportUrl(value){
   let url;
   try{url=value instanceof URL?value:new URL(value,globalThis.location?.href??'https://invalid.local/');}catch{return null;}
-  const reportId=url.searchParams.get('report')??'';
-  const token=(url.searchParams.get('token')??'').toLowerCase();
+  const fragment=new URLSearchParams(url.hash.slice(1));
+  const params=fragment.has('report')||fragment.has('token')?fragment:url.searchParams;
+  const reportId=params.get('report')??'';
+  const token=(params.get('token')??'').toLowerCase();
   return UUID_RE.test(reportId)&&TOKEN_RE.test(token)?{reportId,token}:null;
 }

@@ -2,6 +2,9 @@
 <html lang="it">
 <head>
   <meta charset="utf-8">
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://unpkg.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https: wss:; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; media-src 'self' blob: data: https:" />
+  <meta name="robots" content="noindex, nofollow" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#153e28">
   <meta name="referrer" content="no-referrer">
@@ -10,7 +13,7 @@
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
   <link rel="stylesheet" href="./report.css?v=1.2.4">
   <link rel="stylesheet" href="./report-print.css?v=45" media="print">
-  <link rel="stylesheet" href="./report-layout.css?v=1.3.18">
+  <link rel="stylesheet" href="./report-layout.css?v=1.3.19">
   <link rel="stylesheet" href="./report-preview.css?v=1.2.4" media="screen">
   <link rel="stylesheet" href="./v55.2-report.css?v=55.2" media="screen">
   <link rel="stylesheet" href="./v55.7-report.css?v=55.7">
@@ -18,7 +21,7 @@
   <link rel="stylesheet" href="./v1.0.1-report-print.css?v=1.0.1" media="print">
   <link rel="preload" href="./assets/fonts/Comfortaa-Variable.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="./fonts.css?v=1.2.4">
-  <link rel="stylesheet" href="./button-feedback.css?v=1.3.18" media="screen">
+  <link rel="stylesheet" href="./button-feedback.css?v=1.3.19" media="screen">
 </head>
 <body>
   <header class="report-app-header report-screen-only">
@@ -75,7 +78,7 @@
       <div class="report-actions" aria-label="Azioni documento">
         <button id="report-generate" class="report-primary" type="button" disabled>Genera anteprima</button>
         <button id="report-print" type="button" disabled>Stampa / salva PDF</button>
-        <button id="report-copy-link" type="button" disabled>Copia link</button>
+        <button id="report-copy-link" type="button" disabled>Copia link</button><button id="report-revoke-link" type="button" disabled>Disattiva link</button>
       </div>
     </section>
 
@@ -85,6 +88,6 @@
     <div id="report-satellite-host" class="report-satellite-host" aria-hidden="true"></div>
   </main>
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-  <script type="module" src="./src/report.js?v=1.3.18"></script>
+  <script type="module" src="./src/report.js?v=1.3.19"></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
-import {createTerrainBudget} from './terrain-budget.js?v=1.3.18';
-import {exactDomain,Q,number,height} from './terrain-exact.js?v=1.3.18';
+import {createTerrainBudget} from './terrain-budget.js?v=1.3.19';
+import {exactDomain,Q,number,height} from './terrain-exact.js?v=1.3.19';
 
 // This predictor offers elevations only. Every offered source contour, retained
 // row, distance and service area must still be reconstructed and certified by

@@ -1,7 +1,7 @@
-import {serializeTerrainSnapshot,assertTerrainWireFieldBudget} from './terrain-serialization.js?v=1.3.18';
-import {hydrateTerrainRows} from './terrain-row-mirror.js?v=1.3.18';
-import { ensureProjectFields } from './fields.js?v=1.3.18';
-import { normalizeMapState } from './state.js?v=1.3.18';
+import {serializeTerrainSnapshot,assertTerrainWireFieldBudget} from './terrain-serialization.js?v=1.3.19';
+import {hydrateTerrainRows} from './terrain-row-mirror.js?v=1.3.19';
+import { ensureProjectFields } from './fields.js?v=1.3.19';
+import { normalizeMapState } from './state.js?v=1.3.19';
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 function hydrateProjectPayload(payload,fieldKey='fields'){
   if(!payload||!Array.isArray(payload[fieldKey]))return payload;
@@ -57,8 +57,8 @@ export function toSessionRow({ sessionId, ownerUserId, environment = 'TEST', ana
     owner_user_id: ownerUserId,
     visitor_id: analyticsConsent ? visitorId : null,
     environment,
-    referrer: referrer || null,
-    device_class: deviceClass,
+    referrer: null, // Never store referrer paths, query strings or tokens.
+    device_class: analyticsConsent && ['mobile','desktop'].includes(deviceClass) ? deviceClass : null,
     consent_state: analyticsConsent ? 'analytics' : 'necessary',
     last_seen_at: new Date().toISOString()
   };
@@ -340,7 +340,8 @@ export function createBackend(client,{requestSignal=null}={}) {
     async getPublicProjectByCode(publicCode) {
       const normalized=String(publicCode??'').trim().toUpperCase();
       if(!/^VO-[0-9]{7}$/.test(normalized))return null;
-      return hydrateProjectPayload(await rpc('get_public_project_by_code',{p_public_code:normalized}));
+      const match=await rpc('get_public_project_by_code',{p_public_code:normalized});
+      return typeof match?.projectId==='string'&&match.projectId?{projectId:match.projectId,projectCode:normalized}:null;
     },
     async canEditProject(projectId) {
       return rpc('can_edit_project',{p_project_id:projectId});

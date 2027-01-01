@@ -1,14 +1,14 @@
-import { APP_CONFIG } from '../src/config.js?v=1.3.18';
-import { COUNTS_CONFIG } from '../conteggi/config.js?v=1.3.18';
+import { APP_CONFIG } from '../src/config.js?v=1.3.19';
+import { COUNTS_CONFIG } from '../conteggi/config.js?v=1.3.19';
 import {resolveIntegrationConfig,buildCountsUrl} from '../src/counts-routes.js?v=counts1';
-import { connectSupabase } from '../src/backend.js?v=1.3.18';
+import { connectSupabase } from '../src/backend.js?v=1.3.19';
 import { resolveFieldLocation } from '../src/field-location.js?v=51';
-import { buildAdminClients, buildAdminProjects, expandProjectFields, filterAdminRows, filterProjects, isAdminUser, patchAdminFieldLocation, projectsToFeatureCollection, summarizeAdministration } from './admin-model.js?v=1.3.18';
-import { initAdminMap } from './admin-map.js?v=1.3.18';
-import { mountAdminFieldMap } from './admin-field-map.js?v=1.3.18';
+import { buildAdminClients, buildAdminProjects, expandProjectFields, filterAdminRows, filterProjects, isAdminUser, patchAdminFieldLocation, projectsToFeatureCollection, summarizeAdministration } from './admin-model.js?v=1.3.19';
+import { initAdminMap } from './admin-map.js?v=1.3.19';
+import { mountAdminFieldMap } from './admin-field-map.js?v=1.3.19';
 import { createAdminLocationManager } from './admin-location.js?v=51';
-import { createAdminService } from './admin-service.js?v=1.3.18';
-import { createAdminViews } from './admin-views.js?v=1.3.18';
+import { createAdminService } from './admin-service.js?v=1.3.19';
+import { createAdminViews } from './admin-views.js?v=1.3.19';
 
 const $=selector=>document.querySelector(selector);
 let client=null,service=null,currentUser=null,projects=[],profiles=[],adminMap=null,locationManager=null;
@@ -126,6 +126,23 @@ async function loadProjects(){
   projects=projectRows.map(project=>({...project,company_name:project.contacts?.company_name??null,quote_requested:(project.quote_requests??[]).some(quote=>quote.delivery_status==='sent')}));
   profiles=profileRows;render();
 }
+
+async function loadUsageSummary(){
+ if(!currentUser||!isAdminUser(currentUser))return;
+ const status=$('#usage-status'),metrics=$('#usage-kpis');if(!status||!metrics)return;
+ status.textContent='Caricamento…';metrics.hidden=true;
+ try{
+  const {data,error}=await client.rpc('get_usage_summary_30d');if(error)throw error;
+  const measured=Number(data?.measuredSessions)||0,seconds=Number(data?.averageActiveSeconds)||0,loads=Number(data?.measuredLoads)||0;
+  $('#usage-sessions').textContent=String(Number(data?.sessions)||0);
+  $('#usage-active').textContent=measured?Math.floor(seconds/60)+' min '+seconds%60+' s':'—';
+  $('#usage-speed').textContent=loads?Math.round(100*(Number(data.fastLoads)||0)/loads)+'%':'—';
+  status.textContent='Campione: '+measured+' sessioni misurate · '+loads+' aperture misurate. Solo utenti che hanno acconsentito; il tempo è una stima.';
+  metrics.hidden=false;
+ }catch{status.textContent='Statistiche non ancora disponibili. È necessario attivare il riepilogo sul database.';}
+}
+$('#usage-refresh')?.addEventListener('click',loadUsageSummary);
+$('#admin-usage')?.addEventListener('toggle',event=>{if(event.target.open)loadUsageSummary();});
 
 async function showDashboard(user){
   if(!isAdminUser(user)){ $('#admin-login-feedback').textContent='Questo account non è autorizzato all’area amministrativa.';await client.auth.signOut();return; }

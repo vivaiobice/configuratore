@@ -1,6 +1,6 @@
-import { APP_CONFIG } from './config.js?v=1.3.18';
-import { connectSupabase, createBackend } from './backend.js?v=1.3.18';
-import { bootSharedProjectPage } from './shared-project.js?v=1.3.18';
+import { APP_CONFIG } from './config.js?v=1.3.19';
+import { connectSupabase, createBackend } from './backend.js?v=1.3.19';
+import { bootSharedProjectPage } from './shared-project.js?v=1.3.19';
 import { createAuthService } from './auth-service.js?v=45';
 
 const client=await connectSupabase({url:APP_CONFIG.supabaseUrl,publishableKey:APP_CONFIG.supabasePublishableKey});

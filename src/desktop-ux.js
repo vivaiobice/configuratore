@@ -1,4 +1,4 @@
-import {calculateManualArea} from './project-calculator.js?v=1.3.18';
+import {calculateManualArea} from './project-calculator.js?v=1.3.19';
 
 function formatItalianInteger(value){
  const integer=Math.trunc(Number(value));
@@ -18,7 +18,7 @@ export function syncVertexRemovalButton(button,active){
  const next=Boolean(active);
  button.classList.toggle('active',next);
  button.setAttribute('aria-pressed',String(next));
- setToolButtonLabel(button,next?'Fine modifica':'Punto',{icon:next?'✓':'−'});
+ setToolButtonLabel(button,next?'Fine modifica':'Rimuovi Punto');
 }
 
 export function createDesktopQuickCalculator({document=globalThis.document,calculate=null,onCalculate=()=>{}}={}){

@@ -14,11 +14,11 @@ export function createMobileChoices(root, isActive) {
   return node.getAttribute('aria-label')||[...node.parentElement.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent.trim()).join(' ').trim()||'Scegli';
  }
  function refresh(entry){
-  const {native,button}=entry;button.disabled=native.disabled;
+  const {native,button}=entry;if(button.disabled!==native.disabled)button.disabled=native.disabled;
   if(native.tagName==='SELECT'){
    const label=[...native.options].find(o=>o.selected||o.value===native.value)?.textContent||'Da definire';
    if(button.textContent!==label)button.textContent=label;
-  }else button.setAttribute('aria-checked',String(Boolean(native.checked)));
+  }else{const checked=String(Boolean(native.checked));if(button.getAttribute('aria-checked')!==checked)button.setAttribute('aria-checked',checked);}
  }
  function close(restoreFocus=true){
   dialog.hidden=true;root.classList.remove('mobile-choice-open');

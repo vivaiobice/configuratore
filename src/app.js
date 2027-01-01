@@ -1,75 +1,76 @@
-import {createRefinementWindows} from './refinement-windows.js?v=1.3.18';
-import {createSoilAutoAnalysis} from './soil-auto-analysis.js?v=1.3.18';
-import {toggleExclusion,createProjectHistory} from './exclusion-variants.js?v=1.3.18';
-import {fieldCalculationInputs} from './field-calculation-inputs.js?v=1.3.18';
-import {createTerrainCalculationPresentationCache} from './terrain-calculation-presentation-cache.js?v=1.3.18';
-import {mountReleaseVersion} from './release-version.js?v=1.3.18';
-import {createTerrainController,checkpointTerrainProposal,terrainPortionEditorState} from './terrain-controller.js?v=1.3.18';
-import {terrainUsesCertifiedQuantities} from './terrain-report-summary.js?v=1.3.18';
-import {createTerrainCoreMount} from './terrain-core-presentation.js?v=1.3.18';
-import {createCadastralCoordinator} from './cadastral-auto.js?v=1.3.18';
-import {createUserProjectsView,loadUserProjectsData} from './user-projects-view.js?v=1.3.18';
-import { createInitialState, mergeProjectState, applyGeometryWithSuggestedOrientation, normalizeMapState } from './state.js?v=1.3.18';
-import { createMobileUI } from './mobile-ui.js?v=1.3.18';
-import {createFieldMediaStore} from './field-media-store.js?v=1.3.18';
-import {createFieldMediaUI} from './field-media-ui.js?v=1.3.18';
-import { createDesktopLibraryUI } from './desktop-library-ui.js?v=1.3.18';
+import {createUsageMeter,navigationSpeedBucket} from './usage-metrics.js?v=1.3.19';
+import {createRefinementWindows} from './refinement-windows.js?v=1.3.19';
+import {createSoilAutoAnalysis} from './soil-auto-analysis.js?v=1.3.19';
+import {toggleExclusion,createProjectHistory} from './exclusion-variants.js?v=1.3.19';
+import {fieldCalculationInputs} from './field-calculation-inputs.js?v=1.3.19';
+import {createTerrainCalculationPresentationCache} from './terrain-calculation-presentation-cache.js?v=1.3.19';
+import {mountReleaseVersion} from './release-version.js?v=1.3.19';
+import {createTerrainController,checkpointTerrainProposal,terrainPortionEditorState} from './terrain-controller.js?v=1.3.19';
+import {terrainUsesCertifiedQuantities} from './terrain-report-summary.js?v=1.3.19';
+import {createTerrainCoreMount} from './terrain-core-presentation.js?v=1.3.19';
+import {createCadastralCoordinator} from './cadastral-auto.js?v=1.3.19';
+import {createUserProjectsView,loadUserProjectsData} from './user-projects-view.js?v=1.3.19';
+import { createInitialState, mergeProjectState, applyGeometryWithSuggestedOrientation, normalizeMapState } from './state.js?v=1.3.19';
+import { createMobileUI } from './mobile-ui.js?v=1.3.19';
+import {createFieldMediaStore} from './field-media-store.js?v=1.3.19';
+import {createFieldMediaUI} from './field-media-ui.js?v=1.3.19';
+import { createDesktopLibraryUI } from './desktop-library-ui.js?v=1.3.19';
 import {createQuoteUI} from './quote-ui.js?v=55.6.6';
-import { createDesktopQuickCalculator, createSaveFeedback, createDesktopMapFieldAction, createCadastreToggle, createDesktopFieldSelectors, createDesktopMapSearchAction, setToolButtonLabel, syncVertexRemovalButton, renderCadastralParcelStatus } from './desktop-ux.js?v=1.3.18';
-import { readLocalProjects, writeLocalProject } from './local-projects.js?v=1.3.18';
-import { renameArchivedProject as renameArchivedProjectRecord, deleteArchivedProject as deleteArchivedProjectRecord, moveArchivedField as moveArchivedFieldRecord } from './project-archive-actions.js?v=1.3.18';
-import { initMap } from './map.js?v=1.3.18';
-import { calculateProject, calculateManualPlants } from './project-calculator.js?v=1.3.18';
-import { loadDraftRecord, saveDraft, newSessionId, getOwnerSessionId, getConsentState, setConsentState } from './storage.js?v=1.3.18';
-import {migrateDraftEnvelope} from './local-migrations.js?v=1.3.18&counts=1';
-import {nativePassageFamilyPresent} from './passage-coordinates.js?v=1.3.18';
-import {checkpointBeforeSwitch,restoreWorkspaceForOwner,restoreVersionConflict} from './tool-switch.js?v=1.3.18';
+import { createDesktopQuickCalculator, createSaveFeedback, createDesktopMapFieldAction, createCadastreToggle, createDesktopFieldSelectors, createDesktopMapSearchAction, setToolButtonLabel, syncVertexRemovalButton, renderCadastralParcelStatus } from './desktop-ux.js?v=1.3.19';
+import { readLocalProjects, writeLocalProject } from './local-projects.js?v=1.3.19';
+import { renameArchivedProject as renameArchivedProjectRecord, deleteArchivedProject as deleteArchivedProjectRecord, moveArchivedField as moveArchivedFieldRecord } from './project-archive-actions.js?v=1.3.19';
+import { initMap } from './map.js?v=1.3.19';
+import { calculateProject, calculateManualPlants } from './project-calculator.js?v=1.3.19';
+import { loadDraftRecord, saveDraft, newSessionId, getOwnerSessionId, getConsentState, setConsentState } from './storage.js?v=1.3.19';
+import {migrateDraftEnvelope} from './local-migrations.js?v=1.3.19&counts=1';
+import {nativePassageFamilyPresent} from './passage-coordinates.js?v=1.3.19';
+import {checkpointBeforeSwitch,restoreWorkspaceForOwner,restoreVersionConflict} from './tool-switch.js?v=1.3.19';
 import {resolveIntegrationConfig,buildCountsUrl} from './counts-routes.js?v=counts1';
 import {createFieldDirectory,fieldRouteParams,writePendingFieldContext,clearPendingFieldContext} from './field-directory.js?v=counts1';
-import {mountToolMenu} from './tool-menu.js?v=1.3.18';
-import {createDesktopCountsGateway} from './counts-desktop-gateway.js?v=1.3.18';
+import {mountToolMenu} from './tool-menu.js?v=1.3.19';
+import {createDesktopCountsGateway} from './counts-desktop-gateway.js?v=1.3.19';
 import {setLocalOwnerScope} from './local-owner-scope.js';
-import { APP_CONFIG } from './config.js?v=1.3.18';
-import {COUNTS_CONFIG} from '../conteggi/config.js?v=1.3.18';
+import { APP_CONFIG } from './config.js?v=1.3.19';
+import {COUNTS_CONFIG} from '../conteggi/config.js?v=1.3.19';
 import {rememberCountsOwner} from './counts-offline-owner.js';
-import {installIdentityGuard,bindBackendToIdentity} from './identity-guard.js?v=1.3.18';
-import {mountWorkspaceRestoreGate,workspaceContextMatches} from './workspace-restore-gate.js?v=1.3.18';
-import { connectSupabase, createBackend, projectPayloadToArchiveItem } from './backend.js?v=1.3.18';
+import {installIdentityGuard,bindBackendToIdentity} from './identity-guard.js?v=1.3.19';
+import {mountWorkspaceRestoreGate,workspaceContextMatches} from './workspace-restore-gate.js?v=1.3.19';
+import { connectSupabase, createBackend, projectPayloadToArchiveItem } from './backend.js?v=1.3.19';
 import { requireSecureConnection } from './secure-context.js';
 import { projectContactFromProfile, missingProjectProfileFields, assertSavedRevision } from './project-profile.js';
-import { createCloudService, hydrateOwnedProjects } from './cloud.js?v=1.3.18';
+import { createCloudService, hydrateOwnedProjects } from './cloud.js?v=1.3.19';
 import { mergeCloudSnapshot } from './cloud-state.js';
 import { createSyncQueue } from './sync-queue.js';
 import { createIndexedDbSyncAdapter } from './indexeddb-sync-adapter.js';
-import { createProjectSync } from './project-sync.js?v=1.3.18';
-import {ensureQuoteRevision} from './quote-sync.js?v=1.3.18';
-import { buildCloudSnapshot } from './cloud-project-model.js?v=1.3.18';
+import { createProjectSync } from './project-sync.js?v=1.3.19';
+import {ensureQuoteRevision} from './quote-sync.js?v=1.3.19';
+import { buildCloudSnapshot } from './cloud-project-model.js?v=1.3.19';
 import { parseResumeParams } from './resume.js';
 import { adviseProject } from './project-advisor.js';
-import { ensureProjectFields, updateActiveFieldProject, updateProjectField, addProjectField, duplicateProjectField, switchProjectField, removeActiveProjectField, renameActiveProjectField, autoNameActiveProjectField, activeField } from './fields.js?v=1.3.18';
+import { ensureProjectFields, updateActiveFieldProject, updateProjectField, addProjectField, duplicateProjectField, switchProjectField, removeActiveProjectField, renameActiveProjectField, autoNameActiveProjectField, activeField } from './fields.js?v=1.3.19';
 import {createCadastralReferenceEditor} from './cadastral-reference-editor.js?v=1.0.2';
 import {createSoilMapController} from './soil-map.js?v=55.4';
 import {SOIL_LAYER_LABELS,soilProfileIsCurrent} from './soil.js?v=55.3';
-import {renderSoilCard} from './soil-card.js?v=1.3.18';
+import {renderSoilCard} from './soil-card.js?v=1.3.19';
 import {createViewMode} from './view-mode.js?v=55.4';
-import {resolveEditableProjectCode} from './project-code-loader.js?v=55.2';
-import {prepareReportContext,REPORT_CONTEXT_KEY} from './report-context.js?v=1.3.18';
-import {serializeTerrainSnapshot} from './terrain-serialization.js?v=1.3.18';
-import {createReportProjectSource,hasReportProjectChanges} from './report-project-source.js?v=1.3.18';
+import {resolveEditableProjectCode} from './project-code-loader.js?v=1.3.19';
+import {prepareReportContext,REPORT_CONTEXT_KEY} from './report-context.js?v=1.3.19';
+import {serializeTerrainSnapshot} from './terrain-serialization.js?v=1.3.19';
+import {createReportProjectSource,hasReportProjectChanges} from './report-project-source.js?v=1.3.19';
 import {installPenTapFallback} from './pen-tap.js?v=55.5';
 import { createFieldLocationCoordinator, resolveFieldLocation } from './field-location.js?v=51';
 import { normalizeHeadlandForMechanization } from './project-rules.js';
 import { OTHER_MATERIAL_VALUE, listVarieties, listClonesForVariety, listRootstocksForSelection, isOtherMaterialSelection, isKnownCloneForVariety, isKnownRootstockForSelection } from './plant-catalog.js?v=45';
-import { createAuthService } from './auth-service.js?v=1.3.18';
-import { createAuthBridge } from './auth-bridge.js?v=1.3.18';
-import { createProfileUI } from './profile-ui.js?v=1.3.18';
+import { createAuthService } from './auth-service.js?v=1.3.19';
+import { createAuthBridge } from './auth-bridge.js?v=1.3.19';
+import { createProfileUI } from './profile-ui.js?v=1.3.19';
 import { initializeTheme } from './theme.js?v=45';
 import { REPORT_HANDOFF_KEY } from './report-handoff.js?v=45';
 import { normalizeOrientationDeg,formatOrientationDeg } from './orientation.js?v=45';
-import { resolveRowCurvePoints,getRowCurveSegments } from './row-curves.js?v=1.3.18';
+import { resolveRowCurvePoints,getRowCurveSegments } from './row-curves.js?v=1.3.19';
 import {curveControlRange,nextCurveControlPoint} from './row-curve-control-state.js';
-import {rowPortionEditorState,rowPortionDesignPatch,nextPortionCurvePoint,renderRowPortionPicker,NO_ROW_PORTION} from './row-portion-editor.js?v=1.3.18';
-import { normalizePublicProjectCode, buildPublicProjectUrl } from './public-project-access.js?v=45';
+import {rowPortionEditorState,rowPortionDesignPatch,nextPortionCurvePoint,renderRowPortionPicker,NO_ROW_PORTION} from './row-portion-editor.js?v=1.3.19';
+import { normalizePublicProjectCode } from './public-project-access.js?v=45';
 
 const $ = (selector) => document.querySelector(selector);
 const storedRecord = loadDraftRecord(globalThis.localStorage);
@@ -163,6 +164,7 @@ $('#public-project-form')?.addEventListener('submit',async(event)=>{
   }
   submit.disabled=true;feedback.textContent='Ricerca del progetto in corso…';
   try{
+    if(authBridge.getState()?.kind!=='user')throw new Error('Accedi con il profilo proprietario per caricare il progetto. Per un progetto condiviso chiedi il link al proprietario.');
     const project=await resolveEditableProjectCode({code,backend:cloudBackend});
     const item=projectPayloadToArchiveItem(project);
     writeLocalProject(globalThis.localStorage,item.project,item.name,item.cloud);
@@ -170,7 +172,7 @@ $('#public-project-form')?.addEventListener('submit',async(event)=>{
     publicProjectDialog?.close?.();setStatus(`Progetto ${item.name} caricato.`);
   }catch(error){
     feedback.textContent=error.message||'Caricamento del progetto non riuscito.';
-    if(/non hai accesso/.test(error.message)){readonly.href=buildPublicProjectUrl(globalThis.location.href,code);readonly.hidden=false;}
+
   }finally{submit.disabled=false;}
 });
 const desktopQuickCalculator=createDesktopQuickCalculator({document,calculate:calculateManualPlants,onCalculate:(areaM2)=>track('manual_area_calculated',{areaM2})});
@@ -268,7 +270,7 @@ function restorePendingWorkspace(ownerId){
     return true;
   }catch(error){setStatus('La bozza locale è conservata. Ripristino non completato: '+error.message);return false;}
 }
-function track(type, payload = {}) { cloudService?.trackEvent(type, payload).catch((error) => console.warn('Analytics event not recorded', type, error)); }
+function track(type, payload = {}) { if(getConsentState(globalThis.localStorage)!=='analytics')return;cloudService?.trackEvent(type, payload).catch((error) => console.warn('Analytics event not recorded', type, error)); }
 function numberOrNull(value) { const parsed = Number(value); return Number.isFinite(parsed) && parsed > 0 ? parsed : null; }
 function formatArea(value) { if (!value) return '—'; if (value >= 10000) return `${(value / 10000).toLocaleString('it-IT', { maximumFractionDigits: 2 })} ha`; return `${Math.round(value).toLocaleString('it-IT')} m²`; }
 function formatMetres(value) { return value ? `${Math.round(value).toLocaleString('it-IT')} m` : '—'; }
@@ -924,9 +926,6 @@ const cadastreToggle=createCadastreToggle({
 });
 cadastreToggle.mount();
 for (const button of document.querySelectorAll('[data-base]')) { button.classList.toggle('active', button.dataset.base === (state.map?.base ?? 'satellite')); button.addEventListener('click', () => { for (const sibling of document.querySelectorAll('[data-base]')) sibling.classList.remove('active'); button.classList.add('active'); const base = button.dataset.base; mapApi?.setBaseMap(base); state = { ...state, map: { ...state.map, base } }; persist(); track('base_map_changed', { base }); }); }
-$('#rotate-left')?.addEventListener('click', () => mapApi?.rotateBy(-15));
-$('#rotate-right')?.addEventListener('click', () => mapApi?.rotateBy(15));
-$('#north-button')?.addEventListener('click', () => mapApi?.resetNorth());
 
 const mapWrap = document.querySelector('.map-wrap');
 const appShell = document.querySelector('.app-shell');
@@ -1150,7 +1149,7 @@ mobileUi = createMobileUI({
 });
 if(countsConfig.enabled)mountToolMenu({document,onCounts:()=>switchToCounts('resume'),onError:error=>setStatus(error.message||'Conteggi non disponibile.')});
 
-refinementWindows=createRefinementWindows({document,isMobile:isMobileMap,onOpen:section=>{if(section==='soil')openSoilAnalysis();},onClose:section=>{if(section==='soil')soilAnalysis.cancel();if(section==='curve')finishCurveEditing();}});
+refinementWindows=createRefinementWindows({document,isMobile:isMobileMap,onOpen:section=>{if(section==='soil')openSoilAnalysis();},onClose:section=>{if(section==='soil')soilAnalysis.cancel();if(section==='curve')finishCurveEditing();if(section==='exclusions')mapApi?.stopTools?.();}});
 
 desktopLibraryUi=createDesktopLibraryUI({
   openFieldMedia,
@@ -1252,9 +1251,26 @@ $('#material-request-note')?.addEventListener('input', (event) => patchProject({
 $('#plant-height')?.addEventListener('change',event=>patchProject({plantHeightCm:event.target.value==='60'?60:40}));
 
 const consentBanner = $('#consent-banner');
+const analyticsEnabled=()=>getConsentState(globalThis.localStorage)==='analytics';
+const usageMeter=createUsageMeter({enabled:analyticsEnabled,send:(type,payload)=>cloudService?.trackEvent(type,payload)??false});
+let startupMetricsSent=false;
+function startAnalytics(){
+ if(!analyticsEnabled()||!cloudService)return;
+ usageMeter.start();
+ if(startupMetricsSent)return;
+ startupMetricsSent=true;
+ track('configurator_opened',{device:matchMedia('(max-width: 760px)').matches?'mobile':'desktop'});
+ const bucket=navigationSpeedBucket();if(bucket)track('navigation_speed',{bucket});
+}
 if (!getConsentState(globalThis.localStorage)) consentBanner.hidden = false;
-$('#consent-necessary')?.addEventListener('click', () => { setConsentState(globalThis.localStorage, 'necessary'); consentBanner.hidden = true; cloudService?.updateConsent('necessary').catch(console.warn); });
-$('#consent-analytics')?.addEventListener('click', () => { setConsentState(globalThis.localStorage, 'analytics'); consentBanner.hidden = true; cloudService?.updateConsent('analytics').catch(console.warn); });
+document.addEventListener('click',event=>{if(event.target.closest?.('[data-privacy-settings]'))consentBanner.hidden=false;});
+function changeConsent(next){
+ setConsentState(globalThis.localStorage,next);consentBanner.hidden=true;if(next==='necessary')usageMeter.stop();else usageMeter.reset();
+ cloudService?.updateConsent(next).then(()=>{if(next==='analytics')startAnalytics();}).catch(error=>console.warn('Preferenze privacy non sincronizzate',error));
+}
+$('#consent-necessary')?.addEventListener('click',()=>changeConsent('necessary'));
+$('#consent-analytics')?.addEventListener('click',()=>changeConsent('analytics'));
+globalThis.addEventListener?.('storage',event=>{if(event.key==='vivai-obice:configuratore:consent'){const next=getConsentState(globalThis.localStorage)??'necessary';if(next==='necessary')usageMeter.stop();else usageMeter.reset();cloudService?.updateConsent(next).then(()=>{if(next==='analytics')startAnalytics();}).catch(()=>{});}});
 
 const contactDialog = $('#contact-dialog');
 
@@ -1542,7 +1558,7 @@ async function initializeCloud() {
     } catch (syncError) {
       console.warn('Cloud archive queue unavailable; local persistence remains active',syncError);
     }
-    await cloudService.trackEvent('configurator_opened', { device:matchMedia('(max-width: 760px)').matches ? 'mobile' : 'desktop' });
+    startAnalytics();
     setStatus(startupConflict?'Il progetto online è cambiato: la bozza locale è conservata. Verifica il conflitto prima di sincronizzare.':'Archivio collegato. La bozza resta disponibile su questo dispositivo.');
   } catch (error) {
     console.error(error);

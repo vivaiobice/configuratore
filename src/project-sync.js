@@ -1,6 +1,6 @@
-import { buildCloudSnapshot } from './cloud-project-model.js?v=1.3.18';
+import { buildCloudSnapshot } from './cloud-project-model.js?v=1.3.19';
 import { createOperation } from './sync-queue.js';
-import { summarizeRevisionChanges } from './revision-summary.js?v=1.3.18';
+import { summarizeRevisionChanges } from './revision-summary.js?v=1.3.19';
 
 const SUCCESS = new Set(['applied','revision_created']);
 
