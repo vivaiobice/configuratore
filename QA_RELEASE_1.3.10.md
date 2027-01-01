@@ -1,3 +1,7 @@
+<!-- release-documentation:historical -->
+> **Documento storico:** il testo descrive la propria release/data e gli esiti di allora; non va usato come istruzione operativa o di pubblicazione corrente.
+> Per lo stato attuale e i riferimenti validi vedere [STATO_PIATTAFORMA.md](STATO_PIATTAFORMA.md) e [DOCUMENTAZIONE_RELEASE.md](DOCUMENTAZIONE_RELEASE.md): nel quadro 1.3.13 il backend Counts è già attivo; sospensioni e 404 citati sotto si riferiscono al momento storico descritto.
+
 # Collaudo 1.3.10
 
 La suite seriale completa comprende 2017 test: 2012 passati, cinque falliti, nessun test saltato o cancellato. I cinque titoli falliti coincidono con quelli della versione 1.3.9. Il comando termina con exit code 1: la suite non viene dichiarata interamente verde. Durata osservata: 481,288 secondi.

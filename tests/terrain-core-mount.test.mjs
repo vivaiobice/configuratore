@@ -259,3 +259,9 @@ test('mobile preserves legacy absent-basis null coercion while explicit native n
   assert.deepEqual(field,before);
  }
 });
+
+test('summary keeps source attribution only inside the compact information disclosure',async()=>{
+ const {terrainFieldSummaryHtml}=await load();const document=htmlDocument(terrainFieldSummaryHtml({sourceAvailable:true,model:{source:{id:'fixture-dtm',label:'Regione Piemonte',license:'CC BY 4.0'}}}));
+ const info=document.querySelector('.terrain-source');assert.equal(info.hasAttribute('open'),false);assert.equal(info.querySelector('summary').getAttribute('aria-label'),'Informazioni sulla fonte');
+ assert.ok(info.textContent.includes('Regione Piemonte'));assert.ok(!document.querySelector('.terrain-field-summary>p').textContent.includes('Fonte'));
+});

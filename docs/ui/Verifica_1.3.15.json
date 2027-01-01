@@ -1,0 +1,26 @@
+{
+  "version": "1.3.15",
+  "baseVersion": "1.3.14",
+  "date": "2027-01-01",
+  "tests": {
+    "tests": 139,
+    "pass": 139,
+    "fail": 0,
+    "skipped": 0
+  },
+  "command": "node --test selected editor, mobile, terrain controls, release and counts offline test files",
+  "nonUiCodeFilesCompared": 605,
+  "nonUiDifferencesBeyondVersionStrings": [],
+  "browserVisualCheckCompleted": false,
+  "browserLimitation": "Headless browser binary unavailable; attempted browser download failed. Actual device/browser rendering is not claimed.",
+  "functionalChecks": [
+    "Actual portion count changes heading and mobile active panel labels without mutating field data",
+    "A single stored local portion remains editable after formerly neutral selection",
+    "Merge/conflict feedback is preserved without displaying a redundant portion selector",
+    "Existing multiple-portion selection and clear actions, mode callbacks and locks remain intact",
+    "Version and Counts49-resource offline build are coordinated"
+  ],
+  "frontendPublished": false,
+  "backendChanged": false,
+  "geometryAlgorithmChanged": false
+}

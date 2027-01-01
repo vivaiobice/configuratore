@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createBackend} from '../src/backend.js?v=1.3.12';
-import {createAdminService} from '../admin/admin-service.js?v=1.3.12';
-import {packTerrainRowMirror} from '../src/terrain-row-mirror.js?v=1.3.12';
+import {createBackend} from '../src/backend.js?v=1.3.15';
+import {createAdminService} from '../admin/admin-service.js?v=1.3.15';
+import {packTerrainRowMirror} from '../src/terrain-row-mirror.js?v=1.3.15';
 
 const backendFor=value=>createBackend({rpc:async()=>({data:value,error:null})});
 function serviceFor(projects){

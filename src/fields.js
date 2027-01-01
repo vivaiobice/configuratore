@@ -1,11 +1,11 @@
-import {hydrateTerrainRows} from './terrain-row-mirror.js?v=1.3.12';
+import {hydrateTerrainRows} from './terrain-row-mirror.js?v=1.3.16';
 import {normalizeCadastralReferences} from './cadastral-references.js?v=55.7';
 import {normalizeSoilProfile} from './soil.js?v=55.1';
 
 const FIELD_KEYS = [
   'label','labelCustomized','geometry','sourceType','cadastralRefs','rowSpacingM','plantSpacingM','orientationDeg','orientationLocked','rowCurvePoints','rowPortions','maintainRowEquidistance',
   'locationLabel','municipality','province','region','headlandWidthM','postSpacingM','mechanizedHarvest','projectContextType',
-  'projectContextNote','grapeVariety','rootstock','cloneSelection','plantHeightCm','materialRequestNote','exclusions'
+  'projectContextNote','grapeVariety','rootstock','cloneSelection','plantHeightCm','materialRequestNote','exclusions','disabledExclusions','exclusionVariants','exclusionOrder'
   ,'plantingStatus','soil','terrain'
 ];
 

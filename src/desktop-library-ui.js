@@ -1,5 +1,5 @@
-import {projectSummaryText} from './project-summary.js?v=1.3.12';
-import {renderProjectDiagramSvg} from './report-diagram.js?v=1.3.12';
+import {projectSummaryText} from './project-summary.js?v=1.3.16';
+import {renderProjectDiagramSvg} from './report-diagram.js?v=1.3.16';
 const text=(value)=>String(value??'');
 const ICON={print:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 17H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M6 14h12v7H6zM17 12h1"/></svg>',mail:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 7 9 7 9-7"/></svg>',edit:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16-.8 4.8L8 20l11-11-4-4L4 16ZM13.5 6.5l4 4"/></svg>',save:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h14l3 3v15H3V3h1Zm3 0v7h10V3M7 21v-8h10v8"/></svg>',refresh:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 1-2.5-5.7M20 4v6h-6"/></svg>',new:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>',expand:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>'};
 function setIcon(button,name,label){button.innerHTML=ICON[name];button.title=label;button.setAttribute('aria-label',label);button.classList.add('library-icon-action');return button;}
@@ -50,7 +50,7 @@ export function createDesktopLibraryUI(api){
     edit.addEventListener('click',()=>{options.hidden=!options.hidden;edit.setAttribute('aria-expanded',String(!options.hidden));});
     const duplicate=document.createElement('button');duplicate.type='button';duplicate.dataset.fieldAction='duplicate';duplicate.textContent='Duplica';duplicate.title='Duplica campo';duplicate.addEventListener('click',()=>{try{api.duplicateField?.(field);close();}catch(error){notice(`Duplicazione non riuscita: ${text(error.message)}`);}});
     const rename=document.createElement('button');rename.type='button';rename.dataset.fieldAction='rename';rename.textContent='Rinomina';rename.title='Rinomina campo';
-    const remove=document.createElement('button');remove.type='button';remove.dataset.fieldAction='delete';remove.className='danger-soft';remove.textContent='Elimina';remove.title='Elimina campo';
+    const remove=document.createElement('button');remove.type='button';remove.dataset.fieldAction='delete';remove.className='danger-soft';remove.classList.add('library-icon-action');remove.title='Elimina campo';remove.setAttribute('aria-label','Elimina campo');remove.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg>';
     rename.addEventListener('click',()=>{
       if(row.querySelector('.desktop-library-rename'))return;
       const editor=document.createElement('div');editor.className='desktop-library-rename';
@@ -64,7 +64,7 @@ export function createDesktopLibraryUI(api){
       const ask=api.confirm??globalThis.confirm;if(ask&&!ask(`Eliminare il campo “${field.label||'Campo'}”?`))return;
       try{await api.deleteField?.(field);render();notice('Campo eliminato.');}catch(error){notice(`Eliminazione non riuscita: ${text(error.message)}`);}
     });
-    options.append(rename,duplicate,remove);actions.append(edit,options);row.append(main,actions);if(countControls)row.append(countControls);return row;
+    options.append(rename,duplicate);actions.append(edit,remove,options);row.append(main,actions);if(countControls)row.append(countControls);return row;
   }
   function projectButton(item){
     const row=document.createElement('article');row.className='desktop-library-item desktop-project-card';row.dataset.desktopProject=item.id;

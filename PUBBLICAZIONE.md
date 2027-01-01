@@ -1,3 +1,83 @@
+<!-- release-documentation:current -->
+# Pubblicazione 1.3.16
+
+Caricare il pacchetto completo nella radice del repository esistente. Nessuna pubblicazione è stata eseguita da questo lavoro. Non rieseguire migrazioni: i servizi Conteggi/Media e le regole di autenticazione server non sono stati modificati.
+
+[Procedura](LEGGIMI_CARICAMENTO_UNICO.md) · [QA](QA_RELEASE_1.3.16.md).
+
+<details>
+<summary>Documentazione precedente, fino alla 1.3.15</summary>
+
+<!-- release-documentation:historical -->
+# Pubblicazione 1.3.15
+
+Archivio completo per il caricamento manuale del frontend. Nessuna pubblicazione eseguita da questo lavoro e nessuna modifica al backend Conteggi/Media. Non rieseguire le migrazioni già installate.
+
+La 1.3.15 modifica soltanto la presentazione dei controlli e la selezione UI quando rimane un’unica porzione. Dettagli in [README_RELEASE_1.3.15.md](README_RELEASE_1.3.15.md) e [QA_RELEASE_1.3.15.md](QA_RELEASE_1.3.15.md). Procedura in [LEGGIMI_CARICAMENTO_UNICO.md](LEGGIMI_CARICAMENTO_UNICO.md).
+
+<details>
+<summary>Documentazione precedente, fino alla 1.3.14</summary>
+
+<!-- release-documentation:historical -->
+# Pubblicazione e stato dei servizi — 1.3.14
+
+Aggiornato il **6 novembre 2026**. Pacchetto completo 1.3.14 verificato con i limiti dichiarati nella QA; nessuna pubblicazione statica eseguita da questo intervento.
+
+| Area | Stato | Operazione |
+|---|---|---|
+| Backend Conteggi | Attivato nella 1.3.13; invariato | Nessuna reinstallazione |
+| Backend Media | Già attivo; invariato | Nessuna migrazione |
+| Frontend pubblico | Versione non nuovamente verificata in questo lavoro | Controllare dopo l’eventuale caricamento manuale |
+| Pacchetto 1.3.14 | Pronto per il caricamento manuale | Verificare versione dopo il caricamento e completare la prova reale Chardonnay; consultare QA e manifest |
+
+La pubblicazione resta il caricamento manuale dell’intero ZIP nella radice del repository esistente: [istruzioni](LEGGIMI_CARICAMENTO_UNICO.md). Nessun push remoto, modifica a dominio, DNS o impostazioni Pages.
+
+Le quattro migrazioni Conteggi e le tre funzioni documentate nella 1.3.13 sono già installate. Le vecchie indicazioni di attivazione pendente sono storiche: [procedura e riscontri](docs/conteggi/Attivazione_1.3.13.md). Le ricevute mantengono la data del collaudo originario; non certificano nuove prove di email reale, JWT registrato/Admin o dispositivo fisico.
+
+Il collaudo reale Chardonnay 775P e i limiti altimetrici ancora aperti sono descritti nella [QA 1.3.14](QA_RELEASE_1.3.14.md). La presenza di codice corretto nel pacchetto non equivale a pubblicazione o certificazione del campo reale.
+
+## Ripristino
+
+Conservare dati locali, tabelle e archivi. Per un ripristino statico usare un pacchetto compatibile con i salvataggi esistenti; i checkpoint introdotti dalla 1.3.9 richiedono un lettore compatibile. Non usare istruzioni storiche come procedura corrente.
+
+Riferimento operativo: [STATO_PIATTAFORMA.md](STATO_PIATTAFORMA.md).
+
+<details>
+<summary>Stato e istruzioni della 1.3.13, conservati come evidenza storica</summary>
+
+# Pubblicazione e stato dei servizi — 1.3.13
+
+Verifica del **5 novembre 2026**. Il server e il sito statico hanno stati distinti.
+
+| Area | Stato | Operazione rimasta |
+|---|---|---|
+| Backend Conteggi | Installato e attivo: API, invio volontario e servizio Admin | Nessuna reinstallazione |
+| Backend Media | Già attivo | Nessuna nuova migrazione |
+| Frontend nel repository pubblico | 1.3.12; sync/invio Conteggi già abilitati | Caricare lo ZIP 1.3.13 per le correzioni e l'accesso Admin |
+| Pacchetto consegnato | Piattaforma completa 1.3.13 | Seguire il caricamento unico |
+
+La pubblicazione statica è il caricamento manuale dell'intero ZIP nella radice del repository esistente: [istruzioni complete](LEGGIMI_CARICAMENTO_UNICO.md). Non sono stati modificati dominio, DNS o impostazioni Pages e non è stato eseguito un push remoto da questa consegna.
+
+Le quattro migrazioni Conteggi e le tre funzioni sono già installate. Le vecchie istruzioni che le descrivono come assenti, disattivate o da installare sono **storiche** e non vanno eseguite come una procedura corrente. Procedura e riscontri: [attivazione 1.3.13](docs/conteggi/Attivazione_1.3.13.md).
+
+Le capacità osservate nel collaudo sono sync/invio/emailReady abilitati, ambiente LIVE e avviso corrente. L'invio richiede conferma volontaria; nessuna email reale è stata inviata per prova. Esiti e limiti: [QA della release](QA_RELEASE_1.3.13.md). Stato operativo e attività ancora aperte: [STATO_PIATTAFORMA.md](STATO_PIATTAFORMA.md).
+
+## Ripristino
+
+Conservare dati locali, tabelle e archivi. Se serve sospendere una funzione usare i suoi flag server senza eliminare i dati. Per un ripristino statico usare un pacchetto compatibile con i salvataggi esistenti; i checkpoint compressi introdotti nella 1.3.9 richiedono un lettore compatibile. Non usare note di installazione storiche come procedura di ripristino corrente.
+
+Consultare l'[indice della documentazione](DOCUMENTAZIONE_RELEASE.md) per distinguere istruzioni correnti, ricevute di collaudo e archivio.
+
+</details>
+
+## Archivio delle note precedenti
+
+<!-- release-documentation:history-start -->
+<details>
+<summary>Note storiche: non descrivono lo stato attuale né la procedura da eseguire oggi</summary>
+
+## Documentazione precedente (storica)
+
 # Pubblicazione — 1.3.12
 
 Pacchetto completo con righello A–B temporaneo. Seguire LEGGIMI_CARICAMENTO_UNICO.md e README_RELEASE_1.3.12.md. La consegna non pubblica il sito; versione attesa dopo il caricamento: **1.3.12 · LIVE**. Nessuna migrazione server richiesta.
@@ -104,3 +184,10 @@ Le prove automatiche e Chromium locali sono passate. Hosting, Safari su disposit
 ## Nota storica della pubblicazione 1.2.5
 
 La 1.2.5 aggiunge porzioni con direzione e curvatura indipendenti nello stesso campo e aggiorna i report: non richiede nuove migrazioni SQL. Prima di sostituire il pacchetto conservare la versione 1.2.4. Dopo il caricamento verificare la curvatura di un campo con passaggio trasversale da 1,50 m: un controllo per lato, indipendenza della modifica e due pali di testa per ciascun pezzo. Verificare Aggiorna progetto dalla pagina PDF e quote/nomi sulle sole immagini satellitari del documento.
+
+</details>
+<!-- release-documentation:history-end -->
+
+</details>
+
+</details>

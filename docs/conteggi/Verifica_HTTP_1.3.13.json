@@ -1,0 +1,104 @@
+{
+  "probe": "real-http-counts-1.3.13",
+  "startedAt": "2026-11-05T21:07:55.161Z",
+  "environment": "LIVE",
+  "backend": "lnclwslcjufwdbmsxljf.supabase.co",
+  "status": "pass",
+  "checks": [
+    {
+      "name": "unauthenticated API and submission require authentication",
+      "status": "pass"
+    },
+    {
+      "name": "allowed and forbidden Origin CORS",
+      "status": "pass"
+    },
+    {
+      "name": "two independent real anonymous Auth sessions",
+      "status": "pass"
+    },
+    {
+      "name": "authenticated malformed JSON and wrong environment reject",
+      "status": "pass"
+    },
+    {
+      "name": "capabilities expose release notice and real anonymous notice gate",
+      "status": "pass"
+    },
+    {
+      "name": "canonical standalone list and field-null count stay local before notice",
+      "status": "pass"
+    },
+    {
+      "name": "accept notice then real source gateway sync persists standalone data",
+      "status": "pass"
+    },
+    {
+      "name": "mutation retry idempotence and same operation different payload validation",
+      "status": "pass"
+    },
+    {
+      "name": "stale compare-and-swap rejects and current source mutation advances once",
+      "status": "pass"
+    },
+    {
+      "name": "fresh source client cloned session Auth reread and profile-storage refresh",
+      "status": "pass"
+    },
+    {
+      "name": "second owner cannot pull read or mutate first owner and admin returns 403",
+      "status": "pass"
+    },
+    {
+      "name": "explicit voluntary submission builds canonical snapshot without local fields",
+      "status": "pass"
+    },
+    {
+      "name": "same submission UUID retry accepts once and altered payload rejects",
+      "status": "pass"
+    },
+    {
+      "name": "frozen accepted request survives live edit and source retrySubmission",
+      "status": "pass"
+    }
+  ],
+  "sourceHashes": {
+    "src/config.js": "7827eaf7492bc15a3369101a0a20c599e8de8ae31c7aee2f3eb41393ec4d366a",
+    "src/counts-client.js": "5d702f9f98640e92f5278e073444bafe8d90534ae83f163c33abe5842a0666ed",
+    "conteggi/model.js": "dd6408c26cda88dc5b35e7a108d1718f04a887f41c5441e88c9bffc7ba902eef",
+    "conteggi/submission.js": "89364852774a5fa7b043bc026410023b7a2728803e146fe73464c03e0809828b",
+    "conteggi/store.js": "4f82716f272c1c0ddab1cab7e24b742d626fab6f4ad33bb6a0734904fae64dbc"
+  },
+  "limitations": [
+    "Local store uses an isolated in-memory adapter; server requests are real HTTP.",
+    "Profile-storage gateway branch is exercised using an anonymous session with a real server notice receipt.",
+    "Database postcheck must independently confirm one submission and delivery, pending state and zero attempts.",
+    "No administrator identity was created; administrator access is tested only for denial."
+  ],
+  "authDiagnostics": [],
+  "capabilities": {
+    "sync": true,
+    "submit": true,
+    "emailReady": true,
+    "noticeVersion": "counts-v1-2026-10-09",
+    "environment": "LIVE"
+  },
+  "finishedAt": "2026-11-05T21:08:50.297Z",
+  "observedSourceGatewayRequests": {
+    "mutate": 4,
+    "pull": 2,
+    "notice": 1,
+    "explicitSubmit": 3
+  },
+  "expectedDatabasePostcheck": {
+    "submissions": 1,
+    "deliveries": 1,
+    "state": "pending",
+    "attempts": 0,
+    "provider_id": null,
+    "body": null,
+    "first_attempt_at": null,
+    "provider_accepted_at": null,
+    "lease_until": null
+  }
+}

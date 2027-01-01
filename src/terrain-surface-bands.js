@@ -1,14 +1,16 @@
-import {nativeDirectionalServiceTerms} from './terrain-directional-certificate.js?v=1.3.12';
-import {readExactNativeDomainAreaTerms} from './terrain-contour-domain-owner.js?v=1.3.12';
+import {nativeDirectionalServiceTerms} from './terrain-directional-certificate.js?v=1.3.16';
+import {nativeCoplanarServiceTerms,NATIVE_COPLANAR_SERVICE_METHOD} from './terrain-native-service.js?v=1.3.16';
+import {readExactNativeDomainAreaTerms,readAcquiredNativeSupport} from './terrain-contour-domain-owner.js?v=1.3.16';
+export {NATIVE_COPLANAR_SERVICE_METHOD};
 import {
   createTerrainBudget
 }
-from './terrain-budget.js?v=1.3.12';
+from './terrain-budget.js?v=1.3.16';
 import {
   fromUTM,
   toUTM
 }
-from './coordinate-system.js?v=1.3.12';
+from './coordinate-system.js?v=1.3.16';
 import {
   Q,
   rationalSquareRoot,
@@ -34,27 +36,27 @@ import {
   nextUp,
   nextDown
 }
-from './terrain-exact.js?v=1.3.12';
-import {SOURCE_DOMAIN_AXIS_CONVENTION,SOURCE_PARAMETER_OPERATION,resolveSourceAxis} from './terrain-axis-geometry.js?v=1.3.12';
-import {FINITE_POLYLINE_AXIS_CONVENTION,POLYLINE_SOURCE_PARAMETER_OPERATION,validFinitePolylineSourceAxisSchema} from './terrain-polyline-source.js?v=1.3.12';
+from './terrain-exact.js?v=1.3.16';
+import {SOURCE_DOMAIN_AXIS_CONVENTION,SOURCE_PARAMETER_OPERATION,resolveSourceAxis} from './terrain-axis-geometry.js?v=1.3.16';
+import {FINITE_POLYLINE_AXIS_CONVENTION,POLYLINE_SOURCE_PARAMETER_OPERATION,validFinitePolylineSourceAxisSchema} from './terrain-polyline-source.js?v=1.3.16';
 import {
   axisPieces
 }
-from './terrain-surface-flow.js?v=1.3.12';
+from './terrain-surface-flow.js?v=1.3.16';
 import {
   certifyContourElevation
 }
-from './terrain-contour-validation.js?v=1.3.12';
+from './terrain-contour-validation.js?v=1.3.16';
 import {
   createAlgebraicField
 }
-from './terrain-algebraic.js?v=1.3.12';
-import {canonicalCutDomainScope} from './terrain-canonical-domain.js?v=1.3.12';
+from './terrain-algebraic.js?v=1.3.16';
+import {canonicalCutDomainScope} from './terrain-canonical-domain.js?v=1.3.16';
 import {
   createBandKernel,
   traceBandBundles
 }
-from './terrain-geodesic-flow.js?v=1.3.12';
+from './terrain-geodesic-flow.js?v=1.3.16';
 /** Compare an outward binary64 enclosure to exact binary-input thresholds.
  * Adding the ceiling in floating point first could admit an extra ULP. */
 export function widthBoundsWithin(bounds,centerM) {
@@ -2120,4 +2122,28 @@ export function measureNativeDirectionalService({certificate,axes,widthM,budget}
  const result=nativeDirectionalServiceTerms(certificate,axes,widthM,budget);let total=[ZERO,ZERO];
  for(const [area,factor] of result.terms){const [lo,hi]=sqrtBounds(factor);total=[add(total[0],mul(area,lo)),add(total[1],mul(area,hi))];budget.check();}
  return measuredAreaResult(total,result.terms,{serviceMethod:result.serviceMethod,actualGeometry:{representation:'native-directional-rational-cell-union',geometryConvention:'connected-physical-fiber-intersection',halfDisplacementXYM:result.halfDisplacementXYM,coordinateAxis:result.coordinateAxis,...(result.directionVectorXY?{directionVectorXY:result.directionVectorXY}:{})}});
+}
+
+/** A geometry-derived conservative service footprint, independent of nominal
+ * WGS band serialization. Despite the historical plane name, a complete exact
+ * connected coplanar patch partition also supports a crease-crossing source.
+ * Row spacing/elevation/headland eligibility remains the caller's separate
+ * obligation; neither stored labels nor copied certificates authorize area. */
+export function measureCertifiedNativePlaneService({domain,originalDomain=domain,axes,widthM,budget=createTerrainBudget({kind:'measure'})}={}){
+ budget.check();
+ readAcquiredNativeSupport(domain,{budget});
+ readAcquiredNativeSupport(originalDomain,{budget});
+ if(domain.modelHash!==originalDomain.modelHash||domain.crs!==originalDomain.crs)throw numericFailure('Native service current/original support mismatch');
+ const exact=exactDomain(domain,budget),k=createBandKernel(exact,createAlgebraicField(budget),budget),support=completePatchSupport(k);
+ const patches=support.patches.map(patch=>({
+  patchId:patch.patchId,nativeFaceIds:patch.nativeFaceIds,
+  boundaries:patch.rings.map(ring=>({...ring,coordinates:ring.coordinates.map(point=>point.map(value=>{
+   budget.check();const rational=k.F.rational(value);
+   if(!rational)throw numericFailure('Nonrational native service patch boundary');
+   return rational;
+  }))}))
+ }));
+ const result=nativeCoplanarServiceTerms({k:exact,originalDomain,axes,widthM,patches,budget});let total=[ZERO,ZERO];
+ for(const [area,factor] of result.terms){const [lo,hi]=sqrtBounds(factor);total=[add(total[0],mul(area,lo)),add(total[1],mul(area,hi))];budget.check();}
+ return measuredAreaResult(total,result.terms,{serviceMethod:NATIVE_COPLANAR_SERVICE_METHOD,actualGeometry:{representation:'native-coplanar-rational-cell-union',geometryConvention:'connected-physical-patch-fiber-intersection',support:support.certificate,patchCount:result.patchCount,servicedPatchCount:result.servicedPatchCount,cellCount:result.cellCount,patches:result.patches}});
 }

@@ -1,8 +1,8 @@
-import {APP_CONFIG} from '../src/config.js?v=1.3.12';
+import {APP_CONFIG} from '../src/config.js?v=1.3.16';
 import {createAuthService} from '../src/auth-service.js';
-import {createBackend,connectSupabase} from '../src/backend.js?v=1.3.12';
-import {createCountsGateway,createCountsTransport,createCountsAdmin} from '../src/counts-client.js?v=1.3.12';
-import {CountsError} from './model.js?v=1.3.12';
+import {createBackend,connectSupabase} from '../src/backend.js?v=1.3.16';
+import {createCountsGateway,createCountsTransport,createCountsAdmin} from '../src/counts-client.js?v=1.3.16';
+import {CountsError} from './model.js?v=1.3.16';
 import {createFieldDirectory} from '../src/field-directory.js';
 import {rememberCountsOwner,readCountsOfflineOwner,forgetCountsOwner,isCountsNetworkError} from '../src/counts-offline-owner.js';
 // This reuses the existing Auth service. The Configuratore Work may supply its lightweight bootstrap.
@@ -34,7 +34,13 @@ export async function createCountsRuntime({config,client=null,authFactory=create
  const detachOwner=auth.subscribe?.(state=>rememberCountsOwner(storage,config,state));
  await auth.resumePendingTransfer?.().catch(()=>{});
  // Supabase auth callbacks must not await further Auth calls inside the callback.
- let authEpoch=0,observedOwner=gateway.getScope().owner;const {data:subscription}=client.auth.onAuthStateChange((_event,session)=>{const nextOwner=session?.user?.id??null;if(nextOwner===observedOwner)return;observedOwner=nextOwner;const change=++authEpoch;gateway.suspend();auth.invalidateSession?.(session);rememberCountsOwner(storage,config,{user:session?.user??null});queueMicrotask(()=>void (async()=>{try{await beforeIdentityChange();}finally{if(change!==authEpoch)return;if(nextOwner)await gateway.setScope({backend:config.backendUrl,environment:config.environment,owner:nextOwner});}if(change===authEpoch)await auth.refresh(session);})().catch(()=>{}));});
+ let authEpoch=0,observedOwner=gateway.getScope().owner,identityChange=Promise.resolve();
+ const {data:subscription}=client.auth.onAuthStateChange((_event,session)=>{
+   const nextOwner=session?.user?.id??null;
+   if(nextOwner===observedOwner){const change=authEpoch;queueMicrotask(()=>void (async()=>{await identityChange;if(change===authEpoch)await auth.refresh();})().catch(()=>{}));return;}
+   observedOwner=nextOwner;const change=++authEpoch;gateway.suspend();auth.invalidateSession?.(session);rememberCountsOwner(storage,config,{user:session?.user??null});
+   queueMicrotask(()=>{identityChange=(async()=>{try{await beforeIdentityChange();}finally{if(change!==authEpoch)return;if(nextOwner)await gateway.setScope({backend:config.backendUrl,environment:config.environment,owner:nextOwner});}if(change===authEpoch)await auth.refresh();})().catch(()=>{});});
+ });
  return {gateway,auth,fieldDirectory:typeof client.from==='function'?createFieldDirectory({client,auth,environment:config.environment}):null,
    admin:transport?createCountsAdmin({transport,getScope:gateway.getScope}):null,
    async destroy(){detachOwner?.();subscription.subscription.unsubscribe();await gateway.destroy();}};

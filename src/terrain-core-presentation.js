@@ -1,6 +1,6 @@
-import {terrainQuantityBasisText,terrainTheoreticalBasisText,terrainUsesCertifiedQuantities} from './terrain-report-summary.js?v=1.3.12';
-import {createTerrainControls} from './terrain-controls.js?v=1.3.12';
-import {terrainSpacingFailureFeedback} from './terrain-spacing-feedback.js?v=1.3.12';
+import {terrainQuantityBasisText,terrainTheoreticalBasisText,terrainUsesCertifiedQuantities} from './terrain-report-summary.js?v=1.3.16';
+import {createTerrainControls} from './terrain-controls.js?v=1.3.16';
+import {terrainSpacingFailureFeedback} from './terrain-spacing-feedback.js?v=1.3.16';
 
 const escape=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const quantity=value=>Number.isFinite(value)?value.toLocaleString('it-IT',{maximumFractionDigits:1}):'—';
@@ -64,7 +64,7 @@ function sourceDetails(source,model) {
   url=https?`<a href="${escape(source.url)}" target="_blank" rel="noopener noreferrer">${escape(source.url)}</a>`:escape(source.url);
  }
  const values=fields.filter(([,value])=>value!=null && value!=='').map(([label,value])=>`<div><dt>${escape(label)}</dt><dd>${escape(value)}</dd></div>`).join('');
- return `<details class="terrain-source"><summary>Dettagli della fonte</summary><dl>${values}${url?`<div><dt>URL della fonte</dt><dd>${url}</dd></div>`:''}</dl></details>`;
+ return `<details class="terrain-source"><summary aria-label="Informazioni sulla fonte" title="Informazioni sulla fonte">ⓘ</summary><dl>${values}${url?`<div><dt>URL della fonte</dt><dd>${url}</dd></div>`:''}</dl></details>`;
 }
 
 /** Metrics must be the actual validated result for this field (or visible
@@ -83,7 +83,7 @@ export function terrainFieldSummaryHtml({metrics=null,model=null,preview=false,e
  const sourceLabel=source?.label??source?.id;
  if(!sourceLabel && !facts.length)return '';
  const basis=applied?[terrainQuantityBasisText(metrics),terrainTheoreticalBasisText(metrics)].filter(Boolean).join(' · '):'';
- const summary=[preview?'Anteprima':null,sourceLabel?`Fonte: ${sourceLabel}`:null,...facts].filter(Boolean).join(' · ');
+ const summary=[preview?'Anteprima':null,...facts].filter(Boolean).join(' · ');
  return `<section class="terrain-field-summary" aria-label="Terreno del campo"><p>${escape(summary)}</p>${basis?`<p class="terrain-summary-basis">${escape(basis)}</p>`:''}${source?sourceDetails(source,model):''}</section>`;
 }
 

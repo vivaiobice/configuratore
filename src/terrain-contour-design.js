@@ -1,11 +1,11 @@
-import {hydrateTerrainRows} from './terrain-row-mirror.js?v=1.3.12';
-import {TERRAIN_ROW_PREVIEW_CONVENTION,TERRAIN_ROW_PREVIEW_TOLERANCE_M} from './terrain-row-preview.js?v=1.3.12';
-import {sourceManualRows,manualAxes,manualStraightIntent,preserveFlatManualQuantities} from './terrain-manual-axes.js?v=1.3.12';
-import {groundSpaceManualAxes} from './terrain-ground-spacing.js?v=1.3.12';
+import {hydrateTerrainRows} from './terrain-row-mirror.js?v=1.3.16';
+import {TERRAIN_ROW_PREVIEW_CONVENTION,TERRAIN_ROW_PREVIEW_TOLERANCE_M} from './terrain-row-preview.js?v=1.3.16';
+import {sourceManualRows,manualAxes,manualStraightIntent,preserveFlatManualQuantities} from './terrain-manual-axes.js?v=1.3.16';
+import {groundSpaceManualAxes} from './terrain-ground-spacing.js?v=1.3.16';
 import {
   createTerrainBudget
 }
-from './terrain-budget.js?v=1.3.12';
+from './terrain-budget.js?v=1.3.16';
 import {
   exactDomain,
   Q,
@@ -20,35 +20,35 @@ import {
   cmp,
   sqrtBounds
 }
-from './terrain-exact.js?v=1.3.12';
+from './terrain-exact.js?v=1.3.16';
 import {
   toUTM
 }
-from './coordinate-system.js?v=1.3.12';
+from './coordinate-system.js?v=1.3.16';
 import {
   buildContourFamily,
   measureContourAxes
 }
-from './terrain-contour-family.js?v=1.3.12';
+from './terrain-contour-family.js?v=1.3.16';
 import {
   createContourDomain,createCanonicalCutChildDomain,createCanonicalCutPhysicalDomain,deriveCanonicalCutScopes
 }
-from './terrain-contour-domain.js?v=1.3.12';
+from './terrain-contour-domain.js?v=1.3.16';
 import {
   legacyTerrainInputs,
   terrainGeometryInputHash,
   readTerrainEnvelope,
   createContourEnvelope
 }
-from './terrain-replay.js?v=1.3.12';
+from './terrain-replay.js?v=1.3.16';
 import {
   validateTerrainModel,terrainInputHash
 }
-from './terrain-model.js?v=1.3.12';
+from './terrain-model.js?v=1.3.16';
 import {
   resolveRowPortions
 }
-from './row-portions.js?v=1.3.12';
+from './row-portions.js?v=1.3.16';
 import {
   polygonMetrics,
   estimatePlantsFromRows,
@@ -58,31 +58,31 @@ from './geometry.js?v=45';
 import {
   calculateProject
 }
-from './project-calculator.js?v=1.3.12';
+from './project-calculator.js?v=1.3.16';
 import {
   assertTerrainSerializationBudget
 }
-from './terrain-serialization.js?v=1.3.12';
+from './terrain-serialization.js?v=1.3.16';
 import {
   certifyUniformPlaneSupport,
   measureSurfaceFootprint,
   measureSurfaceUnion,createRegularTerrainRegionOperations,sumMeasuredSurfaceAreas,compareMeasuredSurfaceAreas,measuredSurfaceAreasComparable
 }
-from './terrain-surface-bands.js?v=1.3.12';
-import {buildTerrainPassage} from './terrain-passage.js?v=1.3.12';
-import {resolveTerrainExclusionGroups} from './terrain-exclusion-groups.js?v=1.3.12';
-import {SOURCE_DOMAIN_AXIS_CONVENTION} from './terrain-axis-geometry.js?v=1.3.12';
-import {FINITE_POLYLINE_AXIS_CONVENTION} from './terrain-polyline-source.js?v=1.3.12';
-import {canonicalCutDomainScope} from './terrain-canonical-domain.js?v=1.3.12';
-import {measureDomainSurfaceArea} from './terrain-surface-bands.js?v=1.3.12';
-import {validateCoordinate} from './coordinate-editor.js?v=1.3.12';
+from './terrain-surface-bands.js?v=1.3.16';
+import {buildTerrainPassage} from './terrain-passage.js?v=1.3.16';
+import {resolveTerrainExclusionGroups} from './terrain-exclusion-groups.js?v=1.3.16';
+import {SOURCE_DOMAIN_AXIS_CONVENTION} from './terrain-axis-geometry.js?v=1.3.16';
+import {FINITE_POLYLINE_AXIS_CONVENTION} from './terrain-polyline-source.js?v=1.3.16';
+import {canonicalCutDomainScope} from './terrain-canonical-domain.js?v=1.3.16';
+import {measureDomainSurfaceArea} from './terrain-surface-bands.js?v=1.3.16';
+import {validateCoordinate} from './coordinate-editor.js?v=1.3.16';
 const failure=(status,message)=>Object.assign(new Error(message),{
   status
 });
 export {
   measureContourAxes
 }
-from './terrain-contour-family.js?v=1.3.12';
+from './terrain-contour-family.js?v=1.3.16';
 function geometryNodes(value) {
   if(Array.isArray(value)){
     if((value.length===2||value.length===3)&&value.every(Number.isFinite))return 1;
@@ -201,12 +201,12 @@ export function buildContourTerrainProposal({
     const local=previous?.schemaVersion===2&&previous.algorithmVersion==='terrain-contour-family-1'&&!!portionId&&!recomputeAll;
     if(local){
       if(project.terrain.model.contentHash!==model.contentHash)throw failure('review-required','The model changed; recompute the whole field.');
-      const budgetedPrevious=previous.portionResults?.some(portion=>portion.design?.axisGeometryConvention===FINITE_POLYLINE_AXIS_CONVENTION||portion.design?.groundSpacing);
+      const budgetedPrevious=previous.portionResults?.some(portion=>[SOURCE_DOMAIN_AXIS_CONVENTION,FINITE_POLYLINE_AXIS_CONVENTION].includes(portion.design?.axisGeometryConvention)||portion.design?.groundSpacing);
       const saved=readTerrainEnvelope({
         ...previous.inputs,
         terrain:project.terrain
       },budgetedPrevious?{budget}:undefined);
-      // Saved finite and ground-layout reconstructions precharge their returned
+      // Saved native and ground-layout reconstructions precharge their returned
       // result copy. Historical reads retain their original caller charge.
       if(!budgetedPrevious)budget.check(geometryNodes(saved));
       if(saved?.terrainStatus!=='applied')throw failure('invalid-applied','Applied terrain integrity check failed.');
@@ -354,7 +354,8 @@ export function buildContourTerrainProposal({
           modelHash:model.contentHash,
           crs:domain.crs
         }:{}),
-        ...(validation.method==='native-directional-shortest-spacing-1'?{spacingCertificateMethod:validation.method,serviceMethod:'native-directional-conservative-ribbon-1'}:{}),
+        ...(coverage.serviceMethod?{serviceMethod:coverage.serviceMethod}:{}),
+        ...(validation.method==='native-directional-shortest-spacing-1'?{spacingCertificateMethod:validation.method}:{}),
         followTerrain:true
       }
       :
@@ -551,6 +552,8 @@ function scopedPortionResult({portion,domain,area,family,input,original,referenc
   const recipe=canonicalCutDomainScope(domain)?.recipe;
   if(marked&&recipe?.kind!=='canonical-cut-child-1')throw failure('cut-scope-unresolved','Only canonical child scope recipes can enter an applicable design.');
   const design={mode:'adapt',algorithmVersion:'terrain-contour-family-1',axes,followTerrain:true,
+    ...(family.coverage.serviceMethod?{serviceMethod:family.coverage.serviceMethod}:{}),
+    ...(family.validation.method==='native-directional-shortest-spacing-1'?{spacingCertificateMethod:family.validation.method}:{}),
     ...(marked?{axisGeometryConvention:convention,axisScopeGeometry:scopedClone(domain.geometry,budget),axisScopeRecipe:scopedClone(recipe,budget),originalAxisScopeGeometry:scopedClone(original.geometry,budget),modelHash:domain.modelHash,crs:domain.crs}:{})};
   return {...totals(rows,input.postSpacingM,input.plantSpacingM),id:portion.id,label:portion.label,design,
     validation:{valid:true,method:family.validation.method,automaticSpacing:true,maxElevationDeviationM:family.validation.maxElevationDeviationM,

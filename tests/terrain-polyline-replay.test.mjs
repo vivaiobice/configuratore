@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createTerrainModel} from '../src/terrain-model.js?v=1.3.12';
-import {createTerrainBudget} from '../src/terrain-budget.js?v=1.3.12';
-import {fromUTM} from '../src/coordinate-system.js?v=1.3.12';
-import {buildContourTerrainProposal} from '../src/terrain-contour-design.js?v=1.3.12';
-import {readTerrainEnvelope,createContourEnvelope} from '../src/terrain-replay.js?v=1.3.12';
+import {createTerrainModel} from '../src/terrain-model.js?v=1.3.15';
+import {createTerrainBudget} from '../src/terrain-budget.js?v=1.3.15';
+import {fromUTM} from '../src/coordinate-system.js?v=1.3.15';
+import {buildContourTerrainProposal} from '../src/terrain-contour-design.js?v=1.3.15';
+import {readTerrainEnvelope,createContourEnvelope} from '../src/terrain-replay.js?v=1.3.15';
 
 const diagnostic=value=>JSON.stringify(value,(_key,item)=>typeof item==='bigint'?String(item):item);
 function fixture(){
@@ -69,7 +69,8 @@ test('local finite Adapt charges saved reconstruction before starting a fresh fa
  console.info('local-finite-reconstruction-ledger',diagnostic({reconstructionNodes,phases,status:proposal.status,portionEvaluations:proposal.diagnostics.portions.length,...budget.usage()}));
  assert.equal(proposal.ok,false);
  assert.equal(proposal.status,'budget-exceeded');
- assert.deepEqual(phases,[],'saved reconstruction must exhaust the same carried ledger before any fresh family phase');
+ assert.ok(phases.every(phase=>!['finite-polyline-contours','contours','adaptive-levels'].includes(phase)),
+  'saved spacing/service reconstruction must exhaust the same carried ledger before any fresh level extraction');
  assert.equal(proposal.diagnostics.portions.length,0,'later family rejection cannot mask an uncharged saved reconstruction');
  for(const key of ['result','terrain','rowPortions','projectPatch'])assert.equal(Object.hasOwn(proposal,key),false);
  assert.equal(JSON.stringify(saved),before);

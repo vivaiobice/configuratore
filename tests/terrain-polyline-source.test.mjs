@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createTerrainModel} from '../src/terrain-model.js?v=1.3.12';
-import {createContourDomain} from '../src/terrain-contour-domain.js?v=1.3.12';
-import {createTerrainBudget} from '../src/terrain-budget.js?v=1.3.12';
-import {fromUTM,toUTM} from '../src/coordinate-system.js?v=1.3.12';
-import {axisBinding,exactPieceLengthBounds} from '../src/terrain-axis-geometry.js?v=1.3.12';
-import {Q,ZERO,add,mul,div,cmp,sub,sign,height,pointKey,inRegion,exactDomain,radical,radd,radicalCompare,dot,vsub} from '../src/terrain-exact.js?v=1.3.12';
+import {createTerrainModel} from '../src/terrain-model.js?v=1.3.15';
+import {createContourDomain} from '../src/terrain-contour-domain.js?v=1.3.15';
+import {createTerrainBudget} from '../src/terrain-budget.js?v=1.3.15';
+import {fromUTM,toUTM} from '../src/coordinate-system.js?v=1.3.15';
+import {axisBinding,exactPieceLengthBounds} from '../src/terrain-axis-geometry.js?v=1.3.15';
+import {Q,ZERO,add,mul,div,cmp,sub,sign,height,pointKey,inRegion,exactDomain,radical,radd,radicalCompare,dot,vsub} from '../src/terrain-exact.js?v=1.3.15';
 
 // A missing implementation is an explicit API assertion RED, not an import
 // failure. Unexpected dependency errors still fail the test module itself.
@@ -65,6 +65,23 @@ test('actual eight-triangle crease source keeps native knots and supported finit
  const submitted=new Set(points.map(point=>pointKey(point.map(Q))));
  assert.ok(resolved.pieces.some(piece=>!submitted.has(pointKey(piece.a))||!submitted.has(pointKey(piece.b))),'exact physical intersections are not rounded source endpoints');
  for(const piece of resolved.pieces)for(const endpoint of [piece.a,piece.b])assert.ok(cmp(abs(sub(height(piece.faces[0],endpoint),Q(2))),Q(.001))<=0);
+});
+
+test('five-metre native crease caps retain positive exterior intervals in both coordinate roles',()=>{
+ const p=api(),model=createTerrainModel({acquiredAt:'2026-10-05T00:00:00.000Z',grid:{width:15,height:37,origin:[499965,5000115],step:[5,-5],values:Array.from({length:555},(_,index)=>{
+  const x=-35+(index%15)*5,y=115-Math.floor(index/15)*5;
+  return .2*y+.05*x+.35*Math.max(x,0);
+ })}}),budget=createTerrainBudget({kind:'cut'}),geometry=polygon([[-30,7.5],[0,0],[30,-60],[30,40],[0,100],[-30,107.5],[-30,7.5]]),domain=createContourDomain({model,geometry,budget});
+ const axis=source(domain,domain.minM+(domain.maxM-domain.minM)/2,budget),native=exactDomain(domain,budget),geographic={regions:new Map([[0,[geometry.coordinates[0].map(point=>point.map(Q))]]])};
+ for(const component of axis.components)for(const index of [0,component.coordinates.length-1]){
+  assert.equal(inRegion(component.coordinatesXY[index].map(Q),native),-1);
+  assert.equal(inRegion(component.coordinates[index].map(Q),geographic),-1);
+ }
+ const resolved=resolve(domain,axis,budget);
+ assert.equal(resolved.uncovered.length,0);
+ assert.equal(p.polylinePhysicalFragments(resolved.pieces,budget).length,1);
+ assert.equal(resolved.pieces[0].startCap.kind,'physical-boundary');
+ assert.equal(resolved.pieces.at(-1).endCap.kind,'physical-boundary');
 });
 
 test('schema and source hash bind both saved coordinate arrays and stable finite local interval operands',()=>{

@@ -1,12 +1,14 @@
-import {createTerrainBudget} from './terrain-budget.js?v=1.3.12';
+import {createTerrainBudget} from './terrain-budget.js?v=1.3.16';
 import {
   Q, ZERO, ONE, number, add, sub, mul, div, neg, cmp, sign, sq, min, max, key, vsub, dot,
   cross, mid, xy, numberBounds, exactDomain, height, splitSegment,
   segmentDistanceSquared, radical, radicalCompare, lengthBounds, radd, rscale,
   radicalBounds
-} from './terrain-exact.js?v=1.3.12';
-import {axisPieces,coalescePlanePieces,traceNormalBundles} from './terrain-surface-flow.js?v=1.3.12';
-import {certifyUniformPlaneSupport} from './terrain-surface-bands.js?v=1.3.12';
+} from './terrain-exact.js?v=1.3.16';
+import {axisPieces,coalescePlanePieces,traceNormalBundles} from './terrain-surface-flow.js?v=1.3.16';
+import {certifyUniformPlaneSupport} from './terrain-surface-bands.js?v=1.3.16';
+import {readAcquiredNativeSupport} from './terrain-contour-domain.js?v=1.3.16';
+import {FINITE_POLYLINE_AXIS_CONVENTION} from './terrain-polyline-source.js?v=1.3.16';
 /** Check every affine face-contained subsegment, including internal native
  * edge/vertex crossings. Extrema of affine elevation error occur at endpoints. */
 export function certifyContourElevation(domain, axes, {
@@ -154,6 +156,37 @@ function unfoldedLower(profile, a, b){
  * any pair shorter than L. Exact segment-set XYZ squared distance is a lower
  * bound, never an invalidity witness. An actual lifted surface path proves a
  * too-close violation; an inconclusive chord is refined or unresolved. */
+function certifyPlaneApproach(kernel,groups,L,originalDomain,budget){
+  // This sufficient shortcut only serves freshly resolved finite sources on
+  // an independently complete uniform native plane. The ordinary approach
+  // proof remains the fallback for legacy/literal, flat and varied geometry.
+  if(groups.length<2||groups.some(group=>group.axis.axisGeometryConvention!==FINITE_POLYLINE_AXIS_CONVENTION||group.uncovered.length||!group.pieces.length)||new Set(groups.map(group=>group.portionId)).size!==1)return null;
+  const first=kernel.faces[0];
+  if(!first||sign(first.q)<=0)return null;
+  const intercept=sub(first.vertices[0][2],dot(first.g,first.vertices[0]));
+  let deviation=ZERO,gap=null;
+  for(const [index,group] of groups.entries()){
+    budget.check();
+    if(!Number.isInteger(group.axis.ordinal)||index&&group.axis.ordinal!==groups[index-1].axis.ordinal+1)return null;
+    if(index){const value=sub(Q(group.axis.levelM),Q(groups[index-1].axis.levelM));if(sign(value)<=0)return null;gap=gap===null?value:min(gap,value);}
+    for(const piece of group.pieces){
+      for(const face of piece.faces){
+        budget.check();
+        if(cmp(face.g[0],first.g[0])||cmp(face.g[1],first.g[1])||cmp(sub(face.vertices[0][2],dot(face.g,face.vertices[0])),intercept))return null;
+      }
+      for(const endpoint of [piece.a,piece.b]){budget.check();const error=sub(height(first,endpoint),Q(group.axis.levelM));deviation=max(deviation,sign(error)<0?neg(error):error);}
+    }
+  }
+  if(gap===null||cmp(deviation,Q(.001))>0)return null;
+  const separation=sub(gap,mul(Q(2),deviation)),q=first.q;
+  // Affine endpoint bounds control each full row segment. Every different
+  // ordinal pair has at least the minimum adjacent level gap, and every path
+  // is no shorter than its XYZ chord. Compare the exact squared bound, so an
+  // inclusive threshold never depends on a rounded square-root enclosure.
+  if(sign(separation)<=0||cmp(mul(sq(separation),add(ONE,q)),mul(sq(L),q))<0)return null;
+  readAcquiredNativeSupport(kernel.domain,{budget});readAcquiredNativeSupport(originalDomain,{budget});
+  return {critical:[],unresolved:[],proofs:[{kind:'exact-uniform-native-plane-elevation-gap-lower',lowerM:lengthBounds(radical([[separation,div(add(ONE,q),q)]]))[0]}]};
+}
 function certifyApproach(kernel, groups, L, budget){
   const critical=[],
   unresolved=[],
@@ -352,12 +385,13 @@ export function certifyContourSpacing(domain, axes, {
   spacingM,
   toleranceM=.20,
   originalDomain=domain,
+  compactSuccess=false,
   budget=createTerrainBudget({
     kind:'measure'
   })
 }
 ={}){
-  if(!Number.isFinite(spacingM)||!Number.isFinite(toleranceM)||spacingM<=0||toleranceM<0||spacingM<=toleranceM)throw new RangeError('Invalid contour spacing');
+  if(!Number.isFinite(spacingM)||!Number.isFinite(toleranceM)||spacingM<=0||toleranceM<0||spacingM<=toleranceM||typeof compactSuccess!=='boolean')throw new RangeError('Invalid contour spacing');
   budget.phase('contour-spacing');
   const k=exactDomain(domain, budget),
   L=Q(spacingM-toleranceM),
@@ -383,7 +417,9 @@ export function certifyContourSpacing(domain, axes, {
   const planeSupport=certifyUniformPlaneSupport(domain,budget);
   if(planeSupport)for(const group of groups)group.pieces=coalescePlanePieces(group.pieces,budget);
   budget.phase('contour-spacing');
-  const approach=certifyApproach(k, groups, L, budget);
+  const planeLower=planeSupport&&!critical.length&&!unresolved.length&&axes.every(axis=>axis.axisGeometryConvention===FINITE_POLYLINE_AXIS_CONVENTION)
+    ?certifyPlaneApproach(k,groups,L,originalDomain,budget):null;
+  const approach=planeLower??certifyApproach(k,groups,L,budget);
   critical.push(...approach.critical);
   unresolved.push(...approach.unresolved);
   let lowerM=null,
@@ -406,6 +442,7 @@ export function certifyContourSpacing(domain, axes, {
       targetPieces:target.pieces,
       flat,
       uniformPlane:!!planeSupport,
+      deferTerminalGeometry:compactSuccess,
       budget,
       terminal:terminal=>{
         const {
@@ -413,6 +450,7 @@ export function certifyContourSpacing(domain, axes, {
           lo,
           hi,
           point,
+          materializeGeometry,
           ...record
         }
         =terminal,
@@ -423,6 +461,7 @@ export function certifyContourSpacing(domain, axes, {
           distanceM:[Math.min(...distances.map(d=>d[0])), Math.max(...distances.map(d=>d[1]))],
           numericErrorM:Math.max(...distances.map(d=>numberBounds(sub(Q(d[1]),Q(d[0])))[1]))
         };
+        const witnessEntry=()=>materializeGeometry?{...entry,...materializeGeometry()}:entry;
         errorBoundM=Math.max(errorBoundM, entry.numericErrorM);
         if(terminal.kind==='exception'){
           exceptions.push({
@@ -433,7 +472,7 @@ export function certifyContourSpacing(domain, axes, {
         }
         if(terminal.kind==='missing-axis'){
           critical.push({
-            ...entry,
+            ...witnessEntry(),
             reason:'missing-axis'
           });
           return;
@@ -444,7 +483,7 @@ export function certifyContourSpacing(domain, axes, {
         }));
         if(comparisons.some(c=>c.lower===null||c.upper===null)){
           unresolved.push({
-            ...entry,
+            ...witnessEntry(),
             reason:'numeric-unresolved',
             detail:'distance-threshold'
           });
@@ -453,12 +492,12 @@ export function certifyContourSpacing(domain, axes, {
         if(comparisons.some(c=>c.lower<0||c.upper>0)){
           const witness=violationWitness(distanceExpressions, comparisons, lo, hi, point, L, U, budget);
           if(witness)critical.push({
-            ...entry,
+            ...witnessEntry(),
             spanDistanceM:entry.distanceM,
             ...witness
           });
           else unresolved.push({
-            ...entry,
+            ...witnessEntry(),
             reason:'numeric-unresolved',
             detail:'strict-violation-witness'
           });

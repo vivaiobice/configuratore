@@ -2,10 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createTerrainModel} from '../src/terrain-model.js';
 import {contourFixture} from './helpers/terrain-contour-fixtures.mjs';
-import {createContourDomain} from '../src/terrain-contour-domain.js?v=1.3.12';
-import {buildContourFamily} from '../src/terrain-contour-family.js?v=1.3.12';
+import {createContourDomain} from '../src/terrain-contour-domain.js?v=1.3.15';
+import {buildContourFamily} from '../src/terrain-contour-family.js?v=1.3.15';
 import {createTerrainBudget} from '../src/terrain-budget.js';
-import {compareMeasuredSurfaceAreas} from '../src/terrain-surface-bands.js?v=1.3.12';
+import {compareMeasuredSurfaceAreas} from '../src/terrain-surface-bands.js?v=1.3.15';
 
 test('scoped cut candidate seam certifies a real complete single level when heterogeneous progressions fail',()=>{
  const {project,model}=contourFixture({height:(x,y)=>(x<0?.05:.4)*x+.2*y,
@@ -20,6 +20,7 @@ test('scoped cut candidate seam certifies a real complete single level when hete
  assert.equal(family.diagnostics.selectedCandidateId,'scoped-cut:single-level');
  assert.equal(family.axes.length,1);
  assert.equal(family.axes[0].levelM,2);
+ assert.equal(family.axes[0].axisGeometryConvention,'finite-polyline-domain-intersection-1');
  assert.equal(family.validation.valid,true);
  assert.equal(compareMeasuredSurfaceAreas(measurement,measurement,{budget}),0);
  assert.equal(family.diagnostics.globalOptimality,false);

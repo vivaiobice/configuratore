@@ -1,4 +1,4 @@
-// Audit mobile and desktop v1.3.12 with the shipped configurator and real MapLibre/Draw.
+// Audit mobile and desktop v1.3.16 with the shipped configurator and real MapLibre/Draw.
 // Run: node scripts/mobile-media-v1311-browser.mjs
 // Full shipped app and real MapLibre/Draw; libraries, map tiles, auth and cloud storage are fixtures.
 // Real IndexedDB and native inputs/downloads are exercised. No remote mutation is allowed.
@@ -207,7 +207,7 @@ try{
     if(!isDesktop){
      const header=await page.locator('.mobile-brand').evaluate(n=>{const r=n.getBoundingClientRect(),img=n.querySelector('img').getBoundingClientRect(),name=n.querySelector('#mobile-map-project-name').getBoundingClientRect();return{left:r.left,right:r.right,logoRight:img.right,nameLeft:name.left,name:document.querySelector('#mobile-map-project-name').textContent};});
      assert.equal(header.name,'Porzioni indipendenti');assert.ok(header.nameLeft>=header.logoRight,'project name sits beside logo');
-     const release=await page.locator('.mobile-release-label').evaluate(n=>({text:n.textContent,bottom:n.getBoundingClientRect().bottom,top:n.getBoundingClientRect().top}));assert.ok(release.text.includes(process.env.MOBILE_MEDIA_V1311_BROWSER_EXPECTED_RELEASE??'1.3.12'),'expected release is displayed');assert.ok(release.bottom<=viewport.height&&release.top>=viewport.height-30,'release sits at bottom');
+     const release=await page.locator('.mobile-release-label').evaluate(n=>({text:n.textContent,bottom:n.getBoundingClientRect().bottom,top:n.getBoundingClientRect().top}));assert.ok(release.text.includes(process.env.MOBILE_MEDIA_V1311_BROWSER_EXPECTED_RELEASE??'1.3.16'),'expected release is displayed');assert.ok(release.bottom<=viewport.height&&release.top>=viewport.height-30,'release sits at bottom');
      await tap('#mobile-app [data-view="fields"]');await capture('fields');await tap('.mobile-field-card[data-field-id="l-field"]');await capture('detail');
      await tap('#mobile-edit-map');await capture('editor');await tap('[data-sheet="orientation"]');
      assert.equal(await page.locator('[data-sheet="orientation"]').textContent(),'Chiudi sezione');

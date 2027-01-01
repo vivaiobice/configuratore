@@ -320,22 +320,42 @@ test('generic cut contract stores one shared baseline and restores every member 
 
 test('exact saved source-axis and row-operation provenance survives the history copy and envelope rebuild',async()=>{
  const {attachTerrainRestore,buildTerrainRestoreProposal}=api();
+ const {project,model}=await fixture((_x,y)=>y/2,{headland:1});
+ project.geometry=[[0,0],[12,0],[12,12],[0,12],[0,0]].map(([x,y])=>fromUTM([500000+x,5000000+y],32632));
+ // History must preserve a genuinely certified native source, including the
+ // original-perimeter ground trim, rather than authorizing a fabricated carrier.
+ const proposal=buildContourTerrainProposal({project,model,mode:'adapt'});
+ assert.equal(proposal.ok,true,proposal.message);
+ const source=materialize(project,proposal),id=source.rowPortions[0].id;
+ const portion=source.terrain.applied.portionResults[0];
+ assert.equal(portion.design.axisGeometryConvention,'source-domain-intersection-1');
+ assert.ok(portion.design.axes.length>1);
+ assert.ok(portion.rows.every(row=>row.coordinateRole==='render-export-preview'&&row.axisOperation?.kind==='source-parameter-intervals-1'&&row.headlandTrim.length>0));
+ assert.equal(readTerrainEnvelope(source).terrainStatus,'applied');
+ const next=buildContourTerrainProposal({project:source,model,mode:'measure',recomputeAll:true});
+ assert.equal(next.ok,true,next.message);
+ const current=materialize(source,attachTerrainRestore({project:source,proposal:next,operationId:'replace-source'}));
+ const restore=buildTerrainRestoreProposal({project:current,portionId:id,model});assert.equal(restore.ok,true,restore.message);
+ assert.deepEqual(restore.terrain.applied.portionResults,source.terrain.applied.portionResults);assert.deepEqual(restore.rowPortions,source.rowPortions);
+ assert.equal(readTerrainEnvelope(materialize(current,restore)).terrainStatus,'applied');
+ assert.equal(JSON.stringify(current.terrain).match(/valuesBase64/g).length,1);
+});
+
+test('fabricated native source and arbitrary row operations cannot become an applied history baseline',async()=>{
  const {axisSourceHash}=await import('../src/terrain-axis-geometry.js');
  const {terrainInputHash}=await import('../src/terrain-model.js');
  const {project,proposal,model,ids}=await conversion();
  const source=materialize(project,proposal),scope={type:'Polygon',coordinates:[project.geometry]},scopeHash=terrainInputHash(scope);
- // Replay integrity fixture; this does not certify its geometric carrier.
+ // The old transport-only fixture claimed level 3 at native height 1.5, used
+ // unrelated faces and invented trim intervals. Hashes do not certify it.
  const axis={axisId:'saved-source',portionId:ids[0],levelM:3,ordinal:0,axisGeometryConvention:'source-domain-intersection-1',components:[{coordinatesXY:[[499980,5000003],[500060,5000003]],faceIds:[1,2]}],axisGeometryBinding:{modelHash:model.contentHash,crs:model.crs,scopeHash,originalScopeHash:scopeHash}};
  const design={mode:'adapt',modelHash:model.contentHash,crs:model.crs,axisGeometryConvention:'source-domain-intersection-1',axisScopeGeometry:scope,originalAxisScopeGeometry:scope,axes:[axis]};
  const row={...source.terrain.applied.portionResults[0].rows[0],axisId:axis.axisId,fragmentId:'saved-fragment',coordinateRole:'render-export-preview',axisOperation:{kind:'source-parameter-intervals-1',intervals:[[.3,.7]],sourceHash:axisSourceHash(axis),...axis.axisGeometryBinding}};
  source.rowPortions[0].terrainDesign=design;source.terrain.applied.portionResults[0].design=design;source.terrain.applied.portionResults[0].rows=[row];source.terrain.applied.result.rows=[row];
  source.terrain.applied=createContourEnvelope({project:source,model,result:source.terrain.applied.result,portionResults:source.terrain.applied.portionResults,validation:{valid:true}});
- assert.equal(readTerrainEnvelope(source).terrainStatus,'applied');
- const next=structuredClone(proposal),current=materialize(source,attachTerrainRestore({project:source,proposal:next,operationId:'replace-source'}));
- const restore=buildTerrainRestoreProposal({project:current,portionId:ids[0],model});assert.equal(restore.ok,true,restore.message);
- assert.deepEqual(restore.terrain.applied.portionResults,source.terrain.applied.portionResults);assert.deepEqual(restore.rowPortions,source.rowPortions);
- assert.equal(readTerrainEnvelope(materialize(current,restore)).terrainStatus,'applied');
- assert.equal(JSON.stringify(current.terrain).match(/valuesBase64/g).length,1);
+ const before=structuredClone(source);
+ assert.equal(readTerrainEnvelope(source).terrainStatus,'invalid');
+ assert.deepEqual(source,before);
 });
 
 // Transport fixture: preserve literal manual records and ordering without a

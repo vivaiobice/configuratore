@@ -78,3 +78,25 @@ test('authenticated profile details are normalized and saved on the owner row',a
   assert.equal(call[1].province,'CN');assert.equal(call[1].company_name,'Vigna SRL');
   assert.equal(state.displayName,'Mario Rossi');assert.equal(state.vatNumber,'IT123');
 });
+
+test('failed registration reports failure before any reload hook and retains guest session',async()=>{
+ const f=fixture(),hooks=[];f.backend.promoteGuestAccount=async()=>{throw new Error('Username già utilizzato');};
+ const service=createAuthService({...f,afterIdentityChange:result=>hooks.push(result)});
+ await assert.rejects(service.register({displayName:'Marco',email:'m@example.it',username:'marco',password:'12345678'}),/Username/);
+ assert.deepEqual(hooks,[{completed:false}]);assert.equal((await service.refresh()).kind,'guest');
+});
+
+test('registration completion waits for profile refresh before allowing reload',async()=>{
+ const f=fixture(),events=[];const getProfile=f.backend.getProfile;
+ f.backend.getProfile=async()=>{await new Promise(resolve=>setTimeout(resolve,10));events.push('profile');return getProfile();};
+ const service=createAuthService({...f,afterIdentityChange:result=>events.push(result.completed)});
+ await service.register({displayName:'Marco',email:'m@example.it',username:'marco',password:'12345678'});
+ assert.deepEqual(events,['profile',true]);assert.equal(service.getState().kind,'user');
+});
+
+test('an anonymous session returned after promotion is never shown as successful registration',async()=>{
+ const f=fixture(),hooks=[];f.client.auth.setSession=async()=>({data:{session:guest('guest-1')},error:null});
+ const service=createAuthService({...f,afterIdentityChange:result=>hooks.push(result.completed)});
+ await assert.rejects(service.register({displayName:'Marco',email:'m@example.it',username:'marco',password:'12345678'}),/accesso non completato/);
+ assert.deepEqual(hooks,[false]);
+});

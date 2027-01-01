@@ -1,3 +1,7 @@
+<!-- release-documentation:historical -->
+> **Documento storico:** il testo descrive la propria release/data e gli esiti di allora; non va usato come istruzione operativa o di pubblicazione corrente.
+> Per lo stato attuale e i riferimenti validi vedere [STATO_PIATTAFORMA.md](STATO_PIATTAFORMA.md) e [DOCUMENTAZIONE_RELEASE.md](DOCUMENTAZIONE_RELEASE.md): nel quadro 1.3.13 il backend Counts è già attivo; sospensioni e 404 citati sotto si riferiscono al momento storico descritto.
+
 # Collegamenti Configuratore ↔ Conteggi
 
 La piattaforma è ora un progetto unico. Lo stato aggiornato di entrambi gli strumenti è in [STATO_PIATTAFORMA.md](STATO_PIATTAFORMA.md); la procedura di rilascio è in [PUBBLICAZIONE.md](PUBBLICAZIONE.md).

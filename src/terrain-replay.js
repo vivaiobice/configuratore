@@ -1,23 +1,93 @@
-import {actualTerrainContentKey} from './terrain-actual-content.js?v=1.3.12';
-import {hydrateTerrainRows} from './terrain-row-mirror.js?v=1.3.12';
-import {validTerrainRowPreview} from './terrain-row-preview.js?v=1.3.12';
-import {certifyNativeDirectionalFamily,certifyNativeLocalDirectionalFamily,hasVariedNativeDirectionalGeometry,directionalRetainedAxes,DIRECTIONAL_SPACING_METHOD,DIRECTIONAL_SERVICE_METHOD} from './terrain-directional-certificate.js?v=1.3.12';
-import {measureNativeDirectionalService} from './terrain-surface-bands.js?v=1.3.12';
-import {terrainInputHash,validateTerrainModel} from './terrain-model.js?v=1.3.12';
-import {TERRAIN_CONTOUR_ALGORITHM_VERSION,TERRAIN_ENVELOPE_SCHEMA_VERSION,TERRAIN_PORTION_GEOMETRY_KEYS,TERRAIN_EXCLUSION_GEOMETRY_KEYS} from './terrain-contour-contracts.js?v=1.3.12';
+import {actualTerrainContentKey} from './terrain-actual-content.js?v=1.3.16';
+import {hydrateTerrainRows} from './terrain-row-mirror.js?v=1.3.16';
+import {validTerrainRowPreview} from './terrain-row-preview.js?v=1.3.16';
+import {DIRECTIONAL_SPACING_METHOD,DIRECTIONAL_SERVICE_METHOD} from './terrain-directional-certificate.js?v=1.3.16';
+import {NATIVE_COPLANAR_SERVICE_METHOD,measureDomainSurfaceArea,sumMeasuredSurfaceAreas} from './terrain-surface-bands.js?v=1.3.16';
+import {terrainInputHash,validateTerrainModel} from './terrain-model.js?v=1.3.16';
+import {TERRAIN_CONTOUR_ALGORITHM_VERSION,TERRAIN_ENVELOPE_SCHEMA_VERSION,TERRAIN_PORTION_GEOMETRY_KEYS,TERRAIN_EXCLUSION_GEOMETRY_KEYS} from './terrain-contour-contracts.js?v=1.3.16';
 
-import {SOURCE_DOMAIN_AXIS_CONVENTION,SOURCE_PARAMETER_OPERATION,validSourceAxisSchema,axisSourceHash} from './terrain-axis-geometry.js?v=1.3.12';
-import {terrainSurfaceGroupsPresent,resolveTerrainExclusionGroups} from './terrain-exclusion-groups.js?v=1.3.12';
-import {deriveCanonicalCutScopes,canonicalCutDomainScope} from './terrain-canonical-domain.js?v=1.3.12';
-import {createTerrainBudget} from './terrain-budget.js?v=1.3.12';
-import {FINITE_POLYLINE_AXIS_CONVENTION,validFinitePolylineSourceAxisSchema} from './terrain-polyline-source.js?v=1.3.12';
-import {createContourDomain} from './terrain-contour-domain.js?v=1.3.12';
-import {measureContourAxes,rebuildLegacyFiniteCandidate} from './terrain-contour-family.js?v=1.3.12';
-import {resolveRowPortions} from './row-portions.js?v=1.3.12';
-import {sourceManualRows,manualAxes,manualStraightIntent,preserveFlatManualQuantities} from './terrain-manual-axes.js?v=1.3.12';
-import {groundSpaceManualAxes} from './terrain-ground-spacing.js?v=1.3.12';
-import {calculateProject} from './project-calculator.js?v=1.3.12';
+import {SOURCE_DOMAIN_AXIS_CONVENTION,SOURCE_PARAMETER_OPERATION,validSourceAxisSchema,axisSourceHash} from './terrain-axis-geometry.js?v=1.3.16';
+import {terrainSurfaceGroupsPresent,resolveTerrainExclusionGroups} from './terrain-exclusion-groups.js?v=1.3.16';
+import {deriveCanonicalCutScopes,createCanonicalCutPhysicalDomain,canonicalCutDomainScope} from './terrain-canonical-domain.js?v=1.3.16';
+import {createTerrainBudget} from './terrain-budget.js?v=1.3.16';
+import {FINITE_POLYLINE_AXIS_CONVENTION,validFinitePolylineSourceAxisSchema} from './terrain-polyline-source.js?v=1.3.16';
+import {createContourDomain} from './terrain-contour-domain.js?v=1.3.16';
+import {measureContourAxes,rebuildLegacyFiniteCandidate,rebuildCertifiedNativeCandidate} from './terrain-contour-family.js?v=1.3.16';
+import {resolveRowPortions} from './row-portions.js?v=1.3.16';
+import {sourceManualRows,manualAxes,manualStraightIntent,preserveFlatManualQuantities} from './terrain-manual-axes.js?v=1.3.16';
+import {groundSpaceManualAxes} from './terrain-ground-spacing.js?v=1.3.16';
+import {calculateProject} from './project-calculator.js?v=1.3.16';
 const clone=value=>JSON.parse(JSON.stringify(value));
+// Successful validity belongs to one live operation allowance. Keys describe
+// actual plain operands, including property descriptors; public digests and
+// mutable returned results never enter the evidence store. Bound both entry
+// count and retained key text, and leave each fresh budget with no evidence.
+const successfulReplays=new WeakMap(),REPLAY_MEMO_MAX_ENTRIES=2,REPLAY_MEMO_MAX_KEY_CHARS=4*1024*1024;
+const replayInputKeys=['polygon','geometry','exclusions','rowPortions','rowSpacingM','plantSpacingM','orientationDeg','rowCurvePoints','maintainRowEquidistance','postSpacingM','headlandWidthM'];
+function replayContentKey(project,terrain,budget){
+ if(!budget)return null;
+ if(!['model','applied'].every(key=>{const descriptor=Object.getOwnPropertyDescriptor(terrain,key);return descriptor&&Object.hasOwn(descriptor,'value');}))return null;
+ const projectOperands=Object.create(Object.getPrototypeOf(project));
+ const effectiveOperands=Object.create(null);
+ for(const key of replayInputKeys){
+  budget.check();const descriptor=Object.getOwnPropertyDescriptor(project,key);
+  if(!descriptor){if(key in project)return null;continue;}
+  if(!Object.hasOwn(descriptor,'value'))return null;
+  if(['rowSpacingM','plantSpacingM','orientationDeg','postSpacingM','headlandWidthM'].includes(key)&&descriptor.value!==null&&typeof descriptor.value==='object')return null;
+  Object.defineProperty(projectOperands,key,descriptor);Object.defineProperty(effectiveOperands,key,descriptor);
+ }
+ const terrainOperands=Object.create(Object.getPrototypeOf(terrain));
+ for(const key of ['model','applied','rowMirrorStorage']){budget.check();const descriptor=Object.getOwnPropertyDescriptor(terrain,key);if(descriptor)Object.defineProperty(terrainOperands,key,descriptor);}
+ // Effective values retain the reader's historical defaults and inherited
+ // operands; the raw projection separately retains signed zero, holes,
+ // undefined values, extra array keys and descriptor/prototype distinctions.
+ const key=actualTerrainContentKey({raw:projectOperands,effective:legacyTerrainInputs(effectiveOperands),terrain:terrainOperands},{budget});
+ budget.check();return key;
+}
+function privateReplaySnapshot(project,terrain,budget,expectedKey){
+ const raw=Object.create(Object.getPrototypeOf(project));
+ for(const key of replayInputKeys){budget.check();const descriptor=Object.getOwnPropertyDescriptor(project,key);if(descriptor)Object.defineProperty(raw,key,descriptor);}
+ const owner=Object.create(Object.getPrototypeOf(terrain));
+ for(const key of ['model','applied'])Object.defineProperty(owner,key,Object.getOwnPropertyDescriptor(terrain,key));
+ const copies=new WeakMap(),tuples=new Map();
+ const copy=value=>{
+  budget.check();if(!value||typeof value!=='object')return value;
+  if(copies.has(value))return copies.get(value);
+  const coordinate=Array.isArray(value)&&(value.length===2||value.length===3)&&Array.from({length:value.length},(_unused,index)=>Object.getOwnPropertyDescriptor(value,String(index))).every(descriptor=>descriptor&&Object.hasOwn(descriptor,'value')&&Number.isFinite(descriptor.value));
+  // A frozen private snapshot can share exact ordinary numeric tuples across
+  // duplicated row/source mirrors. Count only the nodes actually allocated;
+  // raw descriptor distinctions and signed zero remain in the lossless key.
+  const tupleKey=coordinate&&Reflect.ownKeys(value).length===value.length+1?actualTerrainContentKey(value,{budget}):null;
+  if(tupleKey!==null&&tuples.has(tupleKey)){const tuple=tuples.get(tupleKey);copies.set(value,tuple);return tuple;}
+  if(coordinate)budget.check(1);
+  const result=Array.isArray(value)?[]:Object.create(Object.getPrototypeOf(value));copies.set(value,result);
+  for(const key of Reflect.ownKeys(value)){
+   budget.check();const descriptor=Object.getOwnPropertyDescriptor(value,key);
+   if(!descriptor||!Object.hasOwn(descriptor,'value'))throw new TypeError('Unsupported mutable replay operand.');
+   Object.defineProperty(result,key,{...descriptor,value:copy(descriptor.value)});
+  }
+  if(tupleKey!==null)tuples.set(tupleKey,result);
+  return result;
+ };
+ const snapshot=copy(raw);
+ Object.defineProperty(snapshot,'terrain',{value:copy(owner),enumerable:true,writable:true,configurable:true});
+ if(replayContentKey(snapshot,snapshot.terrain,budget)!==expectedKey)throw new TypeError('Replay operands changed while taking the private snapshot.');
+ const frozen=new WeakSet(),freeze=value=>{
+  budget.check();if(!value||typeof value!=='object'||frozen.has(value))return;
+  frozen.add(value);for(const key of Reflect.ownKeys(value))freeze(Object.getOwnPropertyDescriptor(value,key).value);
+  Object.freeze(value);
+ };
+ freeze(snapshot);
+ budget.check();return snapshot;
+}
+function rememberSuccessfulReplay(budget,key,resultKey){
+ if(!budget||key===null||resultKey===null||key.length+resultKey.length>REPLAY_MEMO_MAX_KEY_CHARS)return;
+ let entries=successfulReplays.get(budget);
+ if(!entries){entries=[];successfulReplays.set(budget,entries);}
+ const previous=entries.findIndex(entry=>entry.key===key);if(previous>=0)entries.splice(previous,1);
+ entries.push({key,resultKey});
+ while(entries.length>REPLAY_MEMO_MAX_ENTRIES||entries.reduce((sum,value)=>sum+value.key.length+value.resultKey.length,0)>REPLAY_MEMO_MAX_KEY_CHARS)entries.shift();
+}
 // Inspect the actual serialized payload without recursively walking the stack
 // or first allocating a flattened coordinate list. Aliases are visited once per
 // occurrence, as JSON copies them; only an active-path revisit is a cycle.
@@ -47,6 +117,20 @@ function inspectPayload(value,budget,chargeCoordinates=false){
   current=next.value;
  }
 }
+function hasModernNativeMarkers(values,budget){
+ const stack=[...values],seen=new WeakSet();
+ while(stack.length){
+  budget?.check();const value=stack.pop();
+  if(!value||typeof value!=='object'||seen.has(value))continue;
+  seen.add(value);
+  for(const key of Object.keys(value)){
+   budget?.check();
+   if(['axisGeometryConvention','axisScopeRecipe','terrainScopeRecipe','groundSpacing','axisOperation','serviceMethod','spacingCertificateMethod'].includes(key)||key==='coordinateRole'&&value[key]==='render-export-preview')return true;
+   stack.push(value[key]);
+  }
+ }
+ return false;
+}
 function checkedHash(value,budget){
  inspectPayload(value,budget);
  budget?.check();const hash=terrainInputHash(value);budget?.check();return hash;
@@ -68,7 +152,7 @@ function envelopeHash(applied,budget){
  return checkedHash(Object.hasOwn(applied,'schemaVersion')?{schemaVersion:applied.schemaVersion,algorithmVersion:applied.algorithmVersion,...contents}:contents,budget);
 }
 export function hashTerrainEnvelope(applied){return envelopeHash(applied);}
-/** @returns {import('./terrain-contour-contracts.js?v=1.3.12').AppliedEnvelopeV2} */
+/** @returns {import('./terrain-contour-contracts.js?v=1.3.16').AppliedEnvelopeV2} */
 export function createContourEnvelope({project,model,result,portionResults,validation,budget}){
  budget?.check();
  const inputs=geometryInputs(project,budget);
@@ -125,12 +209,40 @@ function canonicalRecipeDomains(project,applied,model,suppliedBudget,actualGroup
   const recipe=saved.design?.axisScopeRecipe;
   if(recipe&&groups.has(recipe.groupId)&&!scopes.has(saved.id))throw new RangeError('Canonical group result has no unique submitted child');
  }
- return scopes;
+ return {domains:scopes,groups};
 }
-function validAxisRecipeEnvelope(project,applied,model,canonicalDomains,budget){
+function validAxisRecipeEnvelope(project,applied,model,canonicalDomains,budget,canonicalGroups){
  const hash=value=>checkedHash(value,budget);
  const portions=applied.portionResults??[];
  let finiteBudget,originalDomain,currentPortions;
+ const rebuiltDomains=new Map();
+ const validateNativeFamily=(portion,domain)=>{
+  finiteBudget??=budget??createTerrainBudget({kind:'cut'});
+  const b=finiteBudget,h=value=>checkedHash(value,b),design=portion.design;
+  rebuiltDomains.set(portion.id,domain);
+  const marked=design.serviceMethod!==undefined||design.spacingCertificateMethod!==undefined||portion.coverage?.serviceMethod!==undefined||portion.coverage?.serviceQualification!==undefined||portion.validation?.method===DIRECTIONAL_SPACING_METHOD;
+  const rebuild=marked?rebuildCertifiedNativeCandidate:rebuildLegacyFiniteCandidate;
+  const rebuilt=rebuild({domain,originalDomain,axes:design.axes,spacingM:Number(project.rowSpacingM),headlandWidthM:Math.max(0,Number(project.headlandWidthM)||0),rowPreview:design.rowPreview??null,budget:b});
+  if(!rebuilt.valid)return false;
+  const serviceMethod=rebuilt.coverage.serviceMethod;
+  if(marked){
+   if(![DIRECTIONAL_SERVICE_METHOD,NATIVE_COPLANAR_SERVICE_METHOD].includes(serviceMethod)||design.serviceMethod!==serviceMethod||portion.coverage?.serviceMethod!==serviceMethod||portion.coverage?.serviceQualification!=='certified-conservative-distance-to-row-subset')return false;
+   if(design.spacingCertificateMethod!==(rebuilt.validation.method===DIRECTIONAL_SPACING_METHOD?DIRECTIONAL_SPACING_METHOD:undefined))return false;
+  }else if(serviceMethod!==undefined)return false;
+  const validation={valid:true,method:rebuilt.validation.method,automaticSpacing:true,maxElevationDeviationM:rebuilt.validation.maxElevationDeviationM,
+   minimumSpacingLowerM:rebuilt.validation.lowerM,maximumSpacingUpperM:rebuilt.validation.upperM,errorBoundM:rebuilt.validation.errorBoundM,
+   coverageComplete:rebuilt.validation.coverage.complete,headlandSubset:rebuilt.validation.headlandSubset};
+  for(const [key,value] of Object.entries(validation))if(h(portion.validation?.[key])!==h(value))return false;
+  if(h(rebuilt.rows)!==h(portion.rows??[])||h(rebuilt.coverage.servedAreaM2)!==h(portion.coverage?.servedAreaM2)||h(rebuilt.coverage.areaBoundsM2)!==h(portion.coverage?.areaBoundsM2))return false;
+  const reference=portion.coverage?.referenceAreaM2;
+  if(!(reference>0)||portion.coverage?.basis!=='surface-after-explicit-exclusions-before-headlands'||h(portion.coverage.percent)!==h(100*rebuilt.coverage.servedAreaM2/reference))return false;
+  for(const row of rebuilt.rows){
+   b.check();
+   const matches=(applied.result.rows??[]).filter(saved=>saved.fragmentId===row.fragmentId&&saved.axisId===row.axisId&&saved.portionId===row.portionId);
+   if(matches.length!==1||h(matches[0])!==h(row))return false;
+  }
+  return true;
+ };
  const validateGround=portion=>{
   const design=portion.design,marker=design.groundSpacing;
   if(design.mode!=='measure'||marker?.algorithmVersion!=='native-manual-ground-spacing-1'||design.modelHash!==model.contentHash||design.crs!==model.crs||Object.hasOwn(design,'axisGeometryConvention'))return false;
@@ -186,34 +298,9 @@ function validAxisRecipeEnvelope(project,applied,model,canonicalDomains,budget){
    domain=createContourDomain({model,geometry:{type:'Polygon',coordinates:actual[0].geometry},budget:b});
   }
   if(h(design.axisScopeGeometry)!==h(domain.geometry))return false;
-  // Rebuild complete acquired-support sources and the original-perimeter ground
-  // operations. Submitted previews, intervals and rehashed mirrors confer no
-  // authority. The measurement resolver checks every current/original binding.
-  const measured=measureContourAxes({domain:originalDomain,physicalDomain:domain,axes:design.axes,headlandWidthM:Math.max(0,Number(project.headlandWidthM)||0),rowPreview:design.rowPreview??null,budget:b});
-  if(h(measured.rows)!==h(portion.rows??[]))return false;
-  const directional=design.spacingCertificateMethod!==undefined||design.serviceMethod!==undefined||portion.validation?.method===DIRECTIONAL_SPACING_METHOD||portion.coverage?.serviceMethod===DIRECTIONAL_SERVICE_METHOD;
-  if(directional){
-   if(design.spacingCertificateMethod!==DIRECTIONAL_SPACING_METHOD||design.serviceMethod!==DIRECTIONAL_SERVICE_METHOD||portion.validation?.method!==DIRECTIONAL_SPACING_METHOD||portion.coverage?.serviceMethod!==DIRECTIONAL_SERVICE_METHOD)return false;
-   const serviceAxes=Number(project.headlandWidthM)>0?directionalRetainedAxes(design.axes,measured.rows,b):design.axes;
-   const certificate=certifyNativeDirectionalFamily(domain,design.axes,{originalDomain,spacingM:Number(project.rowSpacingM),toleranceM:.20,budget:b})??certifyNativeLocalDirectionalFamily(domain,serviceAxes,{originalDomain,spacingM:Number(project.rowSpacingM),toleranceM:.20,budget:b});if(!certificate?.valid)return false;
-   const expected={maxElevationDeviationM:certificate.elevation.maxDeviationM,minimumSpacingLowerM:certificate.lowerM,maximumSpacingUpperM:certificate.upperM,errorBoundM:certificate.errorBoundM,coverageComplete:certificate.coverage.complete};
-   for(const [key,value] of Object.entries(expected))if(h(portion.validation[key])!==h(value))return false;
-   const service=measureNativeDirectionalService({certificate,axes:serviceAxes,widthM:Number(project.rowSpacingM),budget:b});
-   if(h(service.areaM2)!==h(portion.coverage.servedAreaM2)||h(service.areaBoundsM2)!==h(portion.coverage.areaBoundsM2)||portion.coverage.serviceQualification!=='certified-conservative-distance-to-row-subset')return false;
-  }else if(hasVariedNativeDirectionalGeometry(domain,b)){
-   if(portion.validation?.method!=='native-levels/continuous-bidirectional-spacing/actual-service-union')return false;
-   const legacy=rebuildLegacyFiniteCandidate({domain,originalDomain,axes:design.axes,spacingM:Number(project.rowSpacingM),headlandWidthM:Math.max(0,Number(project.headlandWidthM)||0),rowPreview:design.rowPreview??null,budget:b});
-   if(!legacy.valid)return false;
-   const expected={maxElevationDeviationM:legacy.validation.maxElevationDeviationM,minimumSpacingLowerM:legacy.validation.lowerM,maximumSpacingUpperM:legacy.validation.upperM,errorBoundM:legacy.validation.errorBoundM,coverageComplete:legacy.validation.coverage.complete};
-   for(const [key,value] of Object.entries(expected))if(h(portion.validation[key])!==h(value))return false;
-   if(h(legacy.coverage.servedAreaM2)!==h(portion.coverage.servedAreaM2)||h(legacy.coverage.areaBoundsM2)!==h(portion.coverage.areaBoundsM2))return false;
-  }
-  for(const row of measured.rows){
-   b.check();
-   const matches=(applied.result.rows??[]).filter(saved=>saved.fragmentId===row.fragmentId&&saved.axisId===row.axisId&&saved.portionId===row.portionId);
-   if(matches.length!==1||h(matches[0])!==h(row))return false;
-  }
-  return true;
+  // Both modern and unmarked historical policies reconstruct their actual
+  // complete native geometry. Removing labels cannot skip the legacy oracle.
+  return validateNativeFamily(portion,domain);
  };
  for(const saved of project.rowPortions??[]){
   budget?.check();
@@ -261,6 +348,75 @@ function validAxisRecipeEnvelope(project,applied,model,canonicalDomains,budget){
    const resultRow=applied.result.rows.find(r=>r.fragmentId===row.fragmentId&&r.axisId===row.axisId&&r.portionId===row.portionId);
    if(!resultRow||hash(resultRow)!==hash(row))return false;
   }
+  finiteBudget??=budget??createTerrainBudget({kind:'cut'});
+  const b=finiteBudget;
+  originalDomain??=createContourDomain({model,geometry:{type:'Polygon',coordinates:[project.polygon??project.geometry]},budget:b});
+  if(hash(design.originalAxisScopeGeometry)!==hash(originalDomain.geometry))return false;
+  let domain=canonical;
+  if(!domain){
+   currentPortions??=resolveRowPortions({...legacyTerrainInputs(project),budget:b});
+   const actual=currentPortions.filter(saved=>saved.id===portion.id);
+   if(actual.length!==1)return false;
+   domain=createContourDomain({model,geometry:{type:'Polygon',coordinates:actual[0].geometry},budget:b});
+  }
+  if(hash(design.axisScopeGeometry)!==hash(domain.geometry)||!validateNativeFamily(portion,domain))return false;
+ }
+ if(portions.some(portion=>[SOURCE_DOMAIN_AXIS_CONVENTION,FINITE_POLYLINE_AXIS_CONVENTION].includes(portion.design?.axisGeometryConvention))){
+  finiteBudget??=budget??createTerrainBudget({kind:'cut'});
+  const b=finiteBudget;
+  currentPortions??=resolveRowPortions({...legacyTerrainInputs(project),budget:b});
+  const actualDomain=portion=>{
+   const known=canonicalDomains.get(portion.id)??rebuiltDomains.get(portion.id);
+   if(known)return known;
+   const domain=createContourDomain({model,geometry:{type:'Polygon',coordinates:portion.geometry},budget:b});
+   rebuiltDomains.set(portion.id,domain);return domain;
+  };
+  const area=domain=>measureDomainSurfaceArea({domain,budget:b,areaMode:canonicalCutDomainScope(domain)?'coplanar-patches':'per-face'});
+  const currentReference=()=>currentPortions.map(actualDomain).map(area).reduce((sum,value)=>sum+value.areaM2,0);
+  const cutReference=groupId=>{
+   const selected=currentPortions.find(portion=>portion.terrainScopeRecipe?.groupId===groupId);
+   if(!selected)return null;
+   // Canonical child-set validation already derived this actual owner's
+   // pre-road physical scope from the same frozen operands. Reuse that live
+   // owner domain rather than construct the identical region a second time.
+   const derived=canonicalGroups.get(groupId);
+   if(derived){
+    let originalSources=0;
+    for(const portion of project.rowPortions??[]){b.check();if(portion.id===derived.owner.scopePortionId&&++originalSources>1)throw new RangeError('Ambiguous original owner source identity');}
+   }
+   const physical=derived?.physicalDomain??createCanonicalCutPhysicalDomain({project,model,scopePortionId:selected.id,groupId,budget:b});
+   const referenceDomains=[physical,...currentPortions.filter(portion=>portion.terrainScopeRecipe?.groupId!==groupId).map(portion=>canonicalDomains.get(portion.id)??createCanonicalCutPhysicalDomain({project,model,scopePortionId:portion.id,budget:b}))];
+   return sumMeasuredSurfaceAreas(referenceDomains.map(area),{budget:b}).areaM2;
+  };
+  let referenceAreaM2;
+  if(applied.validation?.method==='canonical-cut-independent-contour-families'){
+   // The latest cut's automatic children identify the actual pre-road owner.
+   // Earlier untouched foreign results may keep their own historical reference.
+   const automatic=applied.validation.automaticPortionIds;
+   if(!Array.isArray(automatic)||!automatic.length)return false;
+   const selected=automatic.map(id=>currentPortions.find(portion=>portion.id===id));
+   const groupId=selected[0]?.terrainScopeRecipe?.groupId;
+   if(!groupId||selected.some(portion=>portion?.terrainScopeRecipe?.groupId!==groupId))return false;
+   referenceAreaM2=cutReference(groupId);
+  }else if(applied.validation?.method==='contour-family-and-manual-native-measurement')referenceAreaM2=currentReference();
+  else if(applied.validation?.method==='saved-baseline-and-retained-applied-portions'){
+   // A restored historical baseline retains its original aggregation policy.
+   // Reconstruct the available current/pre-road bases instead of trusting its
+   // stored positive denominator or rewriting untouched foreign summaries.
+   const groupIds=[...new Set(currentPortions.map(portion=>portion.terrainScopeRecipe?.groupId).filter(Boolean))];
+   for(const groupId of groupIds){const value=cutReference(groupId);if(value===applied.result.coverage?.referenceAreaM2){referenceAreaM2=value;break;}}
+   referenceAreaM2??=currentReference();
+  }
+  else return false;
+  const coverage=applied.result.coverage,reference=coverage?.referenceAreaM2;
+  const served=portions.every(portion=>Number.isFinite(portion.coverage?.servedAreaM2))?portions.reduce((sum,portion)=>sum+portion.coverage.servedAreaM2,0):null;
+  if(!(reference>0)||hash(reference)!==hash(referenceAreaM2)||coverage.basis!=='surface-after-explicit-exclusions-before-headlands'||hash(coverage.servedAreaM2)!==hash(served)||hash(coverage.percent)!==hash(served===null?null:100*served/reference))return false;
+  // A cut identifies its freshly evaluated children. Ordinary archives with
+  // multiple native cut groups can retain earlier foreign references; a sole
+  // portion or a field without native cut history has no such ambiguity.
+  const currentReferenceIds=applied.validation?.method==='canonical-cut-independent-contour-families'?applied.validation.automaticPortionIds:
+   !canonicalDomains.size||portions.length===1?portions.filter(portion=>portion.validation?.automaticSpacing).map(portion=>portion.id):[];
+  if(portions.some(portion=>currentReferenceIds.includes(portion.id)&&portion.coverage?.referenceAreaM2!==reference))return false;
  }
  if(portions.some(portion=>Object.hasOwn(portion.design??{},'groundSpacing'))&&hash(applied.result.rows)!==hash(portions.flatMap(portion=>portion.rows??[])))return false;
  // An unknown marker cannot hide solely in the aggregate result.
@@ -276,12 +432,33 @@ function validAxisRecipeEnvelope(project,applied,model,canonicalDomains,budget){
 }
 export function readTerrainEnvelope(project,{budget}={}){
  budget?.check();
+ const requestedProject=project;
  try{project=hydrateTerrainRows(project,{budget});}catch(error){if(error?.status==='budget-exceeded')throw error;return invalid('Geometria terreno applicata non valida.');}
- const terrain=project?.terrain;if(!terrain)return null;
- const applied=terrain.applied;
+ let terrain=project?.terrain;if(!terrain)return null;
+ let applied=terrain.applied;
  if(applied&&Object.hasOwn(applied,'schemaVersion')&&applied.schemaVersion!==TERRAIN_ENVELOPE_SCHEMA_VERSION)return invalid('Versione del disegno terreno non supportata.');
  try{
   const v2=applied&&Object.hasOwn(applied,'schemaVersion');
+  if(!v2&&hasModernNativeMarkers([project.rowPortions,applied?.portionResults,applied?.result?.rows],budget))return invalid('Il disegno nativo richiede una versione verificata aggiornata.');
+  const replayKey=replayContentKey(project,terrain,budget);
+  if(budget&&replayKey===null)return invalid('Dati del disegno terreno non supportati per la verifica.');
+  const callerProject=project;
+  const requestedTerrain=Object.getOwnPropertyDescriptor(requestedProject,'terrain');
+  const requestedKey=budget&&requestedProject!==project&&requestedTerrain&&Object.hasOwn(requestedTerrain,'value')?replayContentKey(requestedProject,requestedTerrain.value,budget):null;
+  const currentKey=()=>{
+   if(requestedKey!==null){const owner=Object.getOwnPropertyDescriptor(requestedProject,'terrain');if(!owner||!Object.hasOwn(owner,'value')||replayContentKey(requestedProject,owner.value,budget)!==requestedKey)return null;}
+   const descriptor=Object.getOwnPropertyDescriptor(callerProject,'terrain');
+   return descriptor&&Object.hasOwn(descriptor,'value')?replayContentKey(callerProject,descriptor.value,budget):null;
+  };
+  const copyResult=()=>{inspectPayload(applied.result,budget,true);budget?.check();const result=clone(applied.result);budget?.check();return result;};
+  budget?.check();
+  const prior=replayKey!==null?successfulReplays.get(budget)?.find(entry=>entry.key===replayKey):null;
+  if(prior){
+   const result=copyResult();
+   if(currentKey()!==replayKey||actualTerrainContentKey(result,{budget})!==prior.resultKey)return invalid('Il disegno terreno è cambiato durante la verifica.');
+   return result;
+  }
+  if(budget){project=privateReplaySnapshot(project,terrain,budget,replayKey);terrain=project.terrain;applied=terrain.applied;}
   const inputHash=(input,model)=>checkedHash({modelHash:model.contentHash,...(v2?geometryInputs(input,budget):legacyTerrainInputs(input))},budget);
   // Active validators and hashes can traverse nested archived data. Inspect
   // their actual operands with the caller deadline before invoking them.
@@ -301,10 +478,12 @@ export function readTerrainEnvelope(project,{budget}={}){
   budget?.check();
   if(applied.snapshotHash!==envelopeHash(applied,budget)||applied.resultHash!==checkedHash(applied.result,budget)||!Array.isArray(applied.result.rows)||applied.result.terrainStatus!=='applied'||v2&&applied.inputHash!==inputHash(applied.inputs,terrain.model))return invalid('Geometria terreno applicata non valida.');
   if(!v2&&(project.rowPortions??[]).some(p=>Object.hasOwn(p,'terrainScopeRecipe')))return invalid('Versione della porzione terreno non supportata.');
-  const canonicalDomains=v2?canonicalRecipeDomains(project,applied,terrain.model,budget,actualGroups):new Map();
-  if(v2&&!validAxisRecipeEnvelope(project,applied,terrain.model,canonicalDomains,budget))return invalid('Convenzione o provenienza degli assi terreno non valida.');
-  inspectPayload(applied.result,budget,true);
-  budget?.check();const result=clone(applied.result);budget?.check();return result;
+  const canonical=v2?canonicalRecipeDomains(project,applied,terrain.model,budget,actualGroups):{domains:new Map(),groups:new Map()};
+  if(v2&&!validAxisRecipeEnvelope(project,applied,terrain.model,canonical.domains,budget,canonical.groups))return invalid('Convenzione o provenienza degli assi terreno non valida.');
+  const result=copyResult();
+  if(budget&&currentKey()!==replayKey)return invalid('Il disegno terreno è cambiato durante la verifica.');
+  rememberSuccessfulReplay(budget,replayKey,actualTerrainContentKey(result,{budget}));
+  return result;
  }catch(error){if(budget&&error?.status==='budget-exceeded')throw error;return invalid('Geometria terreno applicata non valida.');}
 }
 

@@ -1,3 +1,117 @@
+<!-- release-documentation:current -->
+# Stato corrente — 1.3.16
+
+Revisione del 1 gennaio 2027: registrazione attende il profilo e distingue errori da successo; tagli disattivabili con recupero delle curvature; Annulla/Ripristina; interfaccia laterale semplificata. Nessuna modifica remota del backend, nuova migrazione o pubblicazione.
+
+I limiti geometrici preesistenti di Adatta al terreno restano documentati nella QA 1.3.14. Conteggi, Media e 3D conservano le funzionalità raggiunte. [QA corrente](QA_RELEASE_1.3.16.md).
+
+<details>
+<summary>Documentazione precedente, fino alla 1.3.15</summary>
+
+<!-- release-documentation:historical -->
+# Stato corrente — 1.3.15
+
+Revisione interfaccia del 1 gennaio 2027: 139 test mirati superati. Pulsanti curvatura compatti, + Punto prioritario e titolo delle porzioni dinamico. Calcolo geometrico e backend invariati rispetto alla 1.3.14. Controllo visivo su browser reale non completato; collaudo reale Chardonnay e limiti terreno precedenti restano aperti.
+
+Il pacchetto non è stato pubblicato da questo intervento. Conteggi e Media conservano lo stato server già documentato; nessuna migrazione da rieseguire. [QA corrente](QA_RELEASE_1.3.15.md).
+
+<details>
+<summary>Documentazione precedente, fino alla 1.3.14</summary>
+
+<!-- release-documentation:historical -->
+# Stato corrente della piattaforma
+
+Verifica del **6 novembre 2026** sul codice congelato. Le prove storiche descrivono la data della rispettiva esecuzione.
+
+## Versioni e pubblicazione
+
+| Componente | Stato |
+|---|---|
+| Pacchetto completo | **1.3.14**, pronto per il caricamento manuale e la prova sul campo; limiti espliciti nella QA |
+| Frontend pubblico | Non pubblicato né nuovamente verificato da questo intervento |
+| Backend Conteggi | Attivato LIVE nella 1.3.13; nessuna modifica in questo lavoro |
+| Servizi Conteggi | Versioni documentate nella 1.3.13: `counts-api` v2, `counts-admin` v2, `submit-counts` v3 |
+| Backend Media | Già attivo; nessuna nuova migrazione |
+
+`LIVE` indica l’ambiente configurato; non attesta che il pacchetto statico sia stato pubblicato. Le ricevute della 1.3.13 rimangono evidenza datata, non una nuova prova remota.
+
+## Funzioni e limiti
+
+| Funzione | Stato | Indicazione pratica |
+|---|---|---|
+| Adatta al terreno | Flusso applicativo verificato su modello sintetico | Proposta, anteprima, Applica e rilettura: 51 filari, 102 pali di testa, una scrittura. Il caso reale e i limiti sotto restano aperti |
+| Chardonnay 775P di Cascina Elena | **Non verificato con il DEM reale** | Da questo ambiente la fonte Piemonte restituisce 503/timeout e non è disponibile un modello salvato |
+| Passaggi su altimetria rumorosa | Limite ancora aperto | La costruzione può essere rifiutata per grado algebrico; nessun risultato non verificato viene applicato |
+| Disegno manuale, porzioni e vista 3D | Funzioni comprese | Nessuna modifica funzionale in questa revisione |
+| Conteggi — profilo | Attivo dalla 1.3.13 | Le letture salvate si sincronizzano anche senza campo; una lettura aperta rimane bozza locale |
+| Conteggi — trasmissione | Scelta separata ed esplicita | Sincronizzare non invia richieste commerciali |
+| Conteggi — Admin | Backend e interfaccia della 1.3.13 compresi | Ruolo verificato dal server; disponibilità online dipende dal frontend pubblicato |
+| Media, righello, PDF e configuratore | Funzioni comprese | Conservare gli archivi locali e i salvataggi esistenti |
+
+La ricerca nel worker mantiene 500.000 nodi. La verifica dell’anteprima dispone di una riserva distinta di massimo 200.000 nodi oltre quelli già consumati dal worker, con massimo 700.000 complessivi e, per il passaggio, soltanto il residuo dei 60 secondi totali. Applicazione e rilettura indipendente mantengono 500.000 nodi. Questa è una modifica esplicita della politica aggregata precedente; dettagli e prove nella QA.
+
+## Verifiche e attività aperte
+
+Suite completa: 2116 prove, **2113 superate, 1 fallita, 2 opzionali saltate, 0 annullate**. Il fallimento residuo è `actual canonical cut child finite closed physical caps certify A and B on regular plane boundary`, nel vecchio `traceSurfaceBand()`. Le quattro altre verifiche geometriche precedentemente fallite ora passano. Il caso altimetrico rumoroso e il collaudo reale Chardonnay restano aperti; la suite non è interamente verde.
+
+Nessun progetto cloud modificato, nuova migrazione eseguita, funzione distribuita o email reale inviata da questo lavoro. Restano da collaudare separatamente JWT registrato/Admin via HTTP, email reale e dispositivi Safari/iPhone fisici. I limiti Media su scatto da telefono e ciclo reale upload/rilettura non sono chiusi dalla revisione terreno.
+
+Riferimenti: [QA 1.3.14](QA_RELEASE_1.3.14.md), [attivazione Conteggi 1.3.13](docs/conteggi/Attivazione_1.3.13.md), [ricevuta HTTP datata](docs/conteggi/Verifica_HTTP_1.3.13.json), [caricamento](LEGGIMI_CARICAMENTO_UNICO.md).
+
+<details>
+<summary>Stato e istruzioni della 1.3.13, conservati come evidenza storica</summary>
+
+# Stato corrente della piattaforma
+
+Verifica del **5 novembre 2026**. Questo documento è il riferimento operativo; le note delle release precedenti sono conservate come archivio storico.
+
+## Versioni e pubblicazione
+
+| Componente | Stato verificato |
+|---|---|
+| Frontend nel repository pubblico | **1.3.12**; sincronizzazione e invio Conteggi abilitati, accesso Admin Conteggi disabilitato nell'interfaccia |
+| Pacchetto completo consegnato | **1.3.13**, pronto da caricare manualmente per pubblicare anche le correzioni Admin |
+| Backend Conteggi | **Attivo LIVE**: quattro migrazioni installate e sei tabelle protette da RLS |
+| Servizi Conteggi | `counts-api` v2, `counts-admin` v2, `submit-counts` v3; tutti ACTIVE con verifica JWT |
+| Questa revisione della documentazione | Nessuna pubblicazione statica e nessuna modifica a codice o servizi |
+
+`LIVE` indica l'ambiente configurato: non dimostra da solo che una versione del frontend sia stata pubblicata. Le versioni dei tre servizi sono revisioni del backend, distinte dal numero della piattaforma.
+
+## Funzioni e lavori aperti
+
+| Funzione | Stato | Indicazione pratica |
+|---|---|---|
+| Conteggi — salvataggio nel profilo | **Attivo** | Le letture concluse con Salva si sincronizzano anche senza campo. La lettura ancora aperta resta una bozza locale. |
+| Conteggi — trasmissione a Vivai Obice | **Attiva su conferma esplicita** | Sincronizzare gli appunti non invia richieste. Mittente/provider risultano configurati; nessuna email reale è stata inviata nel collaudo. |
+| Conteggi — consultazione Admin | **Server attivo; interfaccia da aggiornare** | Il servizio verifica il ruolo corrente. Caricare il pacchetto 1.3.13 per rendere disponibili ingresso e correzioni dell'interfaccia. |
+| Conteggi — uso ospite/offline | **Disponibile** | L'ospite accetta l'avviso corrente prima della sincronizzazione; il trasferimento a un account richiede una scelta separata. |
+| Media del campo | **Implementati; collaudo reale da completare** | Backend privato già attivo. Restano la prova di scatto su telefono fisico e il ciclo upload/rilettura con account reale. |
+| Righello A–B | **Disponibile dalla 1.3.12** | Misura temporanea in pianta; non modifica né salva i dati del progetto. |
+| Vista 3D, porzioni e disegno manuale | **Disponibili** | Funzionamento precedente conservato. La navigazione 3D è stata approvata nelle prove dell'utente. |
+| PDF/stampa e configuratore | **Disponibili** | Nessuna modifica funzionale in questa revisione della documentazione. |
+| Adatta al terreno | **Parziale — problema ancora aperto** | Restano cinque verifiche geometriche fallite. Il disegno precedente viene conservato quando la proposta non è verificabile. |
+
+## Prove concluse e limiti
+
+- Conteggi/Auth: 212 verifiche mirate superate; browser desktop/mobile: 18 verifiche con SDK cloud simulato, più controlli di revoca del ruolo.
+- Database LIVE: verificatore SQL passato con ROLLBACK, compresi permessi, isolamento e lettore Admin.
+- HTTP LIVE: 14 controlli passati con due sessioni anonime autentiche, moduli client reali e archivio locale di prova in memoria. Verificati salvataggio senza campo, conflitti, isolamento e ritentativi della richiesta.
+- Nel collaudo di trasmissione l'email era disattivata: una sola richiesta/consegna, zero tentativi provider. Il codice normale è stato ripristinato e i dati sintetici Conteggi rimossi.
+- **Da collaudare ancora:** ciclo HTTP con JWT registrato/Admin, consegna di una vera email e dispositivi Safari/iPhone fisici. Le prove con fixture non sostituiscono queste verifiche.
+- Suite completa: 2.063 prove, 2.056 superate, cinque fallimenti geometrici già noti e due prove opzionali saltate. Non è dichiarata interamente verde.
+
+Dettagli: [QA della release](QA_RELEASE_1.3.13.md), [attivazione Conteggi](docs/conteggi/Attivazione_1.3.13.md), [ricevuta HTTP](docs/conteggi/Verifica_HTTP_1.3.13.json). Per pubblicare il frontend: [caricamento unico](LEGGIMI_CARICAMENTO_UNICO.md). Per l'archivio: [indice delle release](DOCUMENTAZIONE_RELEASE.md).
+
+</details>
+
+## Archivio delle note precedenti
+
+<!-- release-documentation:history-start -->
+<details>
+<summary>Note storiche: non descrivono lo stato attuale né la procedura da eseguire oggi</summary>
+
+## Documentazione precedente (storica)
+
 # Stato attuale — 1.3.12
 
 Aggiunto il righello temporaneo sulla mappa, desktop/mobile, senza salvataggio o modifiche ai calcoli del progetto. Funzioni precedenti conservate. Adatta al terreno mantiene i limiti documentati nella 1.3.11. Dettagli in README_RELEASE_1.3.12.md e QA_RELEASE_1.3.12.md.
@@ -139,5 +253,12 @@ Frontend statico; dipendenze cartografiche esistenti. Test con `npm ci`, `npm ci
 Le tre migrazioni additive e le funzioni `counts-api`, `counts-admin`, `submit-counts` sono consolidate in `supabase/`. `PUBBLICAZIONE.md` riporta installazione, flag, riuso dei secret, collaudo e rollback. Le note in `docs/conteggi/` e le altre release sono storiche; questo è il documento corrente.
 
 Pubblicare il pacchetto completo nel checkout esistente. Chiudere le vecchie schede e riaprire online per gli asset 1.2.6; mantenere origine HTTPS e archivi. Nessuna rimozione obbligatoria. Per il rollback disattivare i servizi nuovi e ripubblicare il pacchetto precedente, conservando tabelle, account, IndexedDB e localStorage. Non cancellare tutti i dati del sito.
+
+</details>
+
+</details>
+<!-- release-documentation:history-end -->
+
+</details>
 
 </details>

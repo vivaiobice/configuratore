@@ -1,3 +1,7 @@
+<!-- release-documentation:historical -->
+> **Documento storico:** il testo descrive la propria release/data e gli esiti di allora; non va usato come istruzione operativa o di pubblicazione corrente.
+> Per lo stato attuale e i riferimenti validi vedere [STATO_PIATTAFORMA.md](STATO_PIATTAFORMA.md) e [DOCUMENTAZIONE_RELEASE.md](DOCUMENTAZIONE_RELEASE.md): nel quadro 1.3.13 il backend Counts è già attivo; sospensioni e 404 citati sotto si riferiscono al momento storico descritto.
+
 # Verifica 1.3.11
 
 Base: archivio completo 1.3.10, 775 file, SHA256 `2936bc020e1aa8c6533213660ee20352ebb549c14ec665a2cb294e8489036a85`.

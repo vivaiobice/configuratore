@@ -100,3 +100,11 @@ test('project archive expands fields and confirms touch field movement in-app',a
  await modal.querySelector('[data-move-confirm]').click();await new Promise(resolve=>setImmediate(resolve));
  assert.deepEqual(moves,[['p1','p2','f1']]);
 });
+
+test('field trash is accessible beside Edit and remains outside its closed submenu',async()=>{
+ const {createDesktopLibraryUI}=await import('../src/desktop-library-ui.js');const {document}=parseHTML(html);globalThis.document=document;
+ const ui=createDesktopLibraryUI({document,isDesktop:()=>true,getFields:()=>[{id:'trash-field',label:'Campo'}],getProjects:()=>[]});ui.mount();document.querySelector('#desktop-fields-trigger').click();
+ const trash=document.querySelector('[data-desktop-field="trash-field"] [data-field-action="delete"]');
+ assert.ok(trash.querySelector('svg'));assert.equal(trash.getAttribute('aria-label'),'Elimina campo');assert.equal(trash.closest('.desktop-library-edit-options'),null);
+ assert.equal(document.querySelector('[data-desktop-field="trash-field"] .desktop-library-edit-options').hidden,true);
+});

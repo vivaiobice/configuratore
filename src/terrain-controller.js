@@ -1,15 +1,15 @@
-import {createTerrainRestorePresentationCache} from './terrain-restore-presentation-cache.js?v=1.3.12';
-import {terrainUsesCertifiedQuantities,terrainQuantityBasisText} from './terrain-report-summary.js?v=1.3.12';
+import {createTerrainRestorePresentationCache} from './terrain-restore-presentation-cache.js?v=1.3.16';
+import {terrainUsesCertifiedQuantities,terrainQuantityBasisText} from './terrain-report-summary.js?v=1.3.16';
 // Candidate acquisition and solver output never mutate the live project.
-import {rowPortionEditorState} from './row-portion-editor.js?v=1.3.12';
-import {attachTerrainRestore,terrainRestoreAvailability,terrainRestorePresentationAvailability,assertTerrainRestoreHistory,assertNativeTerrainCutAttachment as verifyNativeAttachment} from './terrain-history.js?v=1.3.12';
-import {terrainGeometryInputHash,readTerrainEnvelope} from './terrain-replay.js?v=1.3.12';
-import {terrainInputHash} from './terrain-model.js?v=1.3.12';
-import {assertTerrainSerializationBudget} from './terrain-serialization.js?v=1.3.12';
-import {createTerrainBudget} from './terrain-budget.js?v=1.3.12';
-import {chargeTerrainOperationCopy} from './terrain-worker-client.js?v=1.3.12';
-import {hasTerrainCutConvergence} from './terrain-cut-candidates.js?v=1.3.12';
-import {TERRAIN_CONTOUR_ALGORITHM_VERSION,TERRAIN_OPERATION_CAP_MS,TERRAIN_PORTION_GEOMETRY_KEYS,TERRAIN_EXCLUSION_GEOMETRY_KEYS} from './terrain-contour-contracts.js?v=1.3.12';
+import {rowPortionEditorState} from './row-portion-editor.js?v=1.3.16';
+import {attachTerrainRestore,terrainRestoreAvailability,terrainRestorePresentationAvailability,assertTerrainRestoreHistory,assertNativeTerrainCutAttachment as verifyNativeAttachment} from './terrain-history.js?v=1.3.16';
+import {terrainGeometryInputHash,readTerrainEnvelope} from './terrain-replay.js?v=1.3.16';
+import {terrainInputHash} from './terrain-model.js?v=1.3.16';
+import {assertTerrainSerializationBudget} from './terrain-serialization.js?v=1.3.16';
+import {createTerrainBudget,createTerrainCutVerificationBudget} from './terrain-budget.js?v=1.3.16';
+import {chargeTerrainOperationCopy} from './terrain-worker-client.js?v=1.3.16';
+import {hasTerrainCutConvergence} from './terrain-cut-candidates.js?v=1.3.16';
+import {TERRAIN_CONTOUR_ALGORITHM_VERSION,TERRAIN_OPERATION_CAP_MS,TERRAIN_PORTION_GEOMETRY_KEYS,TERRAIN_EXCLUSION_GEOMETRY_KEYS} from './terrain-contour-contracts.js?v=1.3.16';
 export function terrainPortionEditorState(project,activeId,result){
  return rowPortionEditorState(project,activeId,result?.terrainStatus==='invalid'?null:result?.portions);
 }
@@ -81,11 +81,11 @@ function validateCandidate(project,proposal){
  if(Object.hasOwn(proposal,'result')&&terrainInputHash(proposal.result)!==terrainInputHash(project.terrain.applied.result))throw new Error('Le quantità della proposta non corrispondono al disegno.');
  assertTerrainSerializationBudget(project);
 }
-const defaultLoad=async options=>(await import('./terrain-provider.js?v=1.3.12')).loadTerrainForField(options);
-const defaultRun=async(options,control)=>(await import('./terrain-worker-client.js?v=1.3.12')).runTerrainProposal(options,control);
-const defaultSummary=async model=>(await import('./terrain-model.js?v=1.3.12')).terrainSummary(model);
-const defaultCoverage=async(model,polygon)=>{const {sampleTerrain}=await import('./terrain-model.js?v=1.3.12');return Array.isArray(polygon)&&polygon.every(point=>sampleTerrain(model,point)!=null);};
-const defaultView=async options=>(await import('./terrain-map.js?v=1.3.12')).createTerrainMapView(options);
+const defaultLoad=async options=>(await import('./terrain-provider.js?v=1.3.16')).loadTerrainForField(options);
+const defaultRun=async(options,control)=>(await import('./terrain-worker-client.js?v=1.3.16')).runTerrainProposal(options,control);
+const defaultSummary=async model=>(await import('./terrain-model.js?v=1.3.16')).terrainSummary(model);
+const defaultCoverage=async(model,polygon)=>{const {sampleTerrain}=await import('./terrain-model.js?v=1.3.16');return Array.isArray(polygon)&&polygon.every(point=>sampleTerrain(model,point)!=null);};
+const defaultView=async options=>(await import('./terrain-map.js?v=1.3.16')).createTerrainMapView(options);
 const quantity=value=>Number.isFinite(value)?value.toLocaleString('it-IT',{maximumFractionDigits:1}):'—';
 export function createTerrainController({document,getProject,getContext,getPortionId=()=>null,getMapApi=()=>null,getResult=()=>null,getCheckpointSnapshot,applyProposal,onStatus=()=>{},onProposalChange=()=>{},onStateChange=()=>{},onBudgetUsage=()=>{},loadTerrain=defaultLoad,runProposal=defaultRun,summarize=defaultSummary,covers=defaultCoverage,createMapView=defaultView}){
  const card=document.querySelector('#terrain-card');
@@ -275,7 +275,7 @@ export function createTerrainController({document,getProject,getContext,getPorti
    }
    if(nativeCut){
     if(!accounting||!Number.isSafeInteger(accounting.nodeCount)||accounting.nodeCount<0||!Number.isFinite(accounting.remainingMs)||!Number.isFinite(accountingReceivedAt))throw Object.assign(new Error('Contabilità del calcolo non valida.'),{status:'invalid-transport'});
-    const continuation=createTerrainBudget({kind:'cut',initialNodeCount:accounting.nodeCount,deadlineMs:Math.max(0,accounting.remainingMs-(performance.now()-accountingReceivedAt))});
+    const continuation=createTerrainCutVerificationBudget({initialNodeCount:accounting.nodeCount,deadlineMs:Math.max(0,accounting.remainingMs-(performance.now()-accountingReceivedAt))});
     continuation.check();
     const checked=verifyNativeAttachment({project:baseline,proposal:result,operationId,budget:continuation});
     // Reuse the actual validator replay. No second attachment, reconstruction,

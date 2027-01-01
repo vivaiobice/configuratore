@@ -1,33 +1,33 @@
-import {compactTerrainRowPreview,validTerrainRowPreview} from './terrain-row-preview.js?v=1.3.12';
-import {certifyNativeDirectionalFamily,certifyNativeLocalDirectionalFamily,hasNativeDirectionalSupport,hasVariedNativeDirectionalGeometry,directionalRetainedAxes,DIRECTIONAL_SPACING_METHOD,DIRECTIONAL_SERVICE_METHOD} from './terrain-directional-certificate.js?v=1.3.12';
-import {buildNativeAdaptiveLevelSchedule} from './terrain-adaptive-levels.js?v=1.3.12';
-import {certifyNativeRetainedApproach} from './terrain-native-approach.js?v=1.3.12';
-import {terrainSpacingFailureFeedback,terrainSpacingFailureText} from './terrain-spacing-feedback.js?v=1.3.12';
-import {measureNativeDirectionalService,measuredSurfaceAreasComparable} from './terrain-surface-bands.js?v=1.3.12';
-import {TERRAIN_MAX_NODES} from './terrain-contour-contracts.js?v=1.3.12';
+import {compactTerrainRowPreview,validTerrainRowPreview} from './terrain-row-preview.js?v=1.3.16';
+import {certifyNativeDirectionalFamily,certifyNativeLocalDirectionalFamily,hasNativeDirectionalSupport,hasVariedNativeDirectionalGeometry,directionalRetainedAxes,DIRECTIONAL_SPACING_METHOD} from './terrain-directional-certificate.js?v=1.3.16';
+import {buildNativeAdaptiveLevelSchedule} from './terrain-adaptive-levels.js?v=1.3.16';
+import {certifyNativeRetainedApproach} from './terrain-native-approach.js?v=1.3.16';
+import {terrainSpacingFailureFeedback,terrainSpacingFailureText} from './terrain-spacing-feedback.js?v=1.3.16';
+import {measureNativeDirectionalService,measureCertifiedNativePlaneService,measuredSurfaceAreasComparable,NATIVE_COPLANAR_SERVICE_METHOD} from './terrain-surface-bands.js?v=1.3.16';
+import {TERRAIN_MAX_NODES} from './terrain-contour-contracts.js?v=1.3.16';
 import {
   createTerrainBudget
 }
-from './terrain-budget.js?v=1.3.12';
+from './terrain-budget.js?v=1.3.16';
 import {
   traceContourLevel
 }
-from './terrain-contours.js?v=1.3.12';
+from './terrain-contours.js?v=1.3.16';
 import {
   certifyContourSpacing
 }
-from './terrain-contour-validation.js?v=1.3.12';
+from './terrain-contour-validation.js?v=1.3.16';
 import {
   traceSurfaceBand,
   measureSurfaceUnion,
   compareMeasuredSurfaceAreas
 }
-from './terrain-surface-bands.js?v=1.3.12';
+from './terrain-surface-bands.js?v=1.3.16';
 import {
   toUTM,
   fromUTM
 }
-from './coordinate-system.js?v=1.3.12';
+from './coordinate-system.js?v=1.3.16';
 import {
   exactDomain,
   Q,
@@ -51,10 +51,11 @@ import {
   ZERO,
   orient
 }
-from './terrain-exact.js?v=1.3.12';
-import {SOURCE_DOMAIN_AXIS_CONVENTION,SOURCE_PARAMETER_OPERATION,axisBinding,resolveSourceAxis,physicalFragments,exactPieceLengthBounds,trimSourceFragment,axisSourceHash,intersectSourceIntervals} from './terrain-axis-geometry.js?v=1.3.12';
-import {certifyUniformPlaneSupport} from './terrain-surface-bands.js?v=1.3.12';
-import {FINITE_POLYLINE_AXIS_CONVENTION,POLYLINE_SOURCE_PARAMETER_OPERATION,traceFinitePolylineContourLevel,resolveFinitePolylineSourceAxis,intersectPolylineSourceIntervals,polylinePhysicalFragments,trimPolylineSourceFragment,finitePolylineSourceHash,validFinitePolylineSourceAxisSchema} from './terrain-polyline-source.js?v=1.3.12';
+from './terrain-exact.js?v=1.3.16';
+import {SOURCE_DOMAIN_AXIS_CONVENTION,SOURCE_PARAMETER_OPERATION,axisBinding,resolveSourceAxis,physicalFragments,exactPieceLengthBounds,trimSourceFragment,axisSourceHash,intersectSourceIntervals} from './terrain-axis-geometry.js?v=1.3.16';
+import {certifyUniformPlaneSupport} from './terrain-surface-bands.js?v=1.3.16';
+import {canonicalCutDomainScope} from './terrain-contour-domain.js?v=1.3.16';
+import {FINITE_POLYLINE_AXIS_CONVENTION,POLYLINE_SOURCE_PARAMETER_OPERATION,traceFinitePolylineContourLevel,resolveFinitePolylineSourceAxis,intersectPolylineSourceIntervals,polylinePhysicalFragments,trimPolylineSourceFragment,finitePolylineSourceHash,validFinitePolylineSourceAxisSchema} from './terrain-polyline-source.js?v=1.3.16';
 const failed=(status,diagnostics)=>({
   ok:false,
   status,
@@ -682,6 +683,7 @@ function completeCandidate({
   const localFallback=!legacyReplay&&finiteSource&&axes.length>1&&!directionalCertificate&&hasVariedNativeDirectionalGeometry(domain,budget);
   let spacing=localFallback?null:directionalCertificate??certifyContourSpacing(domain,axes,{
     ...(finiteSource?{originalDomain}:{}),
+    compactSuccess:!legacyReplay&&axes.every(axis=>[SOURCE_DOMAIN_AXIS_CONVENTION,FINITE_POLYLINE_AXIS_CONVENTION].includes(axis.axisGeometryConvention)),
     spacingM,
     toleranceM,
     budget
@@ -745,6 +747,7 @@ function completeCandidate({
   const directional=spacing.method===DIRECTIONAL_SPACING_METHOD;
   let area;
   if(directional)area=measureNativeDirectionalService({certificate:spacing,axes:serviceAxes,widthM:spacingM,budget});
+  else if(!legacyReplay&&serviceAxes.every(axis=>[SOURCE_DOMAIN_AXIS_CONVENTION,FINITE_POLYLINE_AXIS_CONVENTION].includes(axis.axisGeometryConvention)))area=measureCertifiedNativePlaneService({domain,originalDomain,axes:serviceAxes,widthM:spacingM,budget});
   else {
   const bands=[];
   for(const axis of serviceAxes){
@@ -798,7 +801,7 @@ function completeCandidate({
       method:directional?DIRECTIONAL_SPACING_METHOD:'native-levels/continuous-bidirectional-spacing/actual-service-union'
     },
     coverage:{
-      ...(directional?{serviceMethod:DIRECTIONAL_SERVICE_METHOD,serviceQualification:'certified-conservative-distance-to-row-subset'}:{}),
+      ...(area.serviceMethod?{serviceMethod:area.serviceMethod,serviceQualification:'certified-conservative-distance-to-row-subset'}:{}),
       servedAreaM2:area.areaM2,
       areaBoundsM2:area.areaBoundsM2,
       referenceAreaM2,
@@ -815,6 +818,12 @@ function completeCandidate({
 // authority: spacing and actual normal-band area are reconstructed from sources.
 export function rebuildLegacyFiniteCandidate({domain,originalDomain,axes,spacingM,headlandWidthM,rowPreview=null,budget}){
  return completeCandidate({id:'legacy-replay',axes,domain,spacingM,toleranceM:.20,referenceAreaM2:1,budget,reference:{originalDomain,headlandWidthM},rowPreview,legacyReplay:true});
+}
+// Fresh native service replay repeats the same source, spacing, elevation and
+// original-perimeter subset gates as candidate construction. A saved policy
+// marker selects this reconstruction; it never substitutes for the live proof.
+export function rebuildCertifiedNativeCandidate({domain,originalDomain,axes,spacingM,headlandWidthM,rowPreview=null,budget}){
+ return completeCandidate({id:'native-service-replay',axes,domain,spacingM,toleranceM:.20,referenceAreaM2:1,budget,reference:{originalDomain,headlandWidthM},rowPreview});
 }
 function planeAreaUpper(axes,facts,spacingM,budget) {
   if(!facts.plane)return Infinity;
@@ -841,7 +850,7 @@ function planeAreaUpper(axes,facts,spacingM,budget) {
     }
   return numberBounds(upper)[1];
 }
-function completionReserveNodes(candidate,budget){
+function completionReserveNodes(candidate,budget,domain){
   const count=value=>{
     budget.check();
     if(Array.isArray(value))return (value.length===2||value.length===3)&&value.every(Number.isFinite)?1:value.reduce((sum,item)=>sum+count(item),0);
@@ -849,7 +858,13 @@ function completionReserveNodes(candidate,budget){
   };
   // Reserve the emitted family/envelope copies plus fixed model/input overhead.
   const copies=2*count({axes:candidate.axes,rows:candidate.rows,validation:candidate.validation});
-  return candidate.validation.method===DIRECTIONAL_SPACING_METHOD?Math.min(TERRAIN_MAX_NODES,Math.max(20000,copies)+(budget.usage?.().nodeCount??0)):Math.max(20000,copies);
+  const nativeReplay=candidate.validation.method===DIRECTIONAL_SPACING_METHOD||candidate.coverage.serviceMethod===NATIVE_COPLANAR_SERVICE_METHOD;
+  // Measured coplanar cut completion needs two cold native proofs plus owned
+  // history/transport preparation. Reserve that work before starting another
+  // optional phase; a complete verified incumbent remains available to finish.
+  const scopedFiniteCut=candidate.coverage.serviceMethod===NATIVE_COPLANAR_SERVICE_METHOD&&candidate.axes.every(axis=>axis.axisGeometryConvention===FINITE_POLYLINE_AXIS_CONVENTION)&&canonicalCutDomainScope(domain)?.recipe.kind==='canonical-cut-child-1';
+  const continuations=scopedFiniteCut?3:1;
+  return nativeReplay?Math.min(TERRAIN_MAX_NODES,Math.max(20000,copies)+continuations*(budget.usage?.().nodeCount??0)):Math.max(20000,copies);
 }
 /** Finite deterministic phase/progression search. Exhaustion is not an
  * impossibility proof. Every returned family has a complete fresh certificate;
@@ -989,9 +1004,14 @@ export function buildContourFamily({
         // never an implicit success hiding failed filled progressions.
         if(!finiteSource||candidateGeneration.singleLevelM!==undefined||candidateGeneration.referenceLevelM!==undefined){
           const level=candidateGeneration.singleLevelM??candidateGeneration.referenceLevelM??(facts.min+(facts.max-facts.min)/2);
-          const traced=tracedAt(level);
+          // An explicit scoped singleton is a complete level, so retain its
+          // finite source through original P and clip exact physical caps.
+          // Legacy literal endpoints round an exact boundary contact into an
+          // outside tail. Keep the historical scheduled progression untouched.
+          const explicitFinite=!finiteSource&&candidateGeneration.singleLevelM!==undefined;
+          const traced=explicitFinite?traceFinitePolylineContourLevel(domain,level,{originalDomain:reference.originalDomain??domain,portionId:portion.id,budget}):tracedAt(level);
           if(traced.diagnostics.length)diagnostics.frontiers.push({candidateId:'scoped-cut:single-level',levelM:level,diagnostics:traced.diagnostics});
-          evaluate('scoped-cut:single-level',traced.diagnostics.length?[]:(!finiteSource&&(facts.plane||profile)?analyticPlaneCandidates(traced.axes,facts,budget,diagnostics,reference.originalDomain??domain):traced.axes));
+          evaluate('scoped-cut:single-level',traced.diagnostics.length?[]:(!finiteSource&&!explicitFinite&&(facts.plane||profile)?analyticPlaneCandidates(traced.axes,facts,budget,diagnostics,reference.originalDomain??domain):traced.axes));
         }
         if(candidateGeneration.referenceLevelM!==undefined){
           const coordinate=profile?profile.coordinateAtLevel(candidateGeneration.referenceLevelM):candidateGeneration.referenceLevelM-facts.min;
@@ -1002,7 +1022,7 @@ export function buildContourFamily({
       // An explicit singleton/reference offer may already be certified before
       // the scheduled progressions. Its first optional expansion needs exactly
       // the same enforced reserve as every later candidate.
-      let optionalReserve=complete.length?{nodeCount:completionReserveNodes(rankContourCandidates(complete,{budget})[0],budget),remainingMs:1000}:null;
+      let optionalReserve=complete.length?{nodeCount:completionReserveNodes(rankContourCandidates(complete,{budget})[0],budget,domain),remainingMs:1000}:null;
       if(optionalReserve&&!budget.withReserve){
         diagnostics.searchComplete=false;
         diagnostics.selectionPolicy='best-complete-candidate-with-completion-reserve';
@@ -1096,7 +1116,7 @@ export function buildContourFamily({
           break;
         }
         if(complete.length&&c+1<schedules.length&&candidateStarted){
-          const incumbent=rankContourCandidates(complete,{budget})[0],reserveNodes=completionReserveNodes(incumbent,budget),usage=budget.usage();
+          const incumbent=rankContourCandidates(complete,{budget})[0],reserveNodes=completionReserveNodes(incumbent,budget,domain),usage=budget.usage();
           const estimatedNextNodes=Math.ceil((usage.nodeCount-candidateStarted.nodeCount)*1.5),estimatedNextMs=(usage.elapsedMs-candidateStarted.elapsedMs)*1.5;
           const reserveMs=1000;
           if(!budget.withReserve||TERRAIN_MAX_NODES-usage.nodeCount<estimatedNextNodes+reserveNodes||usage.remainingMs<estimatedNextMs+reserveMs){

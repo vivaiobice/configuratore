@@ -1,3 +1,7 @@
+<!-- release-documentation:historical -->
+> **Documento storico:** il testo descrive la propria release/data e gli esiti di allora; non va usato come istruzione operativa o di pubblicazione corrente.
+> Per lo stato attuale e i riferimenti validi vedere [STATO_PIATTAFORMA.md](STATO_PIATTAFORMA.md) e [DOCUMENTAZIONE_RELEASE.md](DOCUMENTAZIONE_RELEASE.md): nel quadro 1.3.13 il backend Counts è già attivo; sospensioni e 404 citati sotto si riferiscono al momento storico descritto.
+
 # Vivai Obice — 1.3.9
 
 «Adatta al terreno» mantiene il metodo approvato: filari a quota costante sul modello altimetrico acquisito, distanza misurata sul terreno, tolleranza di interfila di ±20 cm e progettazione indipendente per porzione. La revisione riduce ricostruzioni, allocazioni e verifiche duplicate degli stessi operandi esatti. Non aumenta i limiti, non arrotonda le coordinate di calcolo e non applica famiglie parziali.

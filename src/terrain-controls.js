@@ -1,4 +1,4 @@
-import {terrainSpacingFailureText} from './terrain-spacing-feedback.js?v=1.3.12';
+import {terrainSpacingFailureText} from './terrain-spacing-feedback.js?v=1.3.16';
 
 const PHASE_LABELS = {
  domain:'Preparazione del terreno…',

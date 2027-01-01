@@ -2,9 +2,9 @@ import {
   Q, ZERO, ONE, TWO, number, numberBounds, min, max, add, sub, mul, div, neg, cmp, sign, sq, key, pointKey, vadd,
   vsub, scale, dot, cross, orient, mid, unique, xy, inTriangle, inRegion, height,
   splitSegment, radical, radd, rscale,exactDomain,pointOnSegment
-} from './terrain-exact.js?v=1.3.12';
-import {resolveSourceAxis,SOURCE_DOMAIN_AXIS_CONVENTION} from './terrain-axis-geometry.js?v=1.3.12';
-import {resolveFinitePolylineSourceAxis,intersectPolylineSourceIntervals,FINITE_POLYLINE_AXIS_CONVENTION} from './terrain-polyline-source.js?v=1.3.12';
+} from './terrain-exact.js?v=1.3.16';
+import {resolveSourceAxis,SOURCE_DOMAIN_AXIS_CONVENTION} from './terrain-axis-geometry.js?v=1.3.16';
+import {resolveFinitePolylineSourceAxis,intersectPolylineSourceIntervals,FINITE_POLYLINE_AXIS_CONVENTION} from './terrain-polyline-source.js?v=1.3.16';
 // Affine scalar [constant, coefficient] and affine XY [constantXY, slopeXY].
 const scalarAt=(p, t)=>add(p[0], mul(p[1], t));
 const vectorAt=(p, t)=>vadd(p[0], scale(p[1], t));
@@ -235,6 +235,7 @@ export function traceNormalBundles({
   targetPieces,
   flat,
   uniformPlane=false,
+  deferTerminalGeometry=false,
   budget,
   terminal
 }){
@@ -573,12 +574,22 @@ export function traceNormalBundles({
         continue;
         }
       }
-      const hit=eventPoint(state, event),
-      speed2=add(dot(v, v), sq(dot(f.g, v))),
+      let hit;
+      const retainedHit=()=>{
+        if(hit===undefined){if(deferTerminalGeometry)budget?.check(2);hit=eventPoint(state,event);}
+        return hit;
+      };
+      const displayHit=affine=>{
+        if(deferTerminalGeometry)budget?.check(2);
+        return {hitXY:[xy(vectorAt(affine,state.lo)),xy(vectorAt(affine,state.hi))]};
+      };
+      const speed2=add(dot(v, v), sq(dot(f.g, v))),
       distance=[radd(state.distance[0], radical([[event.lambda[0], speed2]])), radd(state.distance[1], radical([[event.lambda[1], speed2]]))],
       itinerary=state.itinerary.at(-1)===f.id?state.itinerary:[...state.itinerary, f.id];
-      budget?.check(4);
-      // retained affine hit endpoints and displayed hit coordinates
+      if(!deferTerminalGeometry){retainedHit();budget?.check(4);}
+      // The ordinary API retains affine hit endpoints plus display points.
+      // Compact callers defer that geometry until a real witness needs it;
+      // every exact event, path length and open/point stratum is still visited.
       const result={
         ...meta,
         itinerary,
@@ -590,7 +601,7 @@ export function traceNormalBundles({
         },
         targetPieceIndex:event.targetPieceIndex,
         targetAxisId:event.targetAxisId??target.axisId,
-        hitXY:[xy(vectorAt(hit, state.lo)), xy(vectorAt(hit, state.hi))],
+        ...(deferTerminalGeometry?{materializeGeometry:()=>displayHit(retainedHit())}:displayHit(retainedHit())),
         distanceExpressions:[distanceAt({
           distance
         }, state.lo), distanceAt({
@@ -610,12 +621,12 @@ export function traceNormalBundles({
       if(event.kind==='level'){
         queue.push({
           ...state,
-          p:hit,
+          p:retainedHit(),
           distance,
           itinerary,
           incomingV:v,
           levelCrossing:{
-            p:hit,
+            p:retainedHit(),
             distance,
             itinerary
           }
@@ -623,7 +634,7 @@ export function traceNormalBundles({
         continue;
       }
       if(event.kind==='boundary'){
-        const side=sign(targetPosition(f, vectorAt(hit, t)));
+        const side=sign(targetPosition(f, vectorAt(retainedHit(), t)));
         if(actualFiniteTarget||side===sourceSide)emit({
           ...result,
           kind:'exception',
@@ -634,7 +645,7 @@ export function traceNormalBundles({
         else emit({
           ...result,
           ...(state.levelCrossing?{
-            hitXY:[xy(vectorAt(state.levelCrossing.p, state.lo)), xy(vectorAt(state.levelCrossing.p, state.hi))],
+            ...(deferTerminalGeometry?{materializeGeometry:()=>displayHit(state.levelCrossing.p)}:displayHit(state.levelCrossing.p)),
             distanceExpressions:[distanceAt(state.levelCrossing, state.lo), distanceAt(state.levelCrossing, state.hi)],
             event:{
               kind:'level'
@@ -648,7 +659,7 @@ export function traceNormalBundles({
       }
       queue.push({
         ...state,
-        p:hit,
+        p:retainedHit(),
         distance,
         itinerary,
         incomingV:v,
@@ -677,4 +688,4 @@ export function traceNormalBundles({
   };
 }
 
-export {traceSurfaceBand} from './terrain-surface-bands.js?v=1.3.12';
+export {traceSurfaceBand} from './terrain-surface-bands.js?v=1.3.16';

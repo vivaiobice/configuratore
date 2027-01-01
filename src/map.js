@@ -1,23 +1,23 @@
 import { buildGeocodeUrl, buildSuggestionUrl, buildSuggestionPlaceUrl, normalizeGeocodeResults, normalizeSuggestionResults, normalizeSuggestionPlaces, coordinatesFromDrawEvent, GEOLOCATION_OPTIONS, configureDrawForMapLibre, closeManualPolygon, isManualCloseClick, removeClosedRingVertex } from './map-adapters.js?v=46';
 import { rowsToFeatureCollection, sideMeasurements, pointInPolygon, interiorLabelPoint, corridorPolygonFromLine, normalizeIntersectionRings } from './geometry.js?v=45';
-import {createMapFieldLabelOverlay} from './map-field-label-overlay.js?v=1.3.12';
-import {createTerrainAnnotationPresentation} from './terrain-annotation-presentation.js?v=1.3.12';
-import { buildCadastralWmsUrl, buildCadastralIdentifyUrl, cadastralLayerMode } from './cadastre.js?v=1.3.12';
-import { createCadastralOverlay } from './cadastral-overlay.js?v=1.3.12';
+import {createMapFieldLabelOverlay} from './map-field-label-overlay.js?v=1.3.16';
+import {createTerrainAnnotationPresentation} from './terrain-annotation-presentation.js?v=1.3.16';
+import { buildCadastralWmsUrl, buildCadastralIdentifyUrl, cadastralLayerMode } from './cadastre.js?v=1.3.16';
+import { createCadastralOverlay } from './cadastral-overlay.js?v=1.3.16';
 import { createCadastralDwellIdentifier } from './cadastral-identify.js?v=53.2';
-import {installTrackpadRotation,createMapGesturePolicy} from './map-gestures.js?v=1.3.12';
-import {createMapTerrainControl} from './map-terrain-control.js?v=1.3.12';
-import { curvePointToLonLat,lonLatToCurvePoint,normalizeRowCurvePoints,resolveRowCurvePoints,getRowCurveSegments } from './row-curves.js?v=1.3.12';
-import {satelliteSources,satelliteLayers} from './satellite-style.js?v=1.3.12';
-import polygonClipping from './vendor/polygon-clipping.js?v=1.3.12';
-import {portionAtCoordinate} from './row-portions.js?v=1.3.12';
-import {createMapOverlayVisibility} from './map-overlay-visibility.js?v=1.3.12';
-import {createCoordinateEditor,replaceRingVertex} from './coordinate-editor.js?v=1.3.12';
-import {regeneratePassage,reshapeExclusion,nativePassageFamilyPresent} from './passage-coordinates.js?v=1.3.12';
-import {mapTerrainExclusionFeatures} from './map-terrain-exclusions.js?v=1.3.12';
-import {resolveTerrainExclusionGroups} from './terrain-exclusion-groups.js?v=1.3.12';
-import {parseCoordinateSearch} from './coordinate-search.js?v=1.3.12';
-import {createMapRuler} from './map-ruler.js?v=1.3.12';
+import {installTrackpadRotation,createMapGesturePolicy} from './map-gestures.js?v=1.3.16';
+import {createMapTerrainControl} from './map-terrain-control.js?v=1.3.16';
+import { curvePointToLonLat,lonLatToCurvePoint,normalizeRowCurvePoints,resolveRowCurvePoints,getRowCurveSegments } from './row-curves.js?v=1.3.16';
+import {satelliteSources,satelliteLayers} from './satellite-style.js?v=1.3.16';
+import polygonClipping from './vendor/polygon-clipping.js?v=1.3.16';
+import {portionAtCoordinate} from './row-portions.js?v=1.3.16';
+import {createMapOverlayVisibility} from './map-overlay-visibility.js?v=1.3.16';
+import {createCoordinateEditor,replaceRingVertex} from './coordinate-editor.js?v=1.3.16';
+import {regeneratePassage,reshapeExclusion,nativePassageFamilyPresent} from './passage-coordinates.js?v=1.3.16';
+import {mapTerrainExclusionFeatures} from './map-terrain-exclusions.js?v=1.3.16';
+import {resolveTerrainExclusionGroups} from './terrain-exclusion-groups.js?v=1.3.16';
+import {parseCoordinateSearch} from './coordinate-search.js?v=1.3.16';
+import {createMapRuler} from './map-ruler.js?v=1.3.16';
 
 const SATELLITE_ID = 'base-satellite';
 const SATELLITE_REFERENCE_ID = 'base-satellite-reference';
@@ -64,6 +64,12 @@ function baseStyle() {
       { id: STREET_ID, type: 'raster', source: 'street', layout: { visibility: 'none' } }
     ]
   };
+}
+
+function sidebarPadding(base){
+ const desktop=!globalThis.document?.querySelector?.('.map-wrap.fullscreen-map') && globalThis.matchMedia?.('(min-width:1101px),(min-width:801px) and (pointer:fine)')?.matches;
+ const width=desktop?globalThis.document?.querySelector?.('.app-shell>.panel')?.getBoundingClientRect?.().width:0;
+ return width?{top:base,bottom:base,right:base,left:width+base}:base;
 }
 
 export function initMap({ container, onGeometryChange = () => {}, onExclusionAdd = () => {}, onExclusionChange = () => {}, onExclusionsReplace = () => {}, onNativePassageEndpointRequest = null, getNativePassageEditContext = () => null, onRowCurvePointsChange = () => {}, onCadastralState = () => {}, onCadastralIdentifyState = () => {}, onStatus = () => {}, onReady = () => {}, onDrawingState = () => {}, onEditingState = () => {}, onVertexRemovalState = () => {}, onDraftChange = () => {}, requiresLinearConfirmation = () => false, enableTouchRotation = () => false, allowPanWhileEditing = () => false, onFieldSelect = () => {}, onTerrainToggle = () => {} }) {
@@ -846,7 +852,7 @@ export function initMap({ container, onGeometryChange = () => {}, onExclusionAdd
       updateSideMeasurements(coords);
       renderActiveFieldLabel();
       const bounds = coords.reduce((box, [lon, lat]) => box.extend([lon, lat]), new globalThis.maplibregl.LngLatBounds(coords[0], coords[0]));
-      map.fitBounds(bounds, { padding: 55, maxZoom: 18, duration: 0 });
+      map.fitBounds(bounds, { padding: sidebarPadding(55), maxZoom: 18, duration: 0 });
       return true;
     };
     whenEditorReady(apply);
@@ -1136,7 +1142,7 @@ export function initMap({ container, onGeometryChange = () => {}, onExclusionAdd
   function focusActiveField() {
     if (!committedGeometry || committedGeometry.length < 4) { onStatus('Il campo selezionato non ha ancora un perimetro.'); return false; }
     const bounds = committedGeometry.reduce((box, coordinate) => box.extend(coordinate), new globalThis.maplibregl.LngLatBounds(committedGeometry[0], committedGeometry[0]));
-    map.fitBounds(bounds, { padding:70, maxZoom:18, duration:450, essential:true });
+    map.fitBounds(bounds, { padding:sidebarPadding(70), maxZoom:18, duration:450, essential:true });
     return true;
   }
 
@@ -1146,7 +1152,7 @@ export function initMap({ container, onGeometryChange = () => {}, onExclusionAdd
     if (!rings.length) return false;
     const first = rings[0][0];
     const bounds = rings.flat().reduce((box, coordinate) => box.extend(coordinate), new globalThis.maplibregl.LngLatBounds(first, first));
-    map.fitBounds(bounds, { padding:65, maxZoom:18, duration:350, essential:true });
+    map.fitBounds(bounds, { padding:sidebarPadding(65), maxZoom:18, duration:350, essential:true });
     return true;
   }
 
@@ -1308,9 +1314,10 @@ export function initMap({ container, onGeometryChange = () => {}, onExclusionAdd
     finishRowCurveEditing();
   }
   function undoDrawPoint() {
-    if (!manualDrawing || !manualVertices.length || linearFinishPending) return;
+    if (!manualDrawing) return false;
+    if (!manualVertices.length || linearFinishPending) return true;
     manualVertices.pop(); manualHover=null; renderManualDraft(); emitDrawingState();onDraftChange();
-    onStatus('Ultimo punto rimosso. Puoi continuare a disegnare.');
+    onStatus('Ultimo punto rimosso. Puoi continuare a disegnare.');return true;
   }
   function updateTerrainAnnotations(){
     if(!terrainSceneActive||!terrainProjector)return;

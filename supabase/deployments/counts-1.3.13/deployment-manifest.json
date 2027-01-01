@@ -1,0 +1,46 @@
+{
+  "sourceVersion": "1.3.13",
+  "builder": "esbuild@0.25.0",
+  "externalImport": "npm:@supabase/supabase-js@2.57.4",
+  "bundleFiles": [
+    {
+      "file": "counts-api.ts",
+      "bytes": 45033,
+      "sha256": "8d18e70a77d55fc22705df3eec4fa366d63c95131c366467118fd89dbe9e76bb"
+    },
+    {
+      "file": "counts-admin.ts",
+      "bytes": 45037,
+      "sha256": "28445a79f9aeaccc3e09d7c5cecddf7e7122e7d3f7d7896b6b42fa505513f37e"
+    },
+    {
+      "file": "submit-counts.ts",
+      "bytes": 45039,
+      "sha256": "736e2f2357623138aa1bde7fedd7b7f8a4f67020ac3cd0c4ae6dbe7dc3f767de"
+    }
+  ],
+  "verification": {
+    "status": "passed",
+    "esbuild": "0.25.0",
+    "parityCases": 48,
+    "network": "No network. Supabase createClient and provider fetch were fixtures.",
+    "checks": [
+      "All 12 input graph entries per bundle match source SHA-256",
+      "Every bundle parses as ESM TypeScript",
+      "Only remaining import is pinned npm:@supabase/supabase-js@2.57.4",
+      "Response status, headers, body and complete fixture client/provider calls match unbundled source runtime",
+      "Temporary no-email variant makes no provider calls and no delivery-claim/finish RPCs"
+    ],
+    "deterministicRebuild": "Passed: repeat build produced byte-identical manifest and all bundle hashes.",
+    "sourceTests": {
+      "passed": 16,
+      "failed": 0,
+      "files": [
+        "tests/counts-service.test.mjs",
+        "tests/counts-server-config.test.mjs",
+        "tests/counts-email.test.mjs",
+        "tests/counts-cloud-activation.test.mjs"
+      ]
+    }
+  }
+}

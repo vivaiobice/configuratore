@@ -1,8 +1,9 @@
-import {createTerrainBudget} from './terrain-budget.js?v=1.3.12';
-import {validateTerrainModel} from './terrain-model.js?v=1.3.12';
-import {fromUTM,toUTM} from './coordinate-system.js?v=1.3.12';
+import {createTerrainBudget} from './terrain-budget.js?v=1.3.16';
+import {validateTerrainModel} from './terrain-model.js?v=1.3.16';
+import {readAcquiredNativeSupport} from './terrain-contour-domain.js?v=1.3.16';
+import {fromUTM,toUTM} from './coordinate-system.js?v=1.3.16';
 import {exactDomain,Q,ZERO,ONE,add,sub,mul,div,cmp,sign,pointKey,numberBounds,sqrtBounds,
- vsub,vadd,scale,dot,cross,mid,in01,inRegion,segmentIntersection,at,unique} from './terrain-exact.js?v=1.3.12';
+ vsub,vadd,scale,dot,cross,mid,in01,inRegion,segmentIntersection,at,unique} from './terrain-exact.js?v=1.3.16';
 
 const unsupported=reason=>Object.assign(new Error(reason),{status:'selection-unresolved',reason});
 const freeze=value=>{if(value&&typeof value==='object'){Object.values(value).forEach(freeze);Object.freeze(value);}return value;};
@@ -204,6 +205,102 @@ function originalSource({model,anchor,tangent,reach,widthM,budget}){
  return {sourceAxis,projected};
 }
 
+// Only an otherwise well-formed native chain with an unsupported shape may
+// enter this numerical proposal heuristic. Identity, support and budget errors
+// retain their existing fail-closed meaning.
+const REGIME_FALLBACK_REASONS=new Set(['branched-native-change-chain','noncollinear-native-change-chain','ambiguous-native-change-chains','nonparallel-native-change-chains']);
+const distance2=(a,b)=>(a[0]-b[0])**2+(a[1]-b[1])**2;
+function clippedHeuristicCentroid(face,budget){
+ if(face.clipped?.length!==1)throw unsupported('disconnected-native-face-clips');
+ let area=0,x=0,y=0;
+ for(const [index,ring] of face.clipped[0].entries()){
+  const origin=ring[0];let twice=0,mx=0,my=0;
+  for(let i=1;i<ring.length;i++){
+   budget.check();const a=[ring[i-1][0]-origin[0],ring[i-1][1]-origin[1]],b=[ring[i][0]-origin[0],ring[i][1]-origin[1]],c=a[0]*b[1]-b[0]*a[1];
+   twice+=c;mx+=(a[0]+b[0])*c;my+=(a[1]+b[1])*c;
+  }
+  if(!twice)continue;
+  const weight=(index?-1:1)*Math.abs(twice)/2;
+  area+=weight;x+=weight*(origin[0]+mx/(3*twice));y+=weight*(origin[1]+my/(3*twice));
+ }
+ if(!(area>0)||![x/area,y/area].every(Number.isFinite))throw unsupported('gradient-regime-spatial-support');
+ return [x/area,y/area];
+}
+function gradientRegimeFallback({kernel,model,portionId,witnesses,budget,summary,chainReason}){
+ budget.phase('cut-regime-heuristic');
+ // Borrow the actual factory's raw acquired mesh. A copied domain or a scalar
+ // modelHash cannot supply this ownership, and no second model is constructed.
+ const support=readAcquiredNativeSupport(kernel.domain,{budget}),samples=[],byId=new Map();
+ for(const face of [...kernel.faces].sort((a,b)=>a.id-b.id)){
+  budget.check();const ids=support.mesh.triangles[face.id];
+  if(!ids||ids.some((id,i)=>id!==face.vertexIds[i]||support.mesh.vertices[id].some((v,j)=>cmp(Q(v),face.vertices[i][j]))))throw unsupported('native-face-identity');
+  const g=face.g.map(v=>{const [lo,hi]=numberBounds(v);return lo+(hi-lo)/2;}),weight=face.areaM2;
+  if(!(weight>0)||!Number.isFinite(weight)||!g.every(Number.isFinite))throw unsupported('gradient-regime-support');
+  budget.check(4);byId.set(face.id,samples.length);samples.push({face,g,weight,xy:clippedHeuristicCentroid(face,budget)});
+ }
+ if(samples.length<16)throw unsupported('gradient-regime-support');
+ const total=samples.reduce((sum,s)=>sum+s.weight,0),mean=[0,0];
+ for(const s of samples){budget.check();for(let j=0;j<2;j++)mean[j]+=s.weight*s.g[j]/total;}
+ const farthest=center=>{let best=samples[0],bestDistance=-1;for(const s of samples){budget.check();const d=distance2(s.g,center);if(d>bestDistance){best=s;bestDistance=d;}}return best.g;};
+ let centers=[farthest(mean),null];centers[1]=farthest(centers[0]);
+ const labels=new Array(samples.length).fill(-1);budget.check(labels.length);
+ let groups,converged=false;
+ for(let iteration=0;iteration<8;iteration++){
+  groups=[{weight:0,count:0,g:[0,0],xy:[0,0],residual:0},{weight:0,count:0,g:[0,0],xy:[0,0],residual:0}];let changed=false;
+  for(const [i,s] of samples.entries()){
+   budget.check();const label=distance2(s.g,centers[1])<distance2(s.g,centers[0])?1:0,group=groups[label];
+   if(labels[i]!==label)changed=true;labels[i]=label;group.weight+=s.weight;group.count++;
+   for(let j=0;j<2;j++){group.g[j]+=s.weight*s.g[j];group.xy[j]+=s.weight*s.xy[j];}
+  }
+  if(groups.some(g=>!g.weight))throw unsupported('gradient-regime-contrast');
+  centers=groups.map(g=>g.g.map(v=>v/g.weight));
+  if(!changed){converged=true;break;}
+ }
+ if(!converged)throw unsupported('gradient-regime-clustering-unresolved');
+ const gap2=distance2(...centers);let oneResidual=0,twoResidual=0;
+ for(const [i,s] of samples.entries()){budget.check();const residual=s.weight*distance2(s.g,centers[labels[i]]);groups[labels[i]].residual+=residual;twoResidual+=residual;oneResidual+=s.weight*distance2(s.g,mean);}
+ if(!(gap2>=.02**2)||!(oneResidual>0)||twoResidual>.2*oneResidual||groups.some(g=>g.weight<.15*total||g.count<8||g.residual/g.weight>gap2/16))throw unsupported('gradient-regime-contrast');
+ const spatial=groups.map(g=>g.xy.map(v=>v/g.weight)),step=Math.abs(model.grid.step[0]),spatialGap=Math.sqrt(distance2(...spatial));
+ if(!(spatialGap>=2*step))throw unsupported('gradient-regime-spatial-support');
+ const adjacency=samples.map(()=>[]),frontier=[];budget.check(samples.length);
+ for(const [index,s] of samples.entries())for(let edge=0;edge<3;edge++){
+  budget.check();const next=byId.get(s.face.neighbors[edge]);if(next===undefined||next<=index)continue;
+  const other=samples[next].face;if(!other.edgeIds.includes(s.face.edgeIds[edge]))throw unsupported('native-edge-identity');
+  const a=nativePoint(s.face.vertices[edge]),b=nativePoint(s.face.vertices[(edge+1)%3]);
+  if(!physicalEdge(kernel,a,b,budget))continue;
+  if(labels[index]===labels[next]){budget.check(2);adjacency[index].push(next);adjacency[next].push(index);continue;}
+  const av=a.map(v=>numberBounds(v)[0]),bv=b.map(v=>numberBounds(v)[0]),length=Math.sqrt(distance2(av,bv));
+  budget.check(3);frontier.push({xy:av.map((v,i)=>(v+bv[i])/2),length});
+ }
+ const seen=new Set(),largest=[0,0];
+ for(let i=0;i<samples.length;i++){
+  budget.check();if(seen.has(i))continue;let weight=0;const queue=[i];seen.add(i);budget.check(1);
+  while(queue.length){budget.check();const id=queue.pop();weight+=samples[id].weight;for(const next of adjacency[id])if(!seen.has(next)){budget.check(1);seen.add(next);queue.push(next);}}
+  largest[labels[i]]=Math.max(largest[labels[i]],weight);
+ }
+ if(groups.some((g,i)=>largest[i]<.9*g.weight))throw unsupported('gradient-regime-disconnected-support');
+ let length=0,anchorXY=[0,0];
+ for(const f of frontier){budget.check();length+=f.length;for(let j=0;j<2;j++)anchorXY[j]+=f.xy[j]*f.length;}
+ if(!(length>=2*step))throw unsupported('gradient-regime-frontier-support');
+ anchorXY=anchorXY.map(v=>v/length);let xx=0,xy=0,yy=0;
+ for(const f of frontier){budget.check();const x=f.xy[0]-anchorXY[0],y=f.xy[1]-anchorXY[1];xx+=f.length*x*x;xy+=f.length*x*y;yy+=f.length*y*y;}
+ if(!(xx+yy>=length*step*step/4))throw unsupported('gradient-regime-frontier-support');
+ const angle=.5*Math.atan2(2*xy,xx-yy),tangentXY=[Math.cos(angle),Math.sin(angle)],normal=[-tangentXY[1],tangentXY[0]],delta=spatial[1].map((v,i)=>v-spatial[0][i]);
+ let alignment=(normal[0]*delta[0]+normal[1]*delta[1])/spatialGap;
+ if(Math.abs(alignment)<.8)throw unsupported('gradient-regime-spatial-separation');
+ if(alignment<0)for(let i=0;i<2;i++)normal[i]=-normal[i];
+ let nearLength=0;const wrong=[0,0];
+ for(const f of frontier){budget.check();if(Math.abs(normal[0]*(f.xy[0]-anchorXY[0])+normal[1]*(f.xy[1]-anchorXY[1]))<=step)nearLength+=f.length;}
+ for(const [i,s] of samples.entries()){budget.check();const side=normal[0]*(s.xy[0]-anchorXY[0])+normal[1]*(s.xy[1]-anchorXY[1]);if(labels[i]===0?side>=0:side<=0)wrong[labels[i]]+=s.weight;}
+ if(nearLength<.9*length||groups.some((g,i)=>wrong[i]>.1*g.weight))throw unsupported('gradient-regime-spatial-separation');
+ const anchor=anchorXY.map(Q),tangent=tangentXY.map(Q),widths=[1.5,3,5],reach=physicalReach(kernel,anchor,tangent,budget),original=originalSource({model,anchor,tangent,reach,widthM:5,budget});
+ const selection={kind:'native-gradient-regime-heuristic',certified:false,portionId,modelHash:model.contentHash,regimeCount:2,chainReason,witnesses,
+  initialSourceXY:original.projected.map(p=>[...p]),sourceReach:'heuristic-regime-frontier-and-physical-boundaries',
+  requires:['supported-whole-source','serialized-ground-width','paired-physical-split','all-child-families','exact-served-gain']};
+ const candidates=widths.map(widthM=>{budget.check(3+witnesses.reduce((n,w)=>n+w.seedFaceIds.length+w.itinerary.length,0));return freeze({sourceAxis:original.sourceAxis.map(p=>[...p]),widthM,selection:structuredClone(selection)});});
+ budget.check();return {candidates,diagnostics:{...summary,status:'preselected',selectedSourceCount:1,candidateCount:candidates.length,heuristicFallback:chainReason}};
+}
+
 /** Bounded heuristic preselection only. No returned tuple is a certified
  * passage, native region, split, width, family, area or benefit proof. */
 export function preselectTerrainPassageCandidates({domain,model,portionId,diagnostics,budget=createTerrainBudget({kind:'cut'})}={}){
@@ -217,6 +314,7 @@ export function preselectTerrainPassageCandidates({domain,model,portionId,diagno
   // A malformed eligible witness cannot be silently discarded in favor of a
   // better-looking one from the same failed family.
   if(summary.unresolved.length)return {candidates:[],diagnostics:summary};
+  try{
   const {regimes,byFace}=gradientRegimes(kernel,budget),chains=changeChains(kernel,byFace,budget);
   if(!chains.length)throw unsupported('no-native-change-chain');
   const relevant=new Set(witnesses.flatMap(w=>[...w.seedFaceIds,...w.itinerary].map(id=>byFace.get(id).id)));budget.check(relevant.size);
@@ -242,6 +340,11 @@ export function preselectTerrainPassageCandidates({domain,model,portionId,diagno
    requires:['supported-whole-source','serialized-ground-width','paired-physical-split','all-child-families','exact-served-gain']};
   const candidates=widths.map(widthM=>{budget.check(2+selection.chainEdgeIds.reduce((n,ids)=>n+ids.length,0)+witnesses.reduce((n,w)=>n+w.seedFaceIds.length+w.itinerary.length,0)+2);return freeze({sourceAxis:original.sourceAxis.map(p=>[...p]),widthM,selection:structuredClone(selection)});});
   budget.check();return {candidates,diagnostics:{...summary,status:'preselected',selectedSourceCount:1,candidateCount:candidates.length}};
+  }catch(error){
+   if(error.status!=='selection-unresolved'||!REGIME_FALLBACK_REASONS.has(error.reason))throw error;
+   try{return gradientRegimeFallback({kernel,model,portionId,witnesses,budget,summary,chainReason:error.reason});}
+   catch(fallbackError){if(fallbackError.status==='selection-unresolved')throw error;throw fallbackError;}
+  }
  }catch(error){
   const status=error.status??'selection-unresolved';
   summary.status=status;summary.unresolved.push({reason:error.reason??error.message});return {candidates:[],diagnostics:summary};

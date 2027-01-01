@@ -1,3 +1,7 @@
+<!-- release-documentation:historical -->
+> **Documento storico:** il testo descrive la propria release/data e gli esiti di allora; non va usato come istruzione operativa o di pubblicazione corrente.
+> Per lo stato attuale e i riferimenti validi vedere [STATO_PIATTAFORMA.md](STATO_PIATTAFORMA.md) e [DOCUMENTAZIONE_RELEASE.md](DOCUMENTAZIONE_RELEASE.md): nel quadro 1.3.13 il backend Counts è già attivo; sospensioni e 404 citati sotto si riferiscono al momento storico descritto.
+
 # Collaudo 1.3.9 — Adatta al terreno
 
 Adattamento, applicazione, riapertura e annullamento hanno superato 88 confronti esatti nelle interfacce desktop e mobile. La suite completa comprende 1985 test: 1980 passati e cinque failure già presenti nella 1.3.8. Nessuna nuova failure, nessun test saltato o cancellato. La suite non viene dichiarata interamente verde.

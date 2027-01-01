@@ -1,15 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {createTerrainModel} from '../src/terrain-model.js?v=1.3.12';
-import {createContourDomain} from '../src/terrain-contour-domain.js?v=1.3.12';
-import {createTerrainBudget} from '../src/terrain-budget.js?v=1.3.12';
-import {fromUTM} from '../src/coordinate-system.js?v=1.3.12';
-import {Q,exactDomain} from '../src/terrain-exact.js?v=1.3.12';
-import {certifyUniformPlaneSupport} from '../src/terrain-surface-bands.js?v=1.3.12';
+import {createTerrainModel} from '../src/terrain-model.js?v=1.3.15';
+import {createContourDomain} from '../src/terrain-contour-domain.js?v=1.3.15';
+import {createTerrainBudget} from '../src/terrain-budget.js?v=1.3.15';
+import {fromUTM} from '../src/coordinate-system.js?v=1.3.15';
+import {Q,exactDomain} from '../src/terrain-exact.js?v=1.3.15';
+import {certifyUniformPlaneSupport} from '../src/terrain-surface-bands.js?v=1.3.15';
 const sourceUrl=new URL('../src/terrain-polyline-source.js',import.meta.url);
 async function internals(source){
- source=source.replaceAll('v=1.3.8','v=1.3.12');
+ source=source.replaceAll('v=1.3.8','v=1.3.15');
  source=source.replace(/from '(\.\/[^']+)'/g,(_match,path)=>`from '${new URL(path,sourceUrl).href}'`);
  return import('data:text/javascript;base64,'+Buffer.from(source+'\nexport {supportReader,levelGraph,regionKernel,contactWord,pairedClip,compileSource};').toString('base64'));
 }
@@ -56,6 +56,17 @@ test('paired clipping retains complete independent words and pieces with fewer a
  assert.deepEqual(fresh,old);
  assert.ok(newBudget.usage().nodeCount<oldBudget.usage().nodeCount*.85,`${newBudget.usage().nodeCount} vs ${oldBudget.usage().nodeCount}`);
 });
+test('historical compact source caps still regenerate identical actual physical pieces',()=>{
+ const {domain}=fixture((x,y)=>y/4+(x<0?x/16:x/2)),oldBudget=createTerrainBudget({kind:'adapt'}),axis=reference.traceFinitePolylineContourLevel(domain,1,{portionId:'saved',budget:oldBudget}).axes[0],saved=JSON.stringify(axis);
+ assert.ok(axis);
+ const old=reference.pairedClip(axis,reference.compileSource(axis,oldBudget),domain,oldBudget),newBudget=createTerrainBudget({kind:'adapt'}),fresh=current.resolveFinitePolylineSourceAxis(exactDomain(domain,newBudget),axis,newBudget);
+ assert.deepEqual(fresh,old);
+ assert.equal(JSON.stringify(axis),saved);
+});
+test('already paired nearest finite caps keep their compact source geometry',()=>{
+ const {domain}=fixture((x,y)=>y/4+(x<0?x/16:x/2)),oldBudget=createTerrainBudget({kind:'adapt'}),axis=reference.traceFinitePolylineContourLevel(domain,1,{portionId:'nearest',budget:oldBudget}).axes[0],newBudget=createTerrainBudget({kind:'adapt'}),fresh=current.traceFinitePolylineContourLevel(domain,1,{portionId:'nearest',budget:newBudget}).axes[0];
+ assert.deepEqual(fresh.components,axis.components);
+});
 function materializedWord(module,axis,coordinates,kernel,budget){
  const word=module.contactWord(axis,coordinates,kernel,budget);
  if(Array.isArray(word))return word.map(record=>({...record,...(record.exactParameter?{exactParameter:record.exactParameter}:{})}));
@@ -86,7 +97,7 @@ test('split results are immutable same-operation evidence, and fresh budgets reb
  assert.throws(()=>current.resolveFinitePolylineSourceAxis(exactDomain(domain,budget),modified,budget),{status:'axis-geometry-unresolved'});
 });
 test('uniform eligibility remains the BandKernel exact predicate even with parallel intercept differences',async()=>{
- const {createBandKernel}=await import('../src/terrain-geodesic-flow.js?v=1.3.12'),{createAlgebraicField}=await import('../src/terrain-algebraic.js?v=1.3.12');
+ const {createBandKernel}=await import('../src/terrain-geodesic-flow.js?v=1.3.15'),{createAlgebraicField}=await import('../src/terrain-algebraic.js?v=1.3.15');
  const vertices=[[0,0,0],[4,0,1],[0,4,1],[10,0,2.5],[14,0,3.5],[10,4,3.5]];
  const make=offset=>({faces:[[0,1,2],[3,4,5]].map((ids,id)=>({id,vertexIds:ids,vertices:ids.map(index=>vertices[index].map((value,i)=>i===2&&id?value+offset:value)),edgeIds:ids.map((v,i)=>[v,ids[(i+1)%3]].sort((a,b)=>a-b).join(':'))})),boundaries:[]});
  // Intercept disagreement, including one exact binary ULP, is always negative.

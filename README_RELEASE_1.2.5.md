@@ -1,3 +1,7 @@
+<!-- release-documentation:historical -->
+> **Documento storico:** il testo descrive la propria release/data e gli esiti di allora; non va usato come istruzione operativa o di pubblicazione corrente.
+> Per lo stato attuale e i riferimenti validi vedere [STATO_PIATTAFORMA.md](STATO_PIATTAFORMA.md) e [DOCUMENTAZIONE_RELEASE.md](DOCUMENTAZIONE_RELEASE.md): nel quadro 1.3.13 il backend Counts è già attivo; sospensioni e 404 citati sotto si riferiscono al momento storico descritto.
+
 # Release 1.2.5 — porzioni indipendenti
 
 Un passaggio da 1,50 m che separa un campo a L genera porzioni coltivabili selezionabili tramite pulsanti e mappa. Direzione, curvatura ed equidistanza si modificano nella porzione attiva. Il campo resta uno solo, con identità, archivio, snapshot e documento invariati; il vecchio disegno viene ereditato fino alla prima modifica locale.

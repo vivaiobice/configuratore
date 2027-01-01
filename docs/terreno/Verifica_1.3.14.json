@@ -1,0 +1,109 @@
+{
+  "version": "1.3.14",
+  "verifiedAt": "2026-11-06T07:48:48.718256+00:00",
+  "boundary": "Actual production controller, worker handler, app checkpoint adapter and independent JSON reload; synthetic native5m terrain; no browser or real-field success claim",
+  "suite": {
+    "tests": 2116,
+    "pass": 2113,
+    "fail": 1,
+    "cancelled": 0,
+    "skipped": 2,
+    "durationMs": 629570.292013,
+    "command": "TZ=Europe/Rome node --test --test-concurrency=1 tests/*.test.mjs",
+    "fullyGreen": false,
+    "remainingFailures": [
+      "actual canonical cut child finite closed physical caps certify A and B on regular plane boundary"
+    ]
+  },
+  "endToEnd": {
+    "passed": true,
+    "preview": {
+      "fixture": "synthetic native five-metre crease, not Cascina Elena",
+      "worker": {
+        "nodeCount": 355453,
+        "elapsedMs": 31433.138034000003,
+        "remainingMs": 28560.815224000005
+      },
+      "outcome": "ready",
+      "budgets": [
+        {
+          "phase": "worker-result",
+          "nodeCount": 355453,
+          "elapsedMs": 31445.174726999998,
+          "remainingMs": 28550.267473000007
+        },
+        {
+          "phase": "parent-preview",
+          "nodeCount": 530896,
+          "elapsedMs": 20544.648783000004,
+          "remainingMs": 8005.225828000002
+        }
+      ]
+    },
+    "completion": {
+      "worker": {
+        "nodeCount": 355453,
+        "elapsedMs": 31433.138034000003,
+        "remainingMs": 28560.815224000005
+      },
+      "afterApply": {
+        "phase": "apply-validation",
+        "nodeCount": 175443,
+        "elapsedMs": 39325.39357300001,
+        "remainingMs": 20674.60642699999
+      },
+      "reload": {
+        "nodeCount": 175443,
+        "elapsedMs": 18512.284838000007,
+        "remainingMs": 41487.71516199999
+      },
+      "rows": 51,
+      "headPosts": 102,
+      "writes": 1
+    },
+    "originalStatePreservedUntilApply": true,
+    "failedAdaptationWrites": 0,
+    "minimumServedAreaGuardM2": 5855,
+    "groundSpacingRangeM": [
+      2.8,
+      3.2
+    ],
+    "maximumModelElevationDeviationM": 0.001
+  },
+  "workPolicy": {
+    "workerMaxNodes": 500000,
+    "parentAdditionalVerificationMaxNodes": 200000,
+    "maximumCombinedNodes": 700000,
+    "cutWorkerAndParentSharedWallDeadlineMs": 60000,
+    "applyAndStandaloneReplayMaxNodes": 500000
+  },
+  "regressionsResolvedDuringFinalChecks": [
+    "Ordinary100m source-plane reserve restored:34rows,two candidate records,156500nodes",
+    "65x65 native benchmark now honestly completes finite search; geometry/caps/carriedfreshreplay unchanged,118488cumulative nodes",
+    "Artificial incorrect source-history fixture retained negative; positive case now actual certified1mheadland design;24historytests pass"
+  ],
+  "realField": {
+    "project": "Cascina Elena",
+    "field": "Chardonnay775P",
+    "verified": false,
+    "reason": "Official Piemonte WCS and download requests from this environment returned503/upstream timeouts; read-only saved-project/revision search found no storedDEM",
+    "syntheticTerrainIsNotRealFieldData": true
+  },
+  "otherKnownLimitations": [
+    "Legacy serialized traceSurfaceBand closed-cap B path remains failing; new native area producer does not certify that legacy geometry",
+    "Float32-noisy gradient cut can still reject safely with algebraic-degree-cap",
+    "No new physical Safari/iPhone, real email, registered/Admin HTTP or real Media acceptance test"
+  ],
+  "syntaxAndWhitespacePassed": true,
+  "nonTerrainRuntimePreservation": {
+    "nonTerrainRuntimeFilesCompared": 239,
+    "changesToReview": [],
+    "method": "Compare original complete1.3.13 runtime code after normalizing only coordinated1.3.14 version strings; excludes intentional terrain modules"
+  },
+  "publication": {
+    "frontendPublished": false,
+    "backendModified": false,
+    "cloudProjectsWritten": false,
+    "realMessagesSent": false
+  }
+}

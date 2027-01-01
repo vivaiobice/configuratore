@@ -26,13 +26,17 @@ export function createAuthService({client,backend,storage=globalThis.localStorag
 
   async function register(input){
     await beforeIdentityChange({action:'register'});
+    let completed=false;
     try{
     const value=validateRegistration(input);
     const promoted=await backend.promoteGuestAccount(value);
     const signed=await client.auth.setSession({access_token:promoted.session.access_token,refresh_token:promoted.session.refresh_token});
     if(signed.error)throw signed.error;
-    return refresh(signed.data.session);
-    }finally{await afterIdentityChange();}
+    if(!signed.data?.session?.user || signed.data.session.user.is_anonymous===true)throw new Error('Account creato, ma accesso non completato. Accedi con e-mail e password.');
+    const next=await refresh(signed.data.session);
+    if(next.kind!=='user')throw new Error('Accesso non completato. Riprova ad accedere.');
+    completed=true;return next;
+    }finally{await afterIdentityChange({completed});}
   }
 
   async function resumePendingTransfer(){

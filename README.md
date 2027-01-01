@@ -1,3 +1,69 @@
+<!-- release-documentation:current -->
+# Vivai Obice — piattaforma completa 1.3.16
+
+Pacchetto unico per il caricamento manuale. Comprende Configuratore, Conteggi, Media, 3D e PDF.
+
+[Note 1.3.16](README_RELEASE_1.3.16.md) · [Verifiche e limiti](QA_RELEASE_1.3.16.md) · [Caricamento](LEGGIMI_CARICAMENTO_UNICO.md).
+
+<details>
+<summary>Documentazione precedente, fino alla 1.3.15</summary>
+
+<!-- release-documentation:historical -->
+# Vivai Obice — piattaforma completa 1.3.15
+
+Barra laterale aggiornata: Manuale/Adatta compatti, + Punto più evidente, Orientamento filari per un solo settore e Porzioni da due settori. Pacchetto completo basato sulla 1.3.14, da caricare manualmente.
+
+[Note 1.3.15](README_RELEASE_1.3.15.md) · [Verifiche e limiti](QA_RELEASE_1.3.15.md) · [Caricamento](LEGGIMI_CARICAMENTO_UNICO.md) · [Stato](STATO_PIATTAFORMA.md).
+
+<details>
+<summary>Documentazione precedente, fino alla 1.3.14</summary>
+
+<!-- release-documentation:historical -->
+# Vivai Obice — piattaforma completa 1.3.14
+
+Piattaforma completa con Configuratore, Conteggi, Media, stampa/PDF e amministrazione. La revisione interviene su «Adatta al terreno»; il pacchetto non pubblica il sito e non modifica i servizi cloud.
+
+Il flusso completo di proposta, applicazione e riapertura è verificato su terreno sintetico nativo di 5 m. **Il Chardonnay 775P reale resta da collaudare:** da questo ambiente non è stato possibile acquisire il DEM ufficiale. La [QA](QA_RELEASE_1.3.14.md) dichiara il test geometrico residuo e gli altri limiti aperti. Questa consegna non pubblica il sito.
+
+| Per sapere… | Documento |
+|---|---|
+| Cosa è attivo e cosa resta da collaudare | [Stato della piattaforma](STATO_PIATTAFORMA.md) |
+| Cosa cambia nella 1.3.14 | [Note della release](README_RELEASE_1.3.14.md) |
+| Risultati finali e limiti delle prove | [Verifiche 1.3.14](QA_RELEASE_1.3.14.md) |
+| Come caricare l’intera piattaforma | [Caricamento unico](LEGGIMI_CARICAMENTO_UNICO.md) |
+| Come leggere le versioni precedenti | [Indice della documentazione](DOCUMENTAZIONE_RELEASE.md) |
+
+Il backend Conteggi è stato attivato nella 1.3.13 e non va reinstallato per questa revisione. Sincronizzazione degli appunti e trasmissione volontaria rimangono funzioni distinte. Le note storiche su servizi assenti o attivazione pendente non descrivono l’installazione documentata nella 1.3.13.
+
+<details>
+<summary>Stato e istruzioni della 1.3.13, conservati come evidenza storica</summary>
+
+# Vivai Obice — piattaforma completa 1.3.13
+
+Pacchetto completo con Configuratore, Conteggi, Media, stampa/PDF e amministrazione.
+
+**Il backend Conteggi è attivo.** La versione del frontend verificata nel repository pubblico è **1.3.12**; questo ZIP **1.3.13** è pronto da caricare per pubblicare anche le correzioni Admin. La revisione di questa documentazione non cambia la versione del software e non pubblica il sito.
+
+| Per sapere… | Documento corrente |
+|---|---|
+| Cosa è attivo, cosa manca e cosa resta da collaudare | [Stato della piattaforma](STATO_PIATTAFORMA.md) |
+| Come caricare l'intera piattaforma | [Caricamento unico](LEGGIMI_CARICAMENTO_UNICO.md) |
+| Cosa comprende la 1.3.13 | [Note della release](README_RELEASE_1.3.13.md) |
+| Quali prove sono state eseguite e i loro limiti | [Verifiche 1.3.13](QA_RELEASE_1.3.13.md) |
+| Come leggere le versioni precedenti | [Indice della documentazione](DOCUMENTAZIONE_RELEASE.md) |
+
+Le vecchie indicazioni «Conteggi non attivo», «404» o «attivazione pendente» descrivono il momento delle rispettive consegne. Per lo stato operativo usare i documenti correnti sopra.
+
+</details>
+
+## Archivio delle note precedenti
+
+<!-- release-documentation:history-start -->
+<details>
+<summary>Note storiche: non descrivono lo stato attuale né la procedura da eseguire oggi</summary>
+
+## Documentazione precedente (storica)
+
 # Vivai Obice — piattaforma completa 1.3.12
 
 Nuovo righello temporaneo A–B sulla mappa desktop/mobile. Uso e caricamento in README_RELEASE_1.3.12.md; verifiche in QA_RELEASE_1.3.12.md. Versione coordinata **1.3.12 · LIVE**.
@@ -512,5 +578,12 @@ La mappa può mostrare su richiesta i temi pedologici della Regione Piemonte. La
 - Le richieste puntuali e l'analisi del campo consultano il WMS Piemonte alla scala a cui il servizio restituisce i dati. La risposta legge i nomi effettivi degli attributi (`cod_ucs_50`, `classe_tessitura_t`, `classe_calcare_t`, `classe_drenaggio`, `classe_reazione_t`) e gestisce i punti privi di risultato.
 - Il pannello Suolo spiega i due gesti: toccare la mappa per leggere un punto e analizzare un campo disegnato per salvarne i dati. Nella vista mobile il pannello e la scelta del tema sono in «Livelli mappa».
 - Il servizio reale ha restituito HTTP 200, CORS `*` e la tessitura «Franco» nel punto di verifica; restano da provare l'interfaccia sul dominio pubblicato e i tocchi su dispositivi reali.
+
+</details>
+
+</details>
+<!-- release-documentation:history-end -->
+
+</details>
 
 </details>

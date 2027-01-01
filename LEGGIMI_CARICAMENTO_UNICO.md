@@ -1,3 +1,81 @@
+<!-- release-documentation:current -->
+# Caricamento completo 1.3.16
+
+1. Conservare il pacchetto precedente e i dati locali del browser.
+2. Estrarre lo ZIP e caricare tutto nella radice del repository esistente, senza cartella contenitore: index.html, src/, conteggi/, admin/, assets/ e CNAME allo stesso livello.
+3. Conservare CNAME e impostazioni Pages. Non servono node_modules o nuove operazioni SQL.
+4. Verificare 1.3.16 · LIVE. Chiudere e riaprire online Conteggi per aggiornare la cache senza cancellare i dati del sito.
+5. Provare la registrazione: il ritorno al configuratore deve avvenire con il profilo caricato; un errore deve restare leggibile.
+6. Nel campo con taglio e due curvature diverse: disattivare il taglio con l'occhio, riattivarlo, verificare curve e conteggi. Provare Annulla/Ripristina nella scheda Aree escluse e Cmd/Ctrl+Z fuori dai campi di testo.
+7. Controllare su desktop e telefono: fondo laterale trasparente, Informazioni uniforme, fonte nel pulsante ⓘ, Media nel riepilogo Campi e cestino separato da Modifica.
+
+[Note](README_RELEASE_1.3.16.md) · [Verifiche e limiti](QA_RELEASE_1.3.16.md).
+
+<details>
+<summary>Documentazione precedente, fino alla 1.3.15</summary>
+
+<!-- release-documentation:historical -->
+# Caricamento completo 1.3.15
+
+1. Conservare il pacchetto precedente e i dati locali del browser.
+2. Estrarre lo ZIP e caricare tutto il contenuto nella radice del repository esistente, senza cartella contenitore: index.html, src/, conteggi/, admin/, assets/ e CNAME allo stesso livello.
+3. Conservare CNAME e impostazioni Pages. Non servono node_modules o nuove operazioni SQL.
+4. Dopo la pubblicazione verificare 1.3.15 · LIVE. Chiudere e riaprire online Conteggi per aggiornare la cache senza cancellare i dati del sito.
+5. Nel campo provare una sola porzione, una divisione in due e il ritorno a una: titolo e selettore devono aggiornarsi. Verificare + Punto e i piccoli selettori Manuale/Adatta, anche con tema scuro.
+
+Questa consegna non pubblica il sito. [Note](README_RELEASE_1.3.15.md) · [Verifiche e limiti](QA_RELEASE_1.3.15.md).
+
+<details>
+<summary>Documentazione precedente, fino alla 1.3.14</summary>
+
+<!-- release-documentation:historical -->
+# Caricare la piattaforma completa 1.3.14
+
+Archivio completo della revisione 1.3.14. Verifiche concluse e limiti residui sono descritti nella [QA](QA_RELEASE_1.3.14.md). Il caricamento rimane manuale.
+
+Il backend Conteggi è già installato e non va attivato di nuovo. Questo caricamento aggiorna il frontend; non richiede nuove operazioni sul server.
+
+1. Conservare il pacchetto precedente e gli archivi personali del browser.
+2. Estrarre lo ZIP completo e caricare **tutto il contenuto nella radice** del repository esistente, senza cartella contenitore. `index.html`, `CNAME`, `src/`, `conteggi/`, `admin/` e `assets/` rimangono allo stesso livello.
+3. Conservare dominio, ramo e impostazioni Pages. I file `node_modules` non sono necessari sull’hosting.
+4. Dopo la pubblicazione controllare **1.3.14 · LIVE** nel Configuratore e in Conteggi. Questo lavoro non attesta la versione già online.
+5. Chiudere le vecchie schede Conteggi e riaprire online prima della prova offline. **Non cancellare IndexedDB, localStorage o i dati del sito.**
+
+Non rieseguire le migrazioni Conteggi o Media e non eliminare tabelle per reinstallarle. Sincronizzazione e invio volontario restano separati.
+
+Per la prova terreno, usare prima una copia del progetto. Controllare anteprima, salvataggio, riapertura e annullamento. Sul Chardonnay 775P il collaudo con il modello ufficiale resta aperto: consultare i limiti nella [QA](QA_RELEASE_1.3.14.md). Un calcolo non verificabile deve conservare il disegno precedente.
+
+Riferimenti: [stato](STATO_PIATTAFORMA.md), [note 1.3.14](README_RELEASE_1.3.14.md), [pubblicazione](PUBBLICAZIONE.md), [indice](DOCUMENTAZIONE_RELEASE.md).
+
+<details>
+<summary>Stato e istruzioni della 1.3.13, conservati come evidenza storica</summary>
+
+# Caricare la piattaforma completa 1.3.13
+
+**Il backend Conteggi è già installato e attivo. Non occorre attivarlo di nuovo.** Il caricamento di questo ZIP aggiorna il frontend e pubblica anche le correzioni Admin della 1.3.13.
+
+1. Conservare una copia del pacchetto attualmente pubblicato e gli archivi personali del browser.
+2. Estrarre lo ZIP completo. Caricare **tutto il contenuto nella radice** del repository esistente, senza una cartella contenitore: `index.html`, `CNAME`, `src/`, `conteggi/`, `admin/`, `assets/` devono restare allo stesso livello.
+3. Conservare `CNAME`, ramo e impostazioni GitHub Pages già utilizzati. I file `node_modules` non sono inclusi né necessari sull'hosting.
+4. Dopo la pubblicazione verificare **1.3.13 · LIVE** nel Configuratore e in Conteggi. Il repository controllato il 5 novembre risultava ancora alla 1.3.12.
+5. Chiudere le vecchie schede Conteggi e riaprire online per aggiornare il Service Worker; poi provare l'apertura offline. **Non cancellare IndexedDB/localStorage o i dati del sito.**
+
+Le quattro migrazioni Conteggi sono già registrate: non rieseguirle e non eliminare tabelle per reinstallarle. Anche il backend Media era già attivo. Nessuna operazione sul server è richiesta per questa revisione della documentazione.
+
+Per la prova funzionale: concludere una lettura, verificarne la sincronizzazione nel profilo e aprire Conteggi utenti con un amministratore autorizzato. La trasmissione commerciale rimane una scelta distinta dal salvataggio.
+
+Riferimenti correnti: [stato della piattaforma](STATO_PIATTAFORMA.md), [note 1.3.13](README_RELEASE_1.3.13.md), [verifiche e limiti](QA_RELEASE_1.3.13.md), [indice delle release](DOCUMENTAZIONE_RELEASE.md).
+
+</details>
+
+## Archivio delle note precedenti
+
+<!-- release-documentation:history-start -->
+<details>
+<summary>Note storiche: non descrivono lo stato attuale né la procedura da eseguire oggi</summary>
+
+## Documentazione precedente (storica)
+
 # Caricamento completo 1.3.12
 
 Estrarre lo ZIP e caricare **tutto il contenuto** nella radice del repository, senza una cartella contenitore. Conservare CNAME e impostazioni Pages. Controllare **1.3.12 · LIVE** nel Configuratore e in Conteggi. Per il righello non occorrono interventi server. Non cancellare i dati locali. Dettagli in README_RELEASE_1.3.12.md e QA_RELEASE_1.3.12.md.
@@ -31,5 +109,12 @@ Se `/conteggi/` mostra 404, la cartella non si trova nella radice del branch pub
 Conteggi salva in locale sul dispositivo. Sincronizzazione cloud, invio a Vivai Obice e consultazione amministrativa richiedono una distinta attivazione del backend e restano disattivati.
 
 Release 1.2.5: dopo il caricamento chiudere le vecchie schede Conteggi e riaprire online prima della prova offline. Non cancellare i dati locali del sito. La versione visibile attesa è `1.2.5 · LIVE`.
+
+</details>
+
+</details>
+<!-- release-documentation:history-end -->
+
+</details>
 
 </details>

@@ -368,7 +368,7 @@ test('field list reveals deletion only after a left swipe while detail keeps con
  assert.equal(row.classList.contains('delete-revealed'),true);assert.equal(remove.getAttribute('aria-hidden'),'false');
  remove.click();assert.deepEqual(c.removed,['f1']);
  c.project.fields=[{id:'f1',label:'Campo 1',geometry:[[8,44],[8.001,44],[8.001,44.001],[8,44]],exclusions:[]}];
- c.ui.openField('f1');assert.equal($('#mobile-delete-field').textContent.trim(),'Elimina campo');
+ c.ui.openField('f1');assert.equal($('#mobile-delete-field').getAttribute('aria-label'),'Elimina campo');assert.ok($('#mobile-delete-field svg'));
  $('#mobile-delete-field').click();assert.deepEqual(c.removed,['f1','f1']);delete globalThis.confirm;
 });
 

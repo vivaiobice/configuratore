@@ -1,15 +1,15 @@
-import {createTerrainBudget} from './terrain-budget.js?v=1.3.12';
-import {readAcquiredNativeSupport} from './terrain-contour-domain.js?v=1.3.12';
-import {canonicalCutDomainScope} from './terrain-canonical-domain.js?v=1.3.12';
-import {terrainInputHash} from './terrain-model.js?v=1.3.12';
-import {TERRAIN_MAX_NODES} from './terrain-contour-contracts.js?v=1.3.12';
-import {fromUTM,toUTM} from './coordinate-system.js?v=1.3.12';
+import {createTerrainBudget} from './terrain-budget.js?v=1.3.16';
+import {readAcquiredNativeSupport} from './terrain-contour-domain.js?v=1.3.16';
+import {canonicalCutDomainScope} from './terrain-canonical-domain.js?v=1.3.16';
+import {terrainInputHash} from './terrain-model.js?v=1.3.16';
+import {TERRAIN_MAX_NODES} from './terrain-contour-contracts.js?v=1.3.16';
+import {fromUTM,toUTM} from './coordinate-system.js?v=1.3.16';
 import {
  Q,ZERO,ONE,TWO,add,sub,mul,div,cmp,sign,min,max,sq,dot,cross,vsub,at,
  mid,key,pointKey,pointOnSegment,segmentIntersection,inRegion,inTriangle,
  unique,number,numberBounds,xy,exactDomain,height,radical,
  radd,radicalCompare,radicalBounds,lengthBounds,nextUp,nextDown
-} from './terrain-exact.js?v=1.3.12';
+} from './terrain-exact.js?v=1.3.16';
 
 export const FINITE_POLYLINE_AXIS_CONVENTION='finite-polyline-domain-intersection-1';
 export const POLYLINE_SOURCE_PARAMETER_OPERATION='polyline-source-parameter-intervals-1';
@@ -184,6 +184,87 @@ function levelGraph(reader,levelM,budget){
  return {components,diagnostics,criticalVertices,graph};
 }
 
+// The acquired factory mesh has a fixed conforming raster triangulation. Verify
+// its actual immutable operands once per operation before using scalar native
+// adjacency; no full neighbor table or copied native geometry is allocated.
+function regularTopology(reader,budget){
+ if(Object.hasOwn(reader,'regularTopology'))return reader.regularTopology;
+ const mesh=reader.mesh,{width,height,vertices,triangles,origin,step}=mesh;
+ const reject=()=>{reader.regularTopology=null;return null;};
+ if(!Number.isSafeInteger(width)||!Number.isSafeInteger(height)||width<2||height<2||vertices.length!==width*height||triangles.length!==2*(width-1)*(height-1)||!(step[0]>0)||!(step[1]<0))return reject();
+ for(let id=0;id<vertices.length;id++){
+  budget.check();const p=vertices[id],row=Math.floor(id/width),col=id%width;
+  if(!Array.isArray(p)||p.length!==3||!p.every(Number.isFinite)||p[0]!==origin[0]+col*step[0]||p[1]!==origin[1]+row*step[1]||col&&!(p[0]>vertices[id-1][0])||row&&!(p[1]<vertices[id-width][1]))return reject();
+ }
+ for(let id=0;id<triangles.length;id++){
+  budget.check();const ids=triangles[id],cell=Math.floor(id/2),row=Math.floor(cell/(width-1)),col=cell%(width-1),k=row*width+col;
+  if(!Array.isArray(ids)||ids.length!==3)return reject();
+  if(id%2===0?(ids[0]!==k||ids[1]!==k+1||ids[2]!==k+width):(ids[0]!==k+1||ids[1]!==k+width+1||ids[2]!==k+width))return reject();
+ }
+ budget.check(1);
+ return reader.regularTopology={neighbor(id,edge){
+  const cell=Math.floor(id/2),row=Math.floor(cell/(width-1)),col=cell%(width-1);
+  if(id%2===0)return edge===0?(row>0?id-2*(width-1)+1:null):edge===1?id+1:col>0?id-1:null;
+  return edge===0?(col<width-2?id+1:null):edge===1?(row<height-2?id+2*(width-1)-1:null):id-1;
+ }};
+}
+
+// Away from every acquired vertex height, each intersected native triangle
+// has exactly two crossed edges. Its conforming native adjacency therefore
+// gives the same unique open paths as levelGraph, without building duplicate
+// segment, graph-incidence and used-edge records. Keep every ordered native
+// knot: finiteCaps still selects precisely the original exterior native atoms.
+function regularLevelGraph(reader,levelM,budget){
+ for(const p of reader.mesh.vertices){budget.check();if(p[2]===levelM)return null;}
+ const topology=regularTopology(reader,budget);
+ if(!topology)return null;
+ const h=Q(levelM),nodes=new Map(),terminals=[],visited=new Set(),components=[];
+ const crosses=(a,b)=>(a<levelM&&b>levelM)||(a>levelM&&b<levelM);
+ const active=id=>{
+  const ids=reader.mesh.triangles[id],a=reader.mesh.vertices[ids[0]][2],b=reader.mesh.vertices[ids[1]][2],c=reader.mesh.vertices[ids[2]][2];
+  return a<levelM||b<levelM||c<levelM?!(a<levelM&&b<levelM&&c<levelM):false;
+ };
+ const node=(face,edge)=>{
+  const id=face.edgeIds[edge];
+  if(!nodes.has(id)){
+   budget.check(2);const a=face.vertices[edge],b=face.vertices[(edge+1)%3],t=div(sub(h,a[2]),sub(b[2],a[2]));
+   nodes.set(id,[add(a[0],mul(sub(b[0],a[0]),t)),add(a[1],mul(sub(b[1],a[1]),t))]);
+  }
+  return nodes.get(id);
+ };
+ for(let id=0;id<reader.mesh.triangles.length;id++){
+  budget.check();if(!active(id))continue;
+  const ids=reader.mesh.triangles[id];
+  for(let edge=0;edge<3;edge++)if(topology.neighbor(id,edge)===null&&crosses(reader.mesh.vertices[ids[edge]][2],reader.mesh.vertices[ids[(edge+1)%3]][2])){
+   const point=node(reader.face(id),edge);budget.check(1);terminals.push({faceId:id,edge,point,key:pointKey(point)});
+  }
+ }
+ terminals.sort((a,b)=>{budget.check();return a.key.localeCompare(b.key);});
+ const walk=terminal=>{
+  let faceId=terminal.faceId,entry=terminal.edge;
+  budget.check(1);const points=[terminal.point];
+  while(true){
+   budget.check();if(visited.has(faceId))return false;
+   const face=reader.face(faceId);let exit=-1,count=0;
+   for(let edge=0;edge<3;edge++)if(crosses(reader.mesh.vertices[face.vertexIds[edge]][2],reader.mesh.vertices[face.vertexIds[(edge+1)%3]][2])){count++;if(edge!==entry)exit=edge;}
+   if(count!==2||exit<0)return false;
+   budget.check(1);visited.add(faceId);
+   const point=node(face,exit);budget.check(1);points.push(point);
+   const next=topology.neighbor(faceId,exit);
+   if(next===null){budget.check(1);components.push(points);return true;}
+   const edgeId=face.edgeIds[exit];
+   faceId=next;entry=reader.face(next).edgeIds.indexOf(edgeId);
+   if(entry<0)return false;
+  }
+ };
+ for(const terminal of terminals){budget.check();if(!visited.has(terminal.faceId)&&!walk(terminal))return null;}
+ // A regular closed contour may occur anywhere in acquired S, even outside P.
+ // Preserve all historical critical diagnostics by letting levelGraph rebuild
+ // the entire level whenever any such unvisited native component remains.
+ for(let id=0;id<reader.mesh.triangles.length;id++){budget.check();if(!visited.has(id)&&active(id))return null;}
+ return {components,diagnostics:[],criticalVertices:new Map(),graph:new Map()};
+}
+
 function regionKernel(domain,budget,geographic=false){
  budget.check();readAcquiredNativeSupport(domain,{budget});
  const cache=evidenceFor(budget).regions;
@@ -218,7 +299,7 @@ function boundaryRoots(kernel,a,b,budget,lo=ZERO,hi=ONE){
  }
  budget.check(roots.length*2);return unique(roots);
 }
-function finiteCaps(points,kernel,budget){
+function finiteCaps(points,kernel,budget,{legacyCaps=false,geographicKernel=null,epsg}={}){
  const intervals=[],boundaryPoints=kernel.boundaries.flatMap(boundary=>boundary.coordinates);
  // Only the extremal closed contacts determine finite source caps. Retaining
  // every duplicate root/interior endpoint and sorting them allocated O(knots)
@@ -245,31 +326,51 @@ function finiteCaps(points,kernel,budget){
  if(firstSegment<0)return null;
  budget.check(2);
  const first={componentIndex:0,segmentIndex:firstSegment,parameter:firstParameter},last={componentIndex:0,segmentIndex:lastSegment,parameter:lastParameter};
- let before=null,after=null;
+ let before=null,after=null,widestBefore=null,widestAfter=null,beforeLength=ZERO,afterLength=ZERO;
  for(const part of intervals){
   budget.check();
-  if(!part.inside&&comparePosition({componentIndex:0,segmentIndex:part.segmentIndex,parameter:part.hi},first)<=0)before=part;
-  if(!after&&!part.inside&&comparePosition({componentIndex:0,segmentIndex:part.segmentIndex,parameter:part.lo},last)>=0)after=part;
+  if(part.inside)continue;
+  const isBefore=comparePosition({componentIndex:0,segmentIndex:part.segmentIndex,parameter:part.hi},first)<=0,isAfter=comparePosition({componentIndex:0,segmentIndex:part.segmentIndex,parameter:part.lo},last)>=0;
+  if(isBefore)before=part;
+  if(isAfter&&!after)after=part;
+  if(legacyCaps||!isBefore&&!isAfter)continue;
+  const delta=vsub(points[part.segmentIndex+1],points[part.segmentIndex]),length=mul(sq(sub(part.hi,part.lo)),dot(delta,delta));
+  if(isBefore&&(!widestBefore||cmp(length,beforeLength)>=0)){widestBefore=part;beforeLength=length;}
+  if(isAfter&&(!widestAfter||cmp(length,afterLength)>0)){widestAfter=part;afterLength=length;}
  }
  if(!before||!after)throw fail('Original P has no positive exterior interval within acquired S for a finite source cap');
+ const midpoint=part=>at(points[part.segmentIndex],points[part.segmentIndex+1],mid(part.lo,part.hi));
+ if(!legacyCaps){
+  const exterior=part=>{
+   budget.check(5);
+   const geographic=fromUTM(xy(midpoint(part)),epsg),projected=toUTM(geographic,epsg);
+   return inRegion(projected.map(Q),kernel)===-1&&inRegion(geographic.map(Q),geographicKernel)===-1;
+  };
+  // Preserve already representable nearest caps and their compact source.
+  // Only a microscopic exterior atom whose emitted point crosses original P
+  // needs the larger actual exterior atom on that side. The ordinary source
+  // support and independent full contact certificates remain authoritative.
+  if(!exterior(before))before=widestBefore;
+  if(!exterior(after))after=widestAfter;
+ }
  budget.check(2);
- const start=at(points[before.segmentIndex],points[before.segmentIndex+1],mid(before.lo,before.hi)),end=at(points[after.segmentIndex],points[after.segmentIndex+1],mid(after.lo,after.hi));
+ const start=midpoint(before),end=midpoint(after);
  budget.check(1);const retained=[start];
  for(let i=before.segmentIndex+1;i<=after.segmentIndex;i++){budget.check(1);retained.push(points[i]);}
  budget.check(1);retained.push(end);
  return retained;
 }
 
-function constructSourceFresh(domain,levelM,{originalDomain=domain,portionId='default',ordinal=0,budget,preserveNativeKnots=false}){
+function constructSourceFresh(domain,levelM,{originalDomain=domain,portionId='default',ordinal=0,budget,preserveNativeKnots=false,legacyCaps=false}){
  if(!Number.isFinite(levelM)||typeof portionId!=='string'||!portionId||!Number.isSafeInteger(ordinal)||ordinal<0)throw fail('Finite contour level and source identity required');
  const reader=supportReader(originalDomain,budget),current=readAcquiredNativeSupport(domain,{budget});
  if(current.modelHash!==reader.acquired.modelHash||current.crs!==reader.acquired.crs)throw fail('Original/current native model or CRS mismatch');
- const kernel=regionKernel(originalDomain,budget),graph=levelGraph(reader,levelM,budget);
+ const kernel=regionKernel(originalDomain,budget),graph=(!preserveNativeKnots&&!legacyCaps?regularLevelGraph(reader,levelM,budget):null)??levelGraph(reader,levelM,budget);
  for(const [vertexId,p] of graph.criticalVertices)if(!graph.graph.has(pointKey(p))&&inRegion(p,kernel)>=0){budget.check(1);graph.diagnostics.push({reason:'isolated-level-point',vertexId,levelM});}
  if(graph.diagnostics.length)return {axes:[],diagnostics:graph.diagnostics};
- const components=[],epsg=Number(domain.crs.split(':')[1]);
+ const components=[],epsg=Number(domain.crs.split(':')[1]),geographicKernel=legacyCaps?null:regionKernel(originalDomain,budget,true);
  for(const points of graph.components){
-  const capped=finiteCaps(points,kernel,budget);if(!capped)continue;
+  const capped=finiteCaps(points,kernel,budget,{legacyCaps,geographicKernel,epsg});if(!capped)continue;
   // Collinear native knots carry no contour geometry. Remove them exactly
   // before geographic projection creates artificial ULP-sized bends. Every
   // real turn and both finite caps survive; native face integration is unchanged.
@@ -294,7 +395,7 @@ function constructSourceFresh(domain,levelM,{originalDomain=domain,portionId='de
 // Reuse only deterministic evidence computed by this operation from the actual
 // immutable owner domains. New budgets reconstruct; submitted values are still
 // compared in full, never accepted on a caller hash or registration.
-function constructSource(domain,levelM,{originalDomain=domain,portionId='default',ordinal=0,budget,preserveNativeKnots=false}){
+function constructSource(domain,levelM,{originalDomain=domain,portionId='default',ordinal=0,budget,preserveNativeKnots=false,legacyCaps=false}){
  budget.check();
  if(!Number.isFinite(levelM)||typeof portionId!=='string'||!portionId||!Number.isSafeInteger(ordinal)||ordinal<0)throw fail('Finite contour level and source identity required');
  const originalSupport=readAcquiredNativeSupport(originalDomain,{budget}),currentSupport=readAcquiredNativeSupport(domain,{budget});
@@ -302,9 +403,9 @@ function constructSource(domain,levelM,{originalDomain=domain,portionId='default
  // Geometry is a complete contour capped by original P only. Child P affects
  // its explicit binding and later exact physical clipping, never this source.
  // Share those immutable components across actual child scopes in this operation.
- const entries=domainEvidence(evidenceFor(budget).sources,originalDomain,originalDomain),cacheKey=JSON.stringify([levelM,portionId,preserveNativeKnots]);
+ const entries=domainEvidence(evidenceFor(budget).sources,originalDomain,originalDomain),cacheKey=JSON.stringify([levelM,portionId,preserveNativeKnots,legacyCaps]);
  let source=entries.get(cacheKey);
- if(!source){source=freeze(constructSourceFresh(originalDomain,levelM,{originalDomain,portionId,ordinal:0,budget,preserveNativeKnots}),budget);entries.set(cacheKey,source);}
+ if(!source){source=freeze(constructSourceFresh(originalDomain,levelM,{originalDomain,portionId,ordinal:0,budget,preserveNativeKnots,legacyCaps}),budget);entries.set(cacheKey,source);}
  if(!ordinal&&domain===originalDomain)return source;
  budget.check(source.axes.length);
  return freeze({axes:source.axes.map(axis=>({...axis,ordinal,axisGeometryBinding:bindingFor(domain,originalDomain)})),diagnostics:source.diagnostics},budget);
@@ -551,9 +652,10 @@ export function resolveFinitePolylineSourceAxis(kernel,axis,budget=createTerrain
  if(entries.has(cacheKey)){budget.check(1);return {...entries.get(cacheKey)};}
  const regenerationOptions={originalDomain,portionId:axis.portionId,ordinal:axis.ordinal,budget};
  const matches=regenerated=>regenerated.axes.length===1&&regenerated.axes[0].axisId===axis.axisId&&JSON.stringify(regenerated.axes[0].components)===JSON.stringify(axis.components);
- // Existing dense saved sources retain their original complete construction.
- // Both forms are freshly reconstructed from actual S, never caller evidence.
- if(!matches(constructSource(domain,axis.levelM,regenerationOptions))&&!matches(constructSource(domain,axis.levelM,{...regenerationOptions,preserveNativeKnots:true})))throw fail('Saved finite source differs from deterministic complete native-level regeneration');
+ // Existing compact/dense saved sources retain their original cap policy.
+ // Every form is freshly reconstructed from actual S, never caller evidence,
+ // and the submitted source still passes all independent contact certificates.
+ if(!matches(constructSource(domain,axis.levelM,regenerationOptions))&&!matches(constructSource(domain,axis.levelM,{...regenerationOptions,legacyCaps:true}))&&!matches(constructSource(domain,axis.levelM,{...regenerationOptions,preserveNativeKnots:true,legacyCaps:true})))throw fail('Saved finite source differs from deterministic complete native-level regeneration');
  const {current:resolved}=validateActual(axis,domain,originalDomain,budget);
  freeze(resolved,budget);entries.set(cacheKey,resolved);budget.check(1);return {...resolved};
 }

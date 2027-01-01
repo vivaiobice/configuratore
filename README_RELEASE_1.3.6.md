@@ -1,3 +1,7 @@
+<!-- release-documentation:historical -->
+> **Documento storico:** il testo descrive la propria release/data e gli esiti di allora; non va usato come istruzione operativa o di pubblicazione corrente.
+> Per lo stato attuale e i riferimenti validi vedere [STATO_PIATTAFORMA.md](STATO_PIATTAFORMA.md) e [DOCUMENTAZIONE_RELEASE.md](DOCUMENTAZIONE_RELEASE.md): nel quadro 1.3.13 il backend Counts è già attivo; sospensioni e 404 citati sotto si riferiscono al momento storico descritto.
+
 # Release 1.3.6 — Conteggi
 
 Pacchetto completo Configuratore + Conteggi del 9 ottobre 2026, versione coordinata **1.3.6 · LIVE**. Questa revisione conserva il funzionamento della mappa e del 3D; «Adatta al terreno» resta escluso su richiesta dell’utente.

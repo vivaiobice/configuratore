@@ -1,0 +1,35 @@
+{
+  "version": "1.3.16",
+  "baseVersion": "1.3.15",
+  "date": "2027-01-01",
+  "tests": {
+    "tests": 221,
+    "pass": 221,
+    "fail": 0,
+    "skipped": 0
+  },
+  "syntax": {
+    "files": 238,
+    "errors": 0
+  },
+  "browserVisualCheckCompleted": false,
+  "liveRegistrationCreatedForTest": false,
+  "remoteChanges": false,
+  "checks": [
+    "Registration awaits session and profile before completion hook; failure remains visible",
+    "Anonymous post-promotion session rejected",
+    "Exclusion toggle changes actual L-field topology and restores independent portion rows",
+    "Passage groups toggle atomically",
+    "Changed geometry cannot restore stale designs",
+    "Certified terrain replays after exact restoration and survives cloud serialization",
+    "Undo/redo snapshots immutable and isolated by owner/project/field",
+    "Field trash outside closed edit menu; confirmation retained",
+    "Source disclosure preserves attribution",
+    "Existing mobile, media, counts authentication, offline and release checks pass"
+  ],
+  "knownLimitations": [
+    "No real-browser visual or physical-device test performed: browser binary unavailable in environment",
+    "New-account end-to-end creation not performed against production; registration verified with mocked session/profile flow",
+    "Existing terrain geometry limitations documented in QA_RELEASE_1.3.14.md remain open; full geometry suite not repeated"
+  ]
+}

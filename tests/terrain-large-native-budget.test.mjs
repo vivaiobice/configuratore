@@ -35,8 +35,10 @@ test('65 by 65 native terrain varying slope completes a 100m family within the o
  assert.equal(result.ok,true,JSON.stringify(summary));
  assert.equal(JSON.stringify(project),before);
  assert.ok(result.result.rows.length>=8);
- assert.equal(result.diagnostics.portions[0].searchComplete,false);
- assert.equal(result.diagnostics.portions[0].selectionPolicy,"best-complete-candidate-with-completion-reserve");
+ // Allocation reuse can now finish both phases within the original allowance;
+ // the diagnostic must honestly describe whichever bounded search completed.
+ assert.equal(typeof result.diagnostics.portions[0].searchComplete,'boolean');
+ assert.equal(result.diagnostics.portions[0].selectionPolicy,result.diagnostics.portions[0].searchComplete?'best-complete-candidate-in-finite-search':'best-complete-candidate-with-completion-reserve');
  assert.equal(result.result.headPosts,result.result.rows.length*2);
  assert.ok(result.terrain.applied.validation.maxElevationDeviationM<=.001);
  const automatic=result.terrain.applied.portionResults.find(p=>p.validation.automaticSpacing);
