@@ -5,8 +5,8 @@ import {parseHTML} from 'linkedom';
 import {createMobileUI} from '../src/mobile-ui.js';
 
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
-const parameterOrder=['plant','material','information','cadastre','soil','portions','curve','exclusions'];
-const mapOrder=['portions','curve','exclusions','plant','material','information','cadastre','soil'];
+const parameterOrder=['portions','curve','material','cadastre','soil','information'];
+const mapOrder=['portions','curve','material','cadastre','soil','information'];
 
 function setup(){
  const {document}=parseHTML(html);globalThis.document=document;globalThis.window={};
@@ -101,4 +101,11 @@ test('field detail opens Media for its active field',()=>{
  ui.navigate('detail');
  const button=document.querySelector('#mobile-detail-media');assert.ok(button,'detail exposes Media');button.click();
  assert.equal(selected,'field-media');
+});
+
+test('mobile parameter menu opens one bottom window, emits soil activation and returns the original controls after close',()=>{
+ const c=setup(),{$}=c,select=$('#soil-layer-select'),opened=[];c.document.addEventListener('refinement-open',event=>opened.push(event.detail.section));c.ui.navigate('parameters');
+ $('[data-refinement="soil"]>summary').click();assert.equal($('.mobile-sheet').hidden,false);assert.equal($('.mobile-sheet').dataset.section,'soil');assert.ok($('.mobile-sheet').contains(select));assert.deepEqual(opened,['soil']);
+ $('#mobile-close-sheet').click();assert.equal($('.mobile-sheet').hidden,true);assert.ok($('#mobile-parameters-body').contains(select));
+ assert.ok($('#mobile-app .project-history-actions'));assert.equal($('#refinement-exclusions-body .project-history-actions'),null);
 });

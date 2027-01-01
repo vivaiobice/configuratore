@@ -1,72 +1,74 @@
-import {toggleExclusion,createProjectHistory} from './exclusion-variants.js?v=1.3.16';
-import {fieldCalculationInputs} from './field-calculation-inputs.js?v=1.3.16';
-import {createTerrainCalculationPresentationCache} from './terrain-calculation-presentation-cache.js?v=1.3.16';
-import {mountReleaseVersion} from './release-version.js?v=1.3.16';
-import {createTerrainController,checkpointTerrainProposal,terrainPortionEditorState} from './terrain-controller.js?v=1.3.16';
-import {terrainUsesCertifiedQuantities} from './terrain-report-summary.js?v=1.3.16';
-import {createTerrainCoreMount} from './terrain-core-presentation.js?v=1.3.16';
-import {createCadastralCoordinator} from './cadastral-auto.js?v=1.3.16';
-import {createUserProjectsView,loadUserProjectsData} from './user-projects-view.js?v=1.3.16';
-import { createInitialState, mergeProjectState, applyGeometryWithSuggestedOrientation, normalizeMapState } from './state.js?v=1.3.16';
-import { createMobileUI } from './mobile-ui.js?v=1.3.16';
-import {createFieldMediaStore} from './field-media-store.js?v=1.3.16';
-import {createFieldMediaUI} from './field-media-ui.js?v=1.3.16';
-import { createDesktopLibraryUI } from './desktop-library-ui.js?v=1.3.16';
+import {createRefinementWindows} from './refinement-windows.js?v=1.3.17';
+import {createSoilAutoAnalysis} from './soil-auto-analysis.js?v=1.3.17';
+import {toggleExclusion,createProjectHistory} from './exclusion-variants.js?v=1.3.17';
+import {fieldCalculationInputs} from './field-calculation-inputs.js?v=1.3.17';
+import {createTerrainCalculationPresentationCache} from './terrain-calculation-presentation-cache.js?v=1.3.17';
+import {mountReleaseVersion} from './release-version.js?v=1.3.17';
+import {createTerrainController,checkpointTerrainProposal,terrainPortionEditorState} from './terrain-controller.js?v=1.3.17';
+import {terrainUsesCertifiedQuantities} from './terrain-report-summary.js?v=1.3.17';
+import {createTerrainCoreMount} from './terrain-core-presentation.js?v=1.3.17';
+import {createCadastralCoordinator} from './cadastral-auto.js?v=1.3.17';
+import {createUserProjectsView,loadUserProjectsData} from './user-projects-view.js?v=1.3.17';
+import { createInitialState, mergeProjectState, applyGeometryWithSuggestedOrientation, normalizeMapState } from './state.js?v=1.3.17';
+import { createMobileUI } from './mobile-ui.js?v=1.3.17';
+import {createFieldMediaStore} from './field-media-store.js?v=1.3.17';
+import {createFieldMediaUI} from './field-media-ui.js?v=1.3.17';
+import { createDesktopLibraryUI } from './desktop-library-ui.js?v=1.3.17';
 import {createQuoteUI} from './quote-ui.js?v=55.6.6';
-import { createDesktopQuickCalculator, createSaveFeedback, createDesktopMapFieldAction, createCadastreToggle, createDesktopFieldSelectors, createDesktopMapSearchAction, setToolButtonLabel, syncVertexRemovalButton, renderCadastralParcelStatus } from './desktop-ux.js?v=1.3.16';
-import { readLocalProjects, writeLocalProject } from './local-projects.js?v=1.3.16';
-import { renameArchivedProject as renameArchivedProjectRecord, deleteArchivedProject as deleteArchivedProjectRecord, moveArchivedField as moveArchivedFieldRecord } from './project-archive-actions.js?v=1.3.16';
-import { initMap } from './map.js?v=1.3.16';
-import { calculateProject, calculateManualPlants } from './project-calculator.js?v=1.3.16';
-import { loadDraftRecord, saveDraft, newSessionId, getOwnerSessionId, getConsentState, setConsentState } from './storage.js?v=1.3.16';
-import {migrateDraftEnvelope} from './local-migrations.js?v=1.3.16&counts=1';
-import {nativePassageFamilyPresent} from './passage-coordinates.js?v=1.3.16';
-import {checkpointBeforeSwitch,restoreWorkspaceForOwner,restoreVersionConflict} from './tool-switch.js?v=1.3.16';
+import { createDesktopQuickCalculator, createSaveFeedback, createDesktopMapFieldAction, createCadastreToggle, createDesktopFieldSelectors, createDesktopMapSearchAction, setToolButtonLabel, syncVertexRemovalButton, renderCadastralParcelStatus } from './desktop-ux.js?v=1.3.17';
+import { readLocalProjects, writeLocalProject } from './local-projects.js?v=1.3.17';
+import { renameArchivedProject as renameArchivedProjectRecord, deleteArchivedProject as deleteArchivedProjectRecord, moveArchivedField as moveArchivedFieldRecord } from './project-archive-actions.js?v=1.3.17';
+import { initMap } from './map.js?v=1.3.17';
+import { calculateProject, calculateManualPlants } from './project-calculator.js?v=1.3.17';
+import { loadDraftRecord, saveDraft, newSessionId, getOwnerSessionId, getConsentState, setConsentState } from './storage.js?v=1.3.17';
+import {migrateDraftEnvelope} from './local-migrations.js?v=1.3.17&counts=1';
+import {nativePassageFamilyPresent} from './passage-coordinates.js?v=1.3.17';
+import {checkpointBeforeSwitch,restoreWorkspaceForOwner,restoreVersionConflict} from './tool-switch.js?v=1.3.17';
 import {resolveIntegrationConfig,buildCountsUrl} from './counts-routes.js?v=counts1';
 import {createFieldDirectory,fieldRouteParams,writePendingFieldContext,clearPendingFieldContext} from './field-directory.js?v=counts1';
-import {mountToolMenu} from './tool-menu.js?v=1.3.16';
-import {createDesktopCountsGateway} from './counts-desktop-gateway.js?v=1.3.16';
+import {mountToolMenu} from './tool-menu.js?v=1.3.17';
+import {createDesktopCountsGateway} from './counts-desktop-gateway.js?v=1.3.17';
 import {setLocalOwnerScope} from './local-owner-scope.js';
-import { APP_CONFIG } from './config.js?v=1.3.16';
-import {COUNTS_CONFIG} from '../conteggi/config.js?v=1.3.16';
+import { APP_CONFIG } from './config.js?v=1.3.17';
+import {COUNTS_CONFIG} from '../conteggi/config.js?v=1.3.17';
 import {rememberCountsOwner} from './counts-offline-owner.js';
-import {installIdentityGuard,bindBackendToIdentity} from './identity-guard.js?v=1.3.16';
-import {mountWorkspaceRestoreGate,workspaceContextMatches} from './workspace-restore-gate.js?v=1.3.16';
-import { connectSupabase, createBackend, projectPayloadToArchiveItem } from './backend.js?v=1.3.16';
+import {installIdentityGuard,bindBackendToIdentity} from './identity-guard.js?v=1.3.17';
+import {mountWorkspaceRestoreGate,workspaceContextMatches} from './workspace-restore-gate.js?v=1.3.17';
+import { connectSupabase, createBackend, projectPayloadToArchiveItem } from './backend.js?v=1.3.17';
 import { requireSecureConnection } from './secure-context.js';
 import { projectContactFromProfile, missingProjectProfileFields, assertSavedRevision } from './project-profile.js';
-import { createCloudService, hydrateOwnedProjects } from './cloud.js?v=1.3.16';
+import { createCloudService, hydrateOwnedProjects } from './cloud.js?v=1.3.17';
 import { mergeCloudSnapshot } from './cloud-state.js';
 import { createSyncQueue } from './sync-queue.js';
 import { createIndexedDbSyncAdapter } from './indexeddb-sync-adapter.js';
-import { createProjectSync } from './project-sync.js?v=1.3.16';
-import {ensureQuoteRevision} from './quote-sync.js?v=1.3.16';
-import { buildCloudSnapshot } from './cloud-project-model.js?v=1.3.16';
+import { createProjectSync } from './project-sync.js?v=1.3.17';
+import {ensureQuoteRevision} from './quote-sync.js?v=1.3.17';
+import { buildCloudSnapshot } from './cloud-project-model.js?v=1.3.17';
 import { parseResumeParams } from './resume.js';
 import { adviseProject } from './project-advisor.js';
-import { ensureProjectFields, updateActiveFieldProject, updateProjectField, addProjectField, duplicateProjectField, switchProjectField, removeActiveProjectField, renameActiveProjectField, autoNameActiveProjectField, activeField } from './fields.js?v=1.3.16';
+import { ensureProjectFields, updateActiveFieldProject, updateProjectField, addProjectField, duplicateProjectField, switchProjectField, removeActiveProjectField, renameActiveProjectField, autoNameActiveProjectField, activeField } from './fields.js?v=1.3.17';
 import {createCadastralReferenceEditor} from './cadastral-reference-editor.js?v=1.0.2';
 import {createSoilMapController} from './soil-map.js?v=55.4';
 import {SOIL_LAYER_LABELS,soilProfileIsCurrent} from './soil.js?v=55.3';
-import {renderSoilCard} from './soil-card.js?v=55.1';
+import {renderSoilCard} from './soil-card.js?v=1.3.17';
 import {createViewMode} from './view-mode.js?v=55.4';
 import {resolveEditableProjectCode} from './project-code-loader.js?v=55.2';
-import {prepareReportContext,REPORT_CONTEXT_KEY} from './report-context.js?v=1.3.16';
-import {serializeTerrainSnapshot} from './terrain-serialization.js?v=1.3.16';
-import {createReportProjectSource,hasReportProjectChanges} from './report-project-source.js?v=1.3.16';
+import {prepareReportContext,REPORT_CONTEXT_KEY} from './report-context.js?v=1.3.17';
+import {serializeTerrainSnapshot} from './terrain-serialization.js?v=1.3.17';
+import {createReportProjectSource,hasReportProjectChanges} from './report-project-source.js?v=1.3.17';
 import {installPenTapFallback} from './pen-tap.js?v=55.5';
 import { createFieldLocationCoordinator, resolveFieldLocation } from './field-location.js?v=51';
 import { normalizeHeadlandForMechanization } from './project-rules.js';
 import { OTHER_MATERIAL_VALUE, listVarieties, listClonesForVariety, listRootstocksForSelection, isOtherMaterialSelection, isKnownCloneForVariety, isKnownRootstockForSelection } from './plant-catalog.js?v=45';
-import { createAuthService } from './auth-service.js?v=1.3.16';
-import { createAuthBridge } from './auth-bridge.js?v=1.3.16';
-import { createProfileUI } from './profile-ui.js?v=1.3.16';
+import { createAuthService } from './auth-service.js?v=1.3.17';
+import { createAuthBridge } from './auth-bridge.js?v=1.3.17';
+import { createProfileUI } from './profile-ui.js?v=1.3.17';
 import { initializeTheme } from './theme.js?v=45';
 import { REPORT_HANDOFF_KEY } from './report-handoff.js?v=45';
 import { normalizeOrientationDeg,formatOrientationDeg } from './orientation.js?v=45';
-import { resolveRowCurvePoints,getRowCurveSegments } from './row-curves.js?v=1.3.16';
+import { resolveRowCurvePoints,getRowCurveSegments } from './row-curves.js?v=1.3.17';
 import {curveControlRange,nextCurveControlPoint} from './row-curve-control-state.js';
-import {rowPortionEditorState,rowPortionDesignPatch,nextPortionCurvePoint,renderRowPortionPicker,NO_ROW_PORTION} from './row-portion-editor.js?v=1.3.16';
+import {rowPortionEditorState,rowPortionDesignPatch,nextPortionCurvePoint,renderRowPortionPicker,NO_ROW_PORTION} from './row-portion-editor.js?v=1.3.17';
 import { normalizePublicProjectCode, buildPublicProjectUrl } from './public-project-access.js?v=45';
 
 const $ = (selector) => document.querySelector(selector);
@@ -80,6 +82,7 @@ state = { ...state, project:updateActiveFieldProject(state.project, {
   headlandWidthM:normalizeHeadlandForMechanization(state.project.headlandWidthM, state.project.mechanizedHarvest)
 }) };
 let mapApi = null;
+let refinementWindows=null,soilAnalysis=null;
 let terrainController=null;
 let pendingNativeEndpoint=null;
 let overviewMode=false;
@@ -321,7 +324,7 @@ function calculateAndRender() {
   renderRowPortionPicker($('#row-portion-picker'),overviewMode?{enabled:false}:portionState,selectRowPortion);
   mapApi?.setRowPortions?.({portions:overviewMode||!portionState.enabled?[]:portionState.portions,activeId:activeRowPortionId,onSelect:selectRowPortion,
     canSelect:()=>!overviewMode&&(!mobileUi?.isActive?.()||mobileUi.captureSession().screen==='editor')});
-  syncOrientationControl();
+  syncOrientationControl();refinementWindows?.refreshTitle();syncProjectHistory();
   const areaText = formatArea(result.areaM2);
   const perimeterText = formatMetres(result.perimeterM);
   const rowsText = result.rowCount ? result.rowCount.toLocaleString('it-IT') : '—';
@@ -396,14 +399,23 @@ function patchRowDesign(patch,{extraPatch={}}={}){
 function curveContext(){return portionEditorState().context;}
 function syncCurveEditor(){const editor=portionEditorState();mapApi?.setRowCurveEditor?.({geometry:editor.context.polygon,orientationDeg:editor.orientationDeg,exclusions:editor.context.exclusions,points:editor.points,active:!overviewMode&&!editor.selectionEmpty&&curveEditingActive&&(!editor.active||editor.active.mode==='local')});}
 function patchCurvePoints(points,{preserveControls=false}={}){curveControlInteracting=preserveControls;try{patchRowDesign({rowCurvePoints:resolveRowCurvePoints({...curveContext(),rowCurvePoints:points})});}finally{curveControlInteracting=false;}}
-const projectHistory=createProjectHistory();
-const historyScope=()=>`${authBridge.getState()?.user?.id??'local'}:${state.project.localProjectId??''}:${state.project.activeFieldId??''}`;
-function syncProjectHistory(){const flags=projectHistory.status(historyScope());for(const action of ['undo','redo']){const button=$(`#project-${action}`);if(button)button.disabled=!flags[action];}}
+const projectHistory=createProjectHistory({encode:serializeTerrainSnapshot,decode:value=>ensureProjectFields(JSON.parse(value))});
+const historyScope=()=>`${authBridge.getState()?.user?.id??'local'}:${state.project.localProjectId??''}`;
+let historyGroup=null,historyInputTarget=null,historyGroupIndex=0;
+function recordProjectHistory(before,{group=historyGroup}={}){
+ if(!state.project.localProjectId)state={...state,project:{...state.project,localProjectId:newSessionId()}};
+ try{projectHistory.record({...before,localProjectId:state.project.localProjectId},state.project,historyScope(),{group});}catch{projectHistory.clear();setStatus('Cronologia azzerata: questa modifica supera lo spazio disponibile. Il progetto resta aperto.');}syncProjectHistory();
+}
+function startHistoryGroup(event){const input=event.target?.closest?.('input,textarea');historyInputTarget=input;historyGroup=input?`input-${++historyGroupIndex}`:null;}
+document.addEventListener('pointerdown',startHistoryGroup,true);document.addEventListener('focusin',startHistoryGroup,true);
+document.addEventListener('input',event=>{if(event.target!==historyInputTarget)startHistoryGroup(event);},true);
+document.addEventListener('change',()=>{historyGroup=null;historyInputTarget=null;});
+function syncProjectHistory(){const flags=projectHistory.status(historyScope());for(const action of ['undo','redo']){const button=$(`#project-${action}`);if(button)button.disabled=identityFrozen||!flags[action];}}
 function restoreProjectHistory(action){
- if(identityFrozen||overviewMode)return;
- const previous=projectHistory.move(action,activeField(state.project),historyScope());if(!previous)return;
+ if(identityFrozen)return;
+ const previous=projectHistory.move(action,state.project,historyScope());if(!previous)return;
  terrainController?.cancel();mapApi?.stopTools();
- state={...state,project:updateProjectField(state.project,state.project.activeFieldId,previous)};summarySaveFeedback.dirty();persist();loadActiveFieldOnMap();syncProjectHistory();projectSync?.schedule('project_history');
+ state={...state,project:ensureProjectFields(previous)};summarySaveFeedback.dirty();persist();loadActiveFieldOnMap();syncProjectHistory();projectSync?.schedule('project_history');
 }
 function renderCurveControls(){
   const list=$('#curve-points-list');if(!list)return;
@@ -428,14 +440,14 @@ function renderCurveControls(){
     card.append(heading,position,offset);list.append(card);
   });
 }
-function patchProject(patch) { terrainController?.close3D(); if(overviewMode&&!Object.keys(patch).every(key=>['localProjectName','campaignYear'].includes(key)))return;const before=state.project; state = mergeProjectState(state, patch);projectHistory.record(activeField(before),activeField(state.project),historyScope());syncProjectHistory(); summarySaveFeedback.dirty(); persist(); calculateAndRender(); projectSync?.schedule('project_changed'); }
+function patchProject(patch,{group=historyGroup}={}) { terrainController?.close3D(); if(overviewMode&&!Object.keys(patch).every(key=>['localProjectName','campaignYear'].includes(key)))return;const before=state.project; state = mergeProjectState(state, patch);recordProjectHistory(before,{group}); summarySaveFeedback.dirty(); persist(); calculateAndRender(); projectSync?.schedule('project_changed'); }
 
 function patchMaterialProject(patch) {
   if(overviewMode)return;
-  const before=activeField(state.project);
+  const before=state.project;
   state = mergeProjectState(state, patch);
   state = { ...state, project:autoNameActiveProjectField(state.project) };
-  projectHistory.record(before,activeField(state.project),historyScope());syncProjectHistory();
+  recordProjectHistory(before);
   summarySaveFeedback.dirty();
   persist(); calculateAndRender(); renderFieldManager(); projectSync?.schedule('material_changed');
 }
@@ -449,11 +461,11 @@ const fieldLocationCoordinator=createFieldLocationCoordinator({
 });
 function patchGeometry(geometry, patch = {}) {
   if(overviewMode)return;
-  const before=activeField(state.project);
+  const before=state.project;
   terrainController?.close3D();
   const proposed = applyGeometryWithSuggestedOrientation({ ...state.project, ...patch }, geometry);
   state = { ...state, project:updateActiveFieldProject(state.project, { ...patch, geometry:proposed.geometry, orientationDeg:proposed.orientationDeg, orientationLocked:proposed.orientationLocked }) };
-  projectHistory.record(before,activeField(state.project),historyScope());syncProjectHistory();
+  recordProjectHistory(before);
   summarySaveFeedback.dirty();
   syncOrientationControl();
   persist();
@@ -578,8 +590,7 @@ terrainController=createTerrainController({document,getProject:()=>overviewMode|
   const checkpoint=checkpointTerrainProposal({state,proposal,context,currentContext:terrainContext(),mergeState:mergeProjectState,saveCheckpoint:candidate=>saveDraft(globalThis.localStorage,candidate,captureWorkspace())});
   if(pendingNativeEndpoint?.proposal===proposal){pendingNativeEndpoint.committed=true;pendingNativeEndpoint.release();}
   if(Object.hasOwn(context,'terrainNextPortionId'))activeRowPortionId=context.terrainNextPortionId;
-  projectHistory.record(activeField(state.project),activeField(checkpoint.project),historyScope());
-  state=checkpoint;syncProjectHistory();summarySaveFeedback.dirty();calculateAndRender();projectSync?.schedule('terrain_applied');return true;
+  const before=state.project;state=checkpoint;recordProjectHistory(before);summarySaveFeedback.dirty();calculateAndRender();projectSync?.schedule('terrain_applied');return true;
  }});
 // Every map-edit entry restores the 2D camera before installing edit handles.
 for(const method of ['beginDraw','beginExclusionDraw','beginLinearExclusionDraw','beginVertexEditing','beginExclusionEditing','beginVertexRemoval']){
@@ -589,11 +600,28 @@ if(mapApi?.setRowCurveEditor){const edit=mapApi.setRowCurveEditor;mapApi.setRowC
 void terrainController.refresh();
 
 const soilMap=mapApi?.map?createSoilMapController({map:mapApi.map,onStatus:message=>{const status=$('#soil-status');if(status&&message)status.textContent=message;},onObservation:(result,layer)=>{const card=$('#soil-point-card');if(card)renderSoilCard(card,result,{layer,close:true});}}):null;
-function renderSoilProfile(){const box=$('#soil-profile');if(!box)return;box.replaceChildren();const profile=state.project.soil,data=profile?.cartographic??profile;$('#soil-analyze').textContent=data?'Aggiorna dati suolo':'Analizza suolo del campo';if(!data?.description)return;renderSoilCard(box,data,{layer:data.layer});const source=document.createElement('p');source.textContent=`${data.samples||1} punti consultati · rilevazione ${data.retrievedAt||data.observedAt?new Date(data.retrievedAt||data.observedAt).toLocaleDateString('it-IT'):'non datata'}`;box.append(source);if(!soilProfileIsCurrent(profile,state.project.geometry)){const note=document.createElement('p');note.textContent='Perimetro modificato: aggiorna i dati del suolo.';box.append(note);}}
-$('#soil-button')?.addEventListener('click',()=>{if(!soilMap)return;soilMap.setActive(!soilMap.isActive());$('#soil-button').setAttribute('aria-pressed',String(soilMap.isActive()));$('#soil-legend').hidden=!soilMap.isActive();if(!soilMap.isActive())$('#soil-point-card').hidden=true;});
-$('#soil-layer-select')?.addEventListener('change',event=>{soilMap?.setLayer(event.target.value);$('#soil-legend').textContent=`${SOIL_LAYER_LABELS[event.target.value]} · Regione Piemonte · 1:50.000`;$('#soil-point-card').hidden=true;});
-async function analyzeActiveSoil(){const button=$('#soil-analyze');if(!button||button.disabled)return null;const id=state.project.activeFieldId;button.disabled=true;try{const soil=await (isMobileMap()?soilMap?.analyzeAll(state.project.geometry,{refresh:true}):soilMap?.analyze(state.project.geometry,{refresh:true}));if(soil&&id===state.project.activeFieldId){patchProject({soil});renderSoilProfile();return soil;}return null;}finally{button.disabled=false;}}
-$('#soil-analyze')?.addEventListener('click',analyzeActiveSoil);
+function renderSoilProfile(dataOverride=null,theme=$('#soil-layer-select')?.value??'texture'){
+ const box=$('#soil-profile');if(!box)return;box.replaceChildren();
+ const profile=state.project.soil,data=dataOverride??profile?.cartographic??profile;
+ if(!data?.description||!soilProfileIsCurrent(profile,state.project.geometry)&&!dataOverride)return;
+ const display={...data,layer:theme,description:data[theme]??data.description};
+ renderSoilCard(box,display,{layer:theme,attribution:false});
+}
+soilAnalysis=createSoilAutoAnalysis({
+ getContext:()=>({ownerId:authBridge.getState()?.user?.id,projectId:state.project.localProjectId,fieldId:state.project.activeFieldId,geometry:overviewMode||identityFrozen?null:state.project.geometry}),
+ getProfile:()=>state.project.soil,
+ setLayer:theme=>{soilMap?.setLayer(theme);if($('#soil-legend'))$('#soil-legend').hidden=true;if($('#soil-point-card'))$('#soil-point-card').hidden=true;},
+ analyze:(ring,options)=>soilMap?.analyze(ring,options),
+ apply:soil=>{patchProject({soil},{group:null});},
+ onStatus:message=>{const node=$('#soil-status');if(node)node.textContent=message;},
+ onResult:(data,theme)=>{const box=$('#soil-profile');if(!data){box?.replaceChildren();return;}renderSoilProfile(data,theme);}
+});
+document.addEventListener('refinement-open',event=>{if(event.detail?.section==='soil')openSoilAnalysis();});
+document.addEventListener('refinement-close',event=>{if(event.detail?.section==='soil')soilAnalysis?.cancel();});
+function openSoilAnalysis(){const select=$('#soil-layer-select');if(select){select.value='texture';select.dispatchEvent(new Event('change',{bubbles:true}));}}
+$('#soil-layer-select')?.addEventListener('change',event=>void soilAnalysis.request(event.target.value));
+async function analyzeActiveSoil(){return soilAnalysis.request($('#soil-layer-select')?.value??'texture',{refresh:true});}
+
 
 $('#row-spacing').value = state.project.rowSpacingM ?? 2.5;
 $('#plant-spacing').value = state.project.plantSpacingM ?? 0.9;
@@ -751,6 +779,7 @@ function enterOverviewMode(){
 }
 
 function loadActiveFieldOnMap() {
+  refinementWindows?.close({focus:false});soilAnalysis?.cancel();
   terrainController?.close3D();
   overviewMode=false;setOverviewControls(false);
   curveEditingActive=false;
@@ -767,7 +796,8 @@ function loadActiveFieldOnMap() {
 
 $('#field-name')?.addEventListener('input', (event) => {
   if(overviewMode)return;
-  state = { ...state, project:renameActiveProjectField(state.project, event.target.value) };
+  const before=state.project;
+  state = { ...state, project:renameActiveProjectField(state.project, event.target.value) };recordProjectHistory(before);
   summarySaveFeedback.dirty();
   persist();
   desktopFieldSelectors.render(state.project.fields ?? [],overviewMode?'':state.project.activeFieldId);
@@ -786,8 +816,8 @@ function updatePlantingStatus(event){
 $('#planting-status')?.addEventListener('change',updatePlantingStatus);
 $('#planting-status-desktop')?.addEventListener('change',updatePlantingStatus);
 $('#project-name')?.addEventListener('input',(event)=>patchProject({localProjectName:event.target.value}));
-$('#add-field-button')?.addEventListener('click', () => { state = { ...state, project:addProjectField(state.project) }; summarySaveFeedback.dirty();persist(); loadActiveFieldOnMap(); });
-$('#remove-field-button')?.addEventListener('click', () => { if ((state.project.fields?.length ?? 1) <= 1) return; if (!globalThis.confirm?.('Rimuovere il campo attivo dal progetto?')) return; state = { ...state, project:removeActiveProjectField(state.project) };summarySaveFeedback.dirty(); persist(); loadActiveFieldOnMap(); });
+$('#add-field-button')?.addEventListener('click', () => { const before=state.project;state = { ...state, project:addProjectField(state.project) };recordProjectHistory(before); summarySaveFeedback.dirty();persist(); loadActiveFieldOnMap(); });
+$('#remove-field-button')?.addEventListener('click', () => { if ((state.project.fields?.length ?? 1) <= 1) return; if (!globalThis.confirm?.('Rimuovere il campo attivo dal progetto?')) return; const before=state.project;state = { ...state, project:removeActiveProjectField(state.project) };recordProjectHistory(before);summarySaveFeedback.dirty(); persist(); loadActiveFieldOnMap(); });
 
 function isMobileMap() { return viewMode.isMobile(); }
 installPenTapFallback(document.body,()=>viewMode.isTablet()&&!isMobileMap()||Boolean(publicProjectDialog?.open),{onMapTap:event=>{
@@ -797,7 +827,7 @@ installPenTapFallback(document.body,()=>viewMode.isTablet()&&!isMobileMap()||Boo
 }});
 function startDrawingField() { if(overviewMode)return;patchProject({ sourceType:'manual' }); mapApi?.beginDraw(); }
 function addFieldAndStartDrawing(){
-  if(state.project.geometry){state={...state,project:addProjectField(state.project)};summarySaveFeedback.dirty();persist();loadActiveFieldOnMap();}
+  if(state.project.geometry){const before=state.project;state={...state,project:addProjectField(state.project)};recordProjectHistory(before);summarySaveFeedback.dirty();persist();loadActiveFieldOnMap();}
   startDrawingField();
 }
 const desktopMapFieldAction=createDesktopMapFieldAction({document,addField:addFieldAndStartDrawing,finishDraw:()=>mapApi?.finishDraw()});
@@ -904,7 +934,7 @@ const exclusionHome = document.createComment('exclusions-home');
 exclusionPanel?.before(exclusionHome);
 let fullscreenScrollY = 0;
 function placeMapForViewport() {
-  if (!mapWrap || !appShell || !panelScroll || !stepOne) return;
+  if (!mapWrap || !appShell || !panelScroll) return;
   if (mobileUi?.isActive?.()&&isMobileMap()) { mobileUi.sync();requestAnimationFrame(()=>mapApi?.map?.resize?.()); return; }
   if (mobileUi?.isActive?.())mobileUi.sync();
   if (mapWrap.classList.contains('fullscreen-map')) { mobileUi?.sync(); requestAnimationFrame(()=>mapApi?.map?.resize?.()); return; }
@@ -912,8 +942,7 @@ function placeMapForViewport() {
   if (mobile) mapApi?.stopTools();
   const drawButton=$('#draw-button');
   if (drawButton) drawButton.textContent=mobile ? 'Apri editor mappa' : 'Disegna terreno';
-  if (mobile) stepOne.insertAdjacentElement('afterend', mapWrap);
-  else if (mapWrap.parentElement !== appShell) appShell.append(mapWrap);
+  if (!mobile && mapWrap.parentElement !== appShell) appShell.append(mapWrap);
   mobileUi?.sync();
   requestAnimationFrame(() => mapApi?.map?.resize?.());
 }
@@ -968,13 +997,13 @@ function ensureLocalProjectIdentity(name = '') {
 function beginMobileNewField() {
   snapshotMobileTransaction();
   const fields = state.project.fields ?? [];
-  if (!(fields.length === 1 && !fields[0].geometry)) state = { ...state, project:addProjectField(state.project) };
+  if (!(fields.length === 1 && !fields[0].geometry)){const before=state.project;state = { ...state, project:addProjectField(state.project) };recordProjectHistory(before);}
   persist(); loadActiveFieldOnMap(); mapApi?.beginDraw();
 }
 function beginMobileEdit() { snapshotMobileTransaction(); }
 function cancelMobileEdit() {
   if (!mobileTransactionSnapshot) return;
-  state = mobileTransactionSnapshot; mobileTransactionSnapshot = null;
+  state = mobileTransactionSnapshot; mobileTransactionSnapshot = null;projectHistory.clear();
   persist(); loadActiveFieldOnMap();
 }
 function promptForProfile(action='salvare') {
@@ -1026,17 +1055,18 @@ function newMobileProject() {
   ensureLocalProjectIdentity('Il mio impianto'); mobileTransactionSnapshot = null; loadActiveFieldOnMap();
 }
 function removeMobileField(fieldId) {
+  const before=state.project;
   const selected = switchProjectField(state.project, fieldId);
   const localProjectId = selected.localProjectId;
   const localProjectName = selected.localProjectName;
   const project = selected.fields.length > 1
     ? removeActiveProjectField(selected)
     : { ...createInitialState().project, localProjectId, localProjectName };
-  state = { ...state, project:ensureProjectFields(project) };
+  state = { ...state, project:ensureProjectFields(project) };recordProjectHistory(before);
   mobileTransactionSnapshot = null; persist(); loadActiveFieldOnMap();
 }
 function duplicateFieldInCurrentProject(fieldId) {
-  state={...state,project:duplicateProjectField(state.project,fieldId)};
+  const before=state.project;state={...state,project:duplicateProjectField(state.project,fieldId)};recordProjectHistory(before);
   persist();loadActiveFieldOnMap();mapApi?.focusActiveField?.();
   setStatus('Copia creata: modifica i punti del perimetro per posizionare il nuovo campo.');
   return state.project.activeFieldId;
@@ -1099,7 +1129,7 @@ mobileUi = createMobileUI({
   stopTools:()=>mapApi?.stopTools(), finishEdit:()=>mapApi?.finishVertexEditing(), undoPoint:()=>mapApi?.undoDrawPoint(), finishDraw:()=>mapApi?.finishDraw(),
   beginNewField:beginMobileNewField, beginEdit:beginMobileEdit, cancelEdit:cancelMobileEdit,
   selectField:(id)=>{ state={...state,project:switchProjectField(state.project,id)};persist();loadActiveFieldOnMap(); },
-  renameField:(field,name)=>{state={...state,project:renameActiveProjectField(switchProjectField(state.project,field.id),name)};persist();loadActiveFieldOnMap();},
+  renameField:(field,name)=>{const before=state.project;state={...state,project:renameActiveProjectField(switchProjectField(state.project,field.id),name)};recordProjectHistory(before);persist();loadActiveFieldOnMap();},
   removeField:removeMobileField,
   duplicateField:duplicateFieldInCurrentProject,beginDuplicateEdit:()=>mapApi?.beginVertexEditing?.(),
   saveProject:saveMobileProject, listProjects:()=>readLocalProjects(globalThis.localStorage), loadProject:loadMobileProject, newProject:newMobileProject,
@@ -1117,6 +1147,8 @@ mobileUi = createMobileUI({
 });
 if(countsConfig.enabled)mountToolMenu({document,onCounts:()=>switchToCounts('resume'),onError:error=>setStatus(error.message||'Conteggi non disponibile.')});
 
+refinementWindows=createRefinementWindows({document,isMobile:isMobileMap,onOpen:section=>{if(section==='soil')openSoilAnalysis();},onClose:section=>{if(section==='soil')soilAnalysis.cancel();}});
+
 desktopLibraryUi=createDesktopLibraryUI({
   openFieldMedia,
   countsEnabled:countsConfig.enabled,openCountsForField,loadCountsForField,
@@ -1124,7 +1156,7 @@ desktopLibraryUi=createDesktopLibraryUI({
   getFieldMetrics:(field)=>calculateFieldPresentation(field),
   isAdmin:()=>authBridge.getState().isAdmin,openUserProjects:()=>userProjectsView.open(),openReport:(item)=>openReportPopup({projectItem:item}),
   selectField:(id)=>{state={...state,project:switchProjectField(state.project,id)};persist();loadActiveFieldOnMap();},
-  renameField:(field,name)=>{state={...state,project:renameActiveProjectField(switchProjectField(state.project,field.id),name)};persist();loadActiveFieldOnMap();},
+  renameField:(field,name)=>{const before=state.project;state={...state,project:renameActiveProjectField(switchProjectField(state.project,field.id),name)};recordProjectHistory(before);persist();loadActiveFieldOnMap();},
   deleteField:(field)=>removeMobileField(field.id),
   duplicateField:(field)=>{duplicateFieldInCurrentProject(field.id);mapApi?.beginVertexEditing?.();},
   openReportForField:(id)=>openReportPopup({fieldId:id}),
@@ -1420,7 +1452,7 @@ async function initializeCloud() {
     cloudBackend=projectBackend;
     let identityCheckpoint;
     const identityGuard=installIdentityGuard({client,ownerId:authState.user?.id,isCoordinated:()=>coordinatedIdentityChange,
-      onSuspend:session=>{identityFrozen=true;identityRequests.abort();countsGateway?.suspend();projectSync?.suspend('identity_changed');rememberCountsOwner(globalThis.localStorage,COUNTS_CONFIG,{user:session?.user??null});},
+      onSuspend:session=>{identityFrozen=true;soilAnalysis?.cancel();refinementWindows?.close({focus:false});identityRequests.abort();countsGateway?.suspend();projectSync?.suspend('identity_changed');rememberCountsOwner(globalThis.localStorage,COUNTS_CONFIG,{user:session?.user??null});},
       onCheckpoint:()=>{identityCheckpoint={state:structuredClone(state),workspace:restoringWorkspace&&pendingWorkspace?pendingWorkspace:captureWorkspace()};mapApi?.stopTools?.();terrainController?.cancel();if(!saveDraft(globalThis.localStorage,identityCheckpoint.state,identityCheckpoint.workspace))throw new Error('Salvataggio locale non disponibile');},
       onHide:(problem,session)=>{
         identitySaveFailed=Boolean(problem);authService.invalidateSession(session);

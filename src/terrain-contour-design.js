@@ -1,11 +1,11 @@
-import {hydrateTerrainRows} from './terrain-row-mirror.js?v=1.3.16';
-import {TERRAIN_ROW_PREVIEW_CONVENTION,TERRAIN_ROW_PREVIEW_TOLERANCE_M} from './terrain-row-preview.js?v=1.3.16';
-import {sourceManualRows,manualAxes,manualStraightIntent,preserveFlatManualQuantities} from './terrain-manual-axes.js?v=1.3.16';
-import {groundSpaceManualAxes} from './terrain-ground-spacing.js?v=1.3.16';
+import {hydrateTerrainRows} from './terrain-row-mirror.js?v=1.3.17';
+import {TERRAIN_ROW_PREVIEW_CONVENTION,TERRAIN_ROW_PREVIEW_TOLERANCE_M} from './terrain-row-preview.js?v=1.3.17';
+import {sourceManualRows,manualAxes,manualStraightIntent,preserveFlatManualQuantities} from './terrain-manual-axes.js?v=1.3.17';
+import {groundSpaceManualAxes} from './terrain-ground-spacing.js?v=1.3.17';
 import {
   createTerrainBudget
 }
-from './terrain-budget.js?v=1.3.16';
+from './terrain-budget.js?v=1.3.17';
 import {
   exactDomain,
   Q,
@@ -20,35 +20,35 @@ import {
   cmp,
   sqrtBounds
 }
-from './terrain-exact.js?v=1.3.16';
+from './terrain-exact.js?v=1.3.17';
 import {
   toUTM
 }
-from './coordinate-system.js?v=1.3.16';
+from './coordinate-system.js?v=1.3.17';
 import {
   buildContourFamily,
   measureContourAxes
 }
-from './terrain-contour-family.js?v=1.3.16';
+from './terrain-contour-family.js?v=1.3.17';
 import {
   createContourDomain,createCanonicalCutChildDomain,createCanonicalCutPhysicalDomain,deriveCanonicalCutScopes
 }
-from './terrain-contour-domain.js?v=1.3.16';
+from './terrain-contour-domain.js?v=1.3.17';
 import {
   legacyTerrainInputs,
   terrainGeometryInputHash,
   readTerrainEnvelope,
   createContourEnvelope
 }
-from './terrain-replay.js?v=1.3.16';
+from './terrain-replay.js?v=1.3.17';
 import {
   validateTerrainModel,terrainInputHash
 }
-from './terrain-model.js?v=1.3.16';
+from './terrain-model.js?v=1.3.17';
 import {
   resolveRowPortions
 }
-from './row-portions.js?v=1.3.16';
+from './row-portions.js?v=1.3.17';
 import {
   polygonMetrics,
   estimatePlantsFromRows,
@@ -58,31 +58,31 @@ from './geometry.js?v=45';
 import {
   calculateProject
 }
-from './project-calculator.js?v=1.3.16';
+from './project-calculator.js?v=1.3.17';
 import {
   assertTerrainSerializationBudget
 }
-from './terrain-serialization.js?v=1.3.16';
+from './terrain-serialization.js?v=1.3.17';
 import {
   certifyUniformPlaneSupport,
   measureSurfaceFootprint,
   measureSurfaceUnion,createRegularTerrainRegionOperations,sumMeasuredSurfaceAreas,compareMeasuredSurfaceAreas,measuredSurfaceAreasComparable
 }
-from './terrain-surface-bands.js?v=1.3.16';
-import {buildTerrainPassage} from './terrain-passage.js?v=1.3.16';
-import {resolveTerrainExclusionGroups} from './terrain-exclusion-groups.js?v=1.3.16';
-import {SOURCE_DOMAIN_AXIS_CONVENTION} from './terrain-axis-geometry.js?v=1.3.16';
-import {FINITE_POLYLINE_AXIS_CONVENTION} from './terrain-polyline-source.js?v=1.3.16';
-import {canonicalCutDomainScope} from './terrain-canonical-domain.js?v=1.3.16';
-import {measureDomainSurfaceArea} from './terrain-surface-bands.js?v=1.3.16';
-import {validateCoordinate} from './coordinate-editor.js?v=1.3.16';
+from './terrain-surface-bands.js?v=1.3.17';
+import {buildTerrainPassage} from './terrain-passage.js?v=1.3.17';
+import {resolveTerrainExclusionGroups} from './terrain-exclusion-groups.js?v=1.3.17';
+import {SOURCE_DOMAIN_AXIS_CONVENTION} from './terrain-axis-geometry.js?v=1.3.17';
+import {FINITE_POLYLINE_AXIS_CONVENTION} from './terrain-polyline-source.js?v=1.3.17';
+import {canonicalCutDomainScope} from './terrain-canonical-domain.js?v=1.3.17';
+import {measureDomainSurfaceArea} from './terrain-surface-bands.js?v=1.3.17';
+import {validateCoordinate} from './coordinate-editor.js?v=1.3.17';
 const failure=(status,message)=>Object.assign(new Error(message),{
   status
 });
 export {
   measureContourAxes
 }
-from './terrain-contour-family.js?v=1.3.16';
+from './terrain-contour-family.js?v=1.3.17';
 function geometryNodes(value) {
   if(Array.isArray(value)){
     if((value.length===2||value.length===3)&&value.every(Number.isFinite))return 1;

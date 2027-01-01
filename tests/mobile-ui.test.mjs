@@ -176,11 +176,11 @@ test('mobile excluded areas and soil retain their refinement cards through deskt
  assert.equal(exclusions.closest('[data-refinement]').dataset.refinement,'exclusions');
  assert.equal(soil.closest('[data-refinement]').dataset.refinement,'soil');
  c.ui.navigate('editor');$('[data-sheet="cuts"]').click();
- assert.ok($('#mobile-refinement-controls').contains(exclusions));
+ assert.ok($('[data-content="exclusions"]').contains(exclusions));
  assert.ok($('#mobile-refinement-controls').contains(soil));
- assert.ok($('#refinement-exclusions-body').contains($('#exclude-line-button')));
+ assert.ok($('[data-content="exclusions"]').contains($('#exclude-line-button')));
  c.desktop();
- assert.ok($('.advanced-body [data-refinement="exclusions"]').contains(exclusions));
+ assert.ok($('#exclusion-management-home [data-refinement="exclusions"]').contains(exclusions));
  assert.ok($('.advanced-body [data-refinement="soil"]').contains(soil));
  assert.ok($('.map-toolbar').contains($('#exclude-line-button')));
 });
@@ -422,7 +422,7 @@ test('mobile refinement starts closed and retains a single editable planting yea
 
 test('mobile refinement moves the original complete card tree between editor, parameters and desktop',()=>{
  const c=setup(),{$}=c,advanced=$('.advanced');
- const controls=['#row-portion-picker','#orientation','#curve-add-button','#exclusion-list','#grape-variety','#soil-layer-select'];
+ const controls=['#row-portion-picker','#orientation','#curve-add-button','#grape-variety','#soil-layer-select'];
  const original=controls.map(selector=>$(selector));
  c.ui.navigate('editor');$('[data-sheet="orientation"]').click();
  const refinement=$('#mobile-refinement-controls');assert.ok(refinement,'editor provides the common refinement host');
@@ -436,16 +436,16 @@ test('mobile refinement moves the original complete card tree between editor, pa
  controls.forEach((selector,i)=>assert.ok(advanced.contains(original[i]),selector));
 });
 
-test('mobile exclusions shortcut opens the shared refinement card without closing other cards',()=>{
+test('mobile exclusions shortcut opens a separate map management panel and retains prior section state',()=>{
  const c=setup(),{$}=c;c.ui.navigate('editor');
  $('[data-sheet="orientation"]').click();
  const portions=$('[data-refinement="portions"]'),curve=$('[data-refinement="curve"]');
  assert.ok(portions);assert.ok(curve);assert.equal(portions.open,true);curve.open=true;
  $('#mobile-close-sheet').click();$('[data-sheet="cuts"]').click();
- assert.equal($('[data-content="orientation"]').hidden,false);
+ assert.equal($('[data-content="exclusions"]').hidden,false);
  assert.equal($('[data-refinement="exclusions"]').open,true);
  assert.equal(portions.open,true);assert.equal(curve.open,true);
- assert.ok($('.advanced').contains($('#exclusion-list')));
+ assert.ok($('[data-content="exclusions"]').contains($('#exclusion-list')));
 });
 
 test('Campi and Progetti expose refresh beside their add actions and rerender after synchronization',async()=>{

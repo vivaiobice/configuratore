@@ -1,4 +1,4 @@
-<!-- release-documentation:current -->
+<!-- release-documentation:historical -->
 # Vivai Obice — 1.3.16
 
 - Registrazione: la verifica della sessione e il caricamento del profilo precedono il ricaricamento. Gli errori non provocano un ricaricamento silenzioso e la sincronizzazione sospesa viene ripristinata se l'identità resta invariata.

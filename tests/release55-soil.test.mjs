@@ -92,16 +92,16 @@ test('mobile soil analysis reads four actual cartographic themes for the same fi
   assert.deepEqual([result.cartographic.texture,result.cartographic.limestone,result.cartographic.drainage,result.cartographic.reaction],['Franco','Medio','Buono','Neutro']);
   controller.destroy();
 });
-test('current release exposes the soil map toggle and shared refinement card on desktop and mobile',()=>{
+test('current release exposes automatic themed analysis only in the shared refinement card',()=>{
   const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');const mobile=readFileSync(new URL('../src/mobile-ui.js',import.meta.url),'utf8');
   const pkg=JSON.parse(readFileSync(new URL('../package.json',import.meta.url),'utf8'));
   const {document}=parseHTML(html),badge=document.querySelector('[data-release-version]');assert.ok(badge);
   mountReleaseVersion({document});assert.equal(badge.textContent,`${APP_CONFIG.version} · ${APP_CONFIG.environment}`);
   assert.equal(pkg.version,APP_CONFIG.version);assert.match(html,releaseQuery('src/app.js'));
-  assert.equal(document.querySelectorAll('#soil-button').length,1);
+  assert.equal(document.querySelectorAll('#soil-button').length,0);
   const soil=document.querySelector('.advanced [data-refinement="soil"] .soil-section');assert.ok(soil);
-  for(const selector of ['#soil-analyze','#soil-layer-select','#soil-profile']){assert.ok(soil.querySelector(selector));assert.equal(document.querySelectorAll(selector).length,1);}
-  assert.match(mobile,/layers:\[[^\]]*'#soil-button'/,'mobile map layers retain the soil toggle');
+  for(const selector of ['#soil-layer-select','#soil-profile','.soil-fixed-footer']){assert.ok(soil.querySelector(selector));assert.equal(document.querySelectorAll(selector).length,1);}
+  assert.doesNotMatch(mobile,/layers:\[[^\]]*'#soil-button'/,'soil activation no longer requires a map toggle');
   assert.match(mobile,/move\(advanced,editorHost\)/,'soil analysis stays within the original shared refinement tree');
 });
 test('soil map loads only on activation and a failed query never invents a soil value',async()=>{

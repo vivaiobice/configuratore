@@ -1,4 +1,14 @@
 <!-- release-documentation:current -->
+# Pubblicazione 1.3.17
+
+Archivio completo da caricare nella radice del repository esistente. Nessuna pubblicazione eseguita da questo lavoro. Non servono migrazioni né nuove attivazioni di Conteggi o Media.
+
+[Caricamento](LEGGIMI_CARICAMENTO_UNICO.md) · [Verifiche](QA_RELEASE_1.3.17.md).
+
+<details>
+<summary>Documentazione precedente, fino alla 1.3.16</summary>
+
+<!-- release-documentation:historical -->
 # Pubblicazione 1.3.16
 
 Caricare il pacchetto completo nella radice del repository esistente. Nessuna pubblicazione è stata eseguita da questo lavoro. Non rieseguire migrazioni: i servizi Conteggi/Media e le regole di autenticazione server non sono stati modificati.
@@ -187,6 +197,8 @@ La 1.2.5 aggiunge porzioni con direzione e curvatura indipendenti nello stesso c
 
 </details>
 <!-- release-documentation:history-end -->
+
+</details>
 
 </details>
 

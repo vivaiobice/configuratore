@@ -26,12 +26,14 @@ test('native clear button is accessible and distinct from selecting a portion',(
  document.querySelector('button:not([data-portion-clear])').click();assert.equal(selected,state.portions[0].id);
 });
 
-test('the eight refinement cards retain their real controls, ordered and independently collapsible',async()=>{
+test('compact refinement retains six ordered sections while spacing and exclusion controls move to their dedicated locations',async()=>{
  const {document}=parseHTML(await readFile(new URL('../index.html',import.meta.url),'utf8'));
  const cards=[...document.querySelectorAll('.advanced-body > details.advanced-card')];
- assert.deepEqual(cards.map(c=>c.dataset.refinement),['plant','material','information','cadastre','soil','portions','curve','exclusions']);
- const controls=['#headland','#grape-variety','#project-context','#cadastral-reference-editor','#soil-profile','#row-portion-picker','#curve-add-button','#exclusion-list'];
- cards.forEach((card,i)=>{assert.ok(card.querySelector(controls[i]));assert.ok(card.querySelector('summary svg'));assert.equal(card.hasAttribute('name'),false);});
- for(const control of controls)assert.equal(document.querySelectorAll(control).length,1);
- assert.equal(document.querySelector('.step[data-step="2"] .row-curve-controls'),null);
+ assert.deepEqual(cards.map(c=>c.dataset.refinement),['portions','curve','material','cadastre','soil','information']);
+ const controls=['#row-portion-picker','#curve-add-button','#grape-variety','#cadastral-reference-editor','#soil-profile','#project-context'];
+ cards.forEach((card,i)=>{assert.ok(card.querySelector(controls[i]));assert.ok(card.querySelector('summary svg'));});
+ for(const control of [...controls,'#headland','#post-spacing','#exclusion-list'])assert.equal(document.querySelectorAll(control).length,1);
+ assert.ok(document.querySelector('.step[data-step="2"] #headland'));
+ assert.ok(document.querySelector('.step[data-step="2"] #post-spacing'));
+ assert.ok(document.querySelector('#exclusion-management-home #exclusion-list'));
 });

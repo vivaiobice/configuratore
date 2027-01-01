@@ -1,4 +1,22 @@
 <!-- release-documentation:current -->
+# Caricamento completo 1.3.17
+
+1. Conservare il pacchetto precedente e i dati locali del browser.
+2. Estrarre lo ZIP e caricare tutto il contenuto nella radice del repository esistente: index.html, src/, conteggi/, admin/, assets/ e CNAME allo stesso livello, senza cartella contenitore.
+3. Conservare CNAME e impostazioni Pages. Non servono node_modules o SQL.
+4. Verificare 1.3.17 · LIVE. Riaprire Conteggi online per aggiornare la cache senza cancellare i dati locali.
+5. Provare le sei voci Affina: Orientamento/Porzioni, Curvatura, Materiale vegetale, Catasto, Suolo, Informazioni. Ogni selezione evidenzia la voce e apre una sola finestra; × chiude. Su mobile il pannello si apre in basso.
+6. Verificare capezzagna e distanza pali in Sesto d'impianto, più Gestione aree escluse accanto a Escludi zona e Passaggio 1,50 m sulla mappa.
+7. Aprire Suolo su un campo: Tessitura parte subito, cambiare tema avvia l'analisi. Fonte e avvertenza rimangono nel fondo del pannello. Campi fuori copertura o servizio indisponibile devono mostrare un messaggio, senza inventare valori.
+8. Provare Annulla/Ripristina in alto: parametri, curve, tagli, creazione/rimozione e modifiche tra campi del medesimo progetto. La cronologia conserva 50 passaggi nella sessione. Nei testi resta l'annullamento nativo.
+9. Verificare che 3D, righello e occhio non coprano la barra; controllare icone cestino/penna e ⓘ nella cella libera del riepilogo. La riga divisoria è rimossa.
+
+[Note](README_RELEASE_1.3.17.md) · [QA](QA_RELEASE_1.3.17.md).
+
+<details>
+<summary>Documentazione precedente, fino alla 1.3.16</summary>
+
+<!-- release-documentation:historical -->
 # Caricamento completo 1.3.16
 
 1. Conservare il pacchetto precedente e i dati locali del browser.
@@ -114,6 +132,8 @@ Release 1.2.5: dopo il caricamento chiudere le vecchie schede Conteggi e riaprir
 
 </details>
 <!-- release-documentation:history-end -->
+
+</details>
 
 </details>
 

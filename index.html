@@ -14,9 +14,9 @@
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
   <link rel="stylesheet" href="https://unpkg.com/@mapbox/mapbox-gl-draw@1.5.0/dist/mapbox-gl-draw.css" />
   <link rel="stylesheet" href="./styles.css?v=18" />
-  <link rel="stylesheet" href="./mobile.css?v=1.3.16" />
-  <link rel="stylesheet" href="./counts-integration.css?v=1.3.16" />
-  <link rel="stylesheet" href="./profile.css?v=1.3.16" />
+  <link rel="stylesheet" href="./mobile.css?v=1.3.17" />
+  <link rel="stylesheet" href="./counts-integration.css?v=1.3.17" />
+  <link rel="stylesheet" href="./profile.css?v=1.3.17" />
   <link rel="stylesheet" href="./desktop-library.css?v=51" />
   <link rel="stylesheet" href="./desktop-v36.css?v=36" />
   <link rel="stylesheet" href="./desktop-v37.css?v=37" />
@@ -42,16 +42,17 @@
   <link rel="stylesheet" href="./v1.0.3.css?v=1.0.3" />
   <link rel="stylesheet" href="./v1.0.4.css?v=1.0.4" />
   <link rel="stylesheet" href="./v1.0.5.css?v=1.2.4" />
-  <link rel="stylesheet" href="./row-portions.css?v=1.3.16" />
-  <link rel="stylesheet" href="./map-visibility.css?v=1.3.16" />
-  <link rel="stylesheet" href="./map-ruler.css?v=1.3.16" />
-  <link rel="stylesheet" href="./coordinates.css?v=1.3.16" />
-  <link rel="stylesheet" href="./terrain.css?v=1.3.16" />
-  <link rel="stylesheet" href="./refinement-cards.css?v=1.3.16" />
+  <link rel="stylesheet" href="./row-portions.css?v=1.3.17" />
+  <link rel="stylesheet" href="./map-visibility.css?v=1.3.17" />
+  <link rel="stylesheet" href="./map-ruler.css?v=1.3.17" />
+  <link rel="stylesheet" href="./coordinates.css?v=1.3.17" />
+  <link rel="stylesheet" href="./terrain.css?v=1.3.17" />
+  <link rel="stylesheet" href="./refinement-cards.css?v=1.3.17" />
+  <link rel="stylesheet" href="./refinement-windows.css?v=1.3.17" />
   <link rel="preload" href="./assets/fonts/Comfortaa-Variable.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="./fonts.css?v=1.2.4">
-  <link rel="stylesheet" href="./button-feedback.css?v=1.3.16" media="screen">
-  <link rel="stylesheet" href="./field-media.css?v=1.3.16">
+  <link rel="stylesheet" href="./button-feedback.css?v=1.3.17" media="screen">
+  <link rel="stylesheet" href="./field-media.css?v=1.3.17">
 </head>
 <body>
   <header class="topbar">
@@ -59,9 +60,16 @@
       <img class="brand-logo" src="./assets/logo-vivai-obice-v14.png?v=14" alt="Vivai Obice · Barbatelle di vite innestate" />
       <span class="brand-caption">Configuratore</span>
     </a>
-    <div class="topbar-actions"><div class="map-command-bar"><button id="public-project-trigger" class="map-load-project" type="button">Carica progetto</button></div><button id="quick-calculator-trigger" type="button">Calcolo rapido</button><span class="test-badge" data-release-version></span><button id="theme-toggle" type="button" aria-label="Attiva tema scuro" title="Attiva tema scuro"><svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.3A8.8 8.8 0 0 1 8.7 3.8 8.8 8.8 0 1 0 20.2 15.3Z"/></svg><svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19"/></svg></button><button id="profile-trigger" type="button" aria-haspopup="menu" aria-expanded="false">Login</button><div id="profile-menu" role="menu" hidden></div></div>
+    <div class="topbar-actions"><div class="project-history-actions" role="group" aria-label="Cronologia delle modifiche"><button id="project-undo" type="button" aria-label="Annulla modifica" title="Annulla (Cmd/Ctrl+Z)" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4-5 5 5 5M4 9h9a7 7 0 0 1 7 7v4"/></svg></button><button id="project-redo" type="button" aria-label="Ripristina modifica" title="Ripristina (Cmd/Ctrl+Shift+Z)" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4 5 5-5 5M20 9h-9a7 7 0 0 0-7 7v4"/></svg></button></div><div class="map-command-bar"><button id="public-project-trigger" class="map-load-project" type="button">Carica progetto</button></div><button id="quick-calculator-trigger" type="button">Calcolo rapido</button><span class="test-badge" data-release-version></span><button id="theme-toggle" type="button" aria-label="Attiva tema scuro" title="Attiva tema scuro"><svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.3A8.8 8.8 0 0 1 8.7 3.8 8.8 8.8 0 1 0 20.2 15.3Z"/></svg><svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19"/></svg></button><button id="profile-trigger" type="button" aria-haspopup="menu" aria-expanded="false">Login</button><div id="profile-menu" role="menu" hidden></div></div>
   </header>
 
+  <div id="mobile-search-home" hidden>        <div class="search-shell">
+          <form id="search-form" class="search-row">
+            <input id="search-input" type="search" autocomplete="off" aria-autocomplete="list" aria-controls="search-suggestions" placeholder="Località o coordinate" />
+            <button class="icon-button" aria-label="Cerca" title="Cerca">⌕</button>
+          </form>
+          <div id="search-suggestions" class="search-suggestions" role="listbox" hidden></div>
+        </div></div>
   <main class="app-shell">
     <aside class="panel" aria-label="Configurazione vigneto">
       <div class="panel-scroll">
@@ -76,21 +84,6 @@
         <div class="field-lifecycle-row mobile-campaign-year"><label class="campaign-year-label">Annata dell’impianto<input id="campaign-year" class="control-input" type="number" min="2000" max="2100" step="1" inputmode="numeric" /></label><label>Stato impianto<select id="planting-status"><option value="planned">Da realizzare</option><option value="planted">Impianto realizzato</option></select></label></div>
       </div>
 
-      <section class="step" data-step="1">
-        <div class="step-heading"><div><h2>Trova il terreno</h2><p>Cerca una località oppure usa la posizione attuale.</p></div></div>
-        <div class="search-shell">
-          <form id="search-form" class="search-row">
-            <input id="search-input" type="search" autocomplete="off" aria-autocomplete="list" aria-controls="search-suggestions" placeholder="Località o coordinate" />
-            <button class="icon-button" aria-label="Cerca" title="Cerca">⌕</button>
-          </form>
-          <div id="search-suggestions" class="search-suggestions" role="listbox" hidden></div>
-        </div>
-        <div class="button-row">
-          <button id="gps-button" class="secondary-button" type="button">◎ Posizione attuale</button>
-          <button id="draw-button" class="primary-button" type="button">Disegna terreno</button>
-        </div>
-      </section>
-
       <section class="step" data-step="2">
         <div class="step-heading"><div><h2>Sesto d’impianto</h2><p>Imposta le distanze principali.</p></div></div>
         <div class="field-grid">
@@ -98,12 +91,7 @@
           <label>Distanza filari <span>m</span><input id="row-spacing" type="number" min="1" max="8" step="0.05" value="2.50" /></label>
         </div>
 
-      </section>
-
-      <details class="advanced">
-        <summary>Affina il progetto <span class="advanced-chevron" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg></span></summary>
-        <div class="advanced-body">
-          <details class="advanced-card advanced-plant" data-refinement="plant"><summary><svg class="refinement-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16M8 3v6m8 0v6m-8 0v6"/></svg><span class="refinement-title">Caratteristiche impianto</span><svg class="refinement-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div id="refinement-plant-body" class="refinement-content">
+        <div class="sesto-additional">
 <div class="field-grid advanced-spacing">
               <label>Capezzagna <span>m</span><input id="headland" type="number" min="0" max="30" step="0.5" placeholder="es. 8" /></label>
               <label>Distanza pali <span>m</span><input id="post-spacing" type="number" min="1" max="15" step="0.25" value="4.50" placeholder="es. 4,5" /></label>
@@ -112,8 +100,33 @@
               <label class="check-row"><input id="mechanized" type="checkbox" /> Vendemmia meccanica prevista</label>
               <p id="mechanized-advice" class="desktop-mechanization-advice" hidden></p>
             </div>
+          </div>
+      </section>
+
+      <details class="advanced">
+        <summary>Affina il progetto <span class="advanced-chevron" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg></span></summary>
+        <div class="advanced-body">
+<details class="advanced-card advanced-portions" data-refinement="portions"><summary><svg class="refinement-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v18H3zM14 3h7v18h-7z"/></svg><span class="refinement-title">Orientamento filari</span><svg class="refinement-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div id="refinement-portions-body" class="refinement-content">
+<section id="row-portion-picker" class="row-portion-picker" aria-label="Porzioni coltivabili" hidden></section>
+        <div class="range-field orientation-control"><label for="orientation">Orientamento filari</label><label class="orientation-manual"><input id="orientation-output" type="text" inputmode="decimal" value="0,0" aria-label="Orientamento filari in gradi" /><span>°</span></label>
+          <input id="orientation" type="range" min="0" max="179.9" step="0.1" value="0" />
+        </div>
+        <div class="orientation-presets" aria-label="Orientamenti rapidi">
+          <button data-angle="0">N–S</button><button data-angle="45">NE–SO</button><button data-angle="90">E–O</button><button data-angle="135">SE–NO</button>
+        </div>
           </div></details>
-          <details class="advanced-card advanced-material" data-refinement="material"><summary><svg class="refinement-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V10M12 14C3 14 3 5 3 5c9 0 9 9 9 9Zm0-4c0-7 9-7 9-7s0 7-9 7Z"/></svg><span class="refinement-title">Materiale vegetale</span><svg class="refinement-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div id="refinement-material-body" class="refinement-content">
+<details class="advanced-card advanced-curve" data-refinement="curve"><summary><svg class="refinement-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18C5 2 19 22 21 6"/></svg><span class="refinement-title">Curvatura</span><svg class="refinement-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div id="refinement-curve-body" class="refinement-content">
+<section class="row-curve-controls" aria-labelledby="row-curve-title">
+          <div class="row-curve-heading"><div><strong id="row-curve-title">Curvatura filari</strong><small>Aggiungi più punti per creare archi o forme a S.</small></div><button id="curve-add-button" type="button" aria-label="Aggiungi un punto di curvatura">+ Punto</button></div>
+          <div id="terrain-curve-controls"></div>
+          <div id="terrain-proposal-review"></div>
+          <div id="terrain-retry-controls"></div>
+          <label class="curve-equidistance"><input id="curve-equidistance" type="checkbox" checked /> Mantieni equidistanza filari</label>
+          <div id="curve-points-list" class="curve-points-list"></div>
+          <div class="row-curve-actions"><button id="curve-edit-button" type="button" aria-pressed="false">Modifica sulla mappa</button><button id="curve-reset-button" type="button">Raddrizza filari</button></div>
+        </section>
+          </div></details>
+<details class="advanced-card advanced-material" data-refinement="material"><summary><svg class="refinement-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V10M12 14C3 14 3 5 3 5c9 0 9 9 9 9Zm0-4c0-7 9-7 9-7s0 7-9 7Z"/></svg><span class="refinement-title">Materiale vegetale</span><svg class="refinement-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div id="refinement-material-body" class="refinement-content">
 <label>Vitigno
               <select id="grape-variety"><option value="">Da definire</option></select>
             </label>
@@ -133,7 +146,13 @@
               <small>Richiesta da verificare in base alla disponibilità Vivai Obice o presso vivai colleghi.</small>
             </label>
           </div></details>
-          <details class="advanced-card advanced-information" data-refinement="information"><summary><svg class="refinement-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8h.01M12 11v6M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0"/></svg><span class="refinement-title">Informazioni</span><svg class="refinement-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div id="refinement-information-body" class="refinement-content">
+<details class="advanced-card advanced-cadastre" data-refinement="cadastre"><summary><svg class="refinement-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v18H3zM3 9h18M9 9v12M15 3v6m0 6h6"/></svg><span class="refinement-title">Catasto</span><svg class="refinement-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div id="refinement-cadastre-body" class="refinement-content">
+<section class="cadastral-reference-section"><h4>Riferimenti catastali del campo</h4><p>Comune, sezione, foglio e particelle sono proposti dal perimetro del campo. Puoi correggerli o aggiungerne altri.</p><button id="cadastral-auto-refresh" type="button">Aggiorna dati catastali</button><p id="cadastral-auto-status" role="status">Disegna un campo per cercare le particelle.</p><div id="cadastral-reference-editor"></div></section>
+          </div></details>
+<details class="advanced-card advanced-soil" data-refinement="soil"><summary><svg class="refinement-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 8 9-5 9 5-9 5-9-5Zm0 5 9 5 9-5M3 18l9 5 9-5"/></svg><span class="refinement-title">Suolo</span><svg class="refinement-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div id="refinement-soil-body" class="refinement-content">
+<section class="soil-section"><div class="soil-scroll"><p class="soil-instructions">Scegli il tema per visualizzare l’analisi del suolo del campo selezionato.</p><label>Tema dell’analisi<select id="soil-layer-select"><option value="texture">Tessitura superficiale</option><option value="limestone">Calcare superficiale</option><option value="drainage">Drenaggio</option><option value="reaction">Reazione superficiale</option></select></label><p id="soil-status" role="status">Seleziona o disegna un campo per analizzarne il suolo.</p><div id="soil-profile"></div></div><footer class="soil-fixed-footer"><p class="soil-source">Regione Piemonte · Carta dei suoli 1:50.000 · CC BY 4.0</p><p class="soil-disclaimer">Le caratteristiche riportate derivano da cartografia e modelli territoriali e hanno valore indicativo. Per la progettazione agronomica definitiva è consigliata un'analisi del terreno effettuata su campione.</p></footer></section>
+          </div></details>
+<details class="advanced-card advanced-information" data-refinement="information"><summary><svg class="refinement-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8h.01M12 11v6M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0"/></svg><span class="refinement-title">Informazioni</span><svg class="refinement-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div id="refinement-information-body" class="refinement-content">
 <div class="field-lifecycle-row desktop-campaign-year"><label class="campaign-year-label">Annata dell’impianto<input id="campaign-year-desktop" class="control-input" type="number" min="2000" max="2100" step="1" inputmode="numeric" /></label><label>Stato impianto<select id="planting-status-desktop"><option value="planned">Da realizzare</option><option value="planted">Impianto realizzato</option></select></label></div>
 
 
@@ -145,38 +164,6 @@
             <div class="advanced-notes">
               <label>Riferimento / note<input id="project-context-note" class="control-input" type="text" placeholder="es. PSR / CSR, misura, numero pratica…" /></label>
             </div>
-          </div></details>
-          <details class="advanced-card advanced-cadastre" data-refinement="cadastre"><summary><svg class="refinement-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v18H3zM3 9h18M9 9v12M15 3v6m0 6h6"/></svg><span class="refinement-title">Catasto</span><svg class="refinement-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div id="refinement-cadastre-body" class="refinement-content">
-<section class="cadastral-reference-section"><h4>Riferimenti catastali del campo</h4><p>Comune, sezione, foglio e particelle sono proposti dal perimetro del campo. Puoi correggerli o aggiungerne altri.</p><button id="cadastral-auto-refresh" type="button">Aggiorna dati catastali</button><p id="cadastral-auto-status" role="status">Disegna un campo per cercare le particelle.</p><div id="cadastral-reference-editor"></div></section>
-          </div></details>
-          <details class="advanced-card advanced-soil" data-refinement="soil"><summary><svg class="refinement-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 8 9-5 9 5-9 5-9-5Zm0 5 9 5 9-5M3 18l9 5 9-5"/></svg><span class="refinement-title">Suolo</span><svg class="refinement-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div id="refinement-soil-body" class="refinement-content">
-<section class="soil-section"><h4>Suolo</h4><p>Attiva «Suolo» sulla mappa, scegli il tema e tocca un punto per leggerne i dati. Per salvare i dati nel campo disegnato, scegli «Analizza suolo del campo». Cartografia Regione Piemonte · CC BY 4.0 · scala 1:50.000; indicazioni da verificare sul posto.</p><label>Tema della carta<select id="soil-layer-select"><option value="texture">Tessitura superficiale</option><option value="limestone">Calcare superficiale</option><option value="drainage">Drenaggio</option><option value="reaction">Reazione superficiale</option></select></label><button id="soil-analyze" type="button">Analizza suolo del campo</button><p id="soil-status" role="status">Disegna un campo e scegli «Analizza suolo del campo».</p><div id="soil-profile"></div></section>
-          </div></details>
-          <details class="advanced-card advanced-portions" data-refinement="portions"><summary><svg class="refinement-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v18H3zM14 3h7v18h-7z"/></svg><span class="refinement-title">Orientamento filari</span><svg class="refinement-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div id="refinement-portions-body" class="refinement-content">
-<section id="row-portion-picker" class="row-portion-picker" aria-label="Porzioni coltivabili" hidden></section>
-        <div class="range-field orientation-control"><label for="orientation">Orientamento filari</label><label class="orientation-manual"><input id="orientation-output" type="text" inputmode="decimal" value="0,0" aria-label="Orientamento filari in gradi" /><span>°</span></label>
-          <input id="orientation" type="range" min="0" max="179.9" step="0.1" value="0" />
-        </div>
-        <div class="orientation-presets" aria-label="Orientamenti rapidi">
-          <button data-angle="0">N–S</button><button data-angle="45">NE–SO</button><button data-angle="90">E–O</button><button data-angle="135">SE–NO</button>
-        </div>
-          </div></details>
-          <details class="advanced-card advanced-curve" data-refinement="curve"><summary><svg class="refinement-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18C5 2 19 22 21 6"/></svg><span class="refinement-title">Curvatura</span><svg class="refinement-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div id="refinement-curve-body" class="refinement-content">
-<section class="row-curve-controls" aria-labelledby="row-curve-title">
-          <div class="row-curve-heading"><div><strong id="row-curve-title">Curvatura filari</strong><small>Aggiungi più punti per creare archi o forme a S.</small></div><button id="curve-add-button" type="button" aria-label="Aggiungi un punto di curvatura">+ Punto</button></div>
-          <div id="terrain-curve-controls"></div>
-          <div id="terrain-proposal-review"></div>
-          <div id="terrain-retry-controls"></div>
-          <label class="curve-equidistance"><input id="curve-equidistance" type="checkbox" checked /> Mantieni equidistanza filari</label>
-          <div id="curve-points-list" class="curve-points-list"></div>
-          <div class="row-curve-actions"><button id="curve-edit-button" type="button" aria-pressed="false">Modifica sulla mappa</button><button id="curve-reset-button" type="button">Raddrizza filari</button></div>
-        </section>
-          </div></details>
-          <details class="advanced-card advanced-exclusions" data-refinement="exclusions"><summary><svg class="refinement-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM8 8l8 8m0-8-8 8"/></svg><span class="refinement-title">Gestione aree escluse</span><svg class="refinement-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div id="refinement-exclusions-body" class="refinement-content">
-<div class="exclusion-panel">
-            <div class="exclusion-heading"><strong>Gestione aree escluse</strong><span>Strade, fabbricati, boschi o altre superfici non impiantabili.</span></div>
-            <div class="project-history-actions"><button id="project-undo" type="button" aria-label="Annulla modifica" title="Annulla (Cmd/Ctrl+Z)">↶</button><button id="project-redo" type="button" aria-label="Ripristina modifica" title="Ripristina (Cmd/Ctrl+Shift+Z)">↷</button></div><div id="exclusion-list" class="exclusion-list"><p class="empty-exclusions">Nessuna area esclusa.</p></div>
-          </div>
           </div></details>
         </div>
       </details>
@@ -194,7 +181,7 @@
           <div id="summary-horizontal-linear-wrap" class="summary-secondary" hidden><span>Metri orizzontali</span><strong id="summary-horizontal-linear">—</strong></div>
           <div class="summary-secondary"><span>Pali totali</span><strong id="summary-posts">0</strong></div>
           <div class="summary-secondary"><span>Di cui pali di testa</span><strong id="summary-head-posts">0</strong></div>
-          <div class="summary-primary"><span>Quantità commerciale</span><strong id="summary-commercial">—</strong><small>Barbatelle calcolate: <b id="summary-plants">—</b></small></div>
+          <div id="summary-source-slot" class="summary-source-slot"></div><div class="summary-primary"><span>Quantità commerciale</span><strong id="summary-commercial">—</strong><small>Barbatelle calcolate: <b id="summary-plants">—</b></small></div>
         </div>
         <div id="terrain-summary"></div>
         <button id="summary-save-project" class="primary-button wide" type="button">Salva il progetto</button>
@@ -209,6 +196,12 @@
 
     <section class="map-wrap" aria-label="Mappa del progetto">
       <div id="map"></div>
+      <div id="exclusion-management-home" hidden><details class="advanced-card advanced-exclusions" data-refinement="exclusions"><summary><svg class="refinement-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM8 8l8 8m0-8-8 8"/></svg><span class="refinement-title">Gestione aree escluse</span><svg class="refinement-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div id="refinement-exclusions-body" class="refinement-content">
+<div class="exclusion-panel">
+            <div class="exclusion-heading"><strong>Gestione aree escluse</strong><span>Strade, fabbricati, boschi o altre superfici non impiantabili.</span></div>
+            <div id="exclusion-list" class="exclusion-list"><p class="empty-exclusions">Nessuna area esclusa.</p></div>
+          </div>
+          </div></details></div>
       <div id="soil-legend" class="soil-legend" hidden>Tessitura superficiale · Regione Piemonte · 1:50.000</div>
       <aside id="soil-point-card" class="soil-point-card" aria-label="Informazioni sul suolo nel punto selezionato" hidden></aside>
       <div class="map-watermark-layer" aria-hidden="true"></div>
@@ -216,17 +209,17 @@
         <div class="map-tool-group map-tools-visual" data-map-tools="visual" aria-label="Visualizzazione mappa">
           <div class="segmented"><button class="active" data-base="satellite">Satellite</button><button data-base="street">Stradale</button></div>
           <button id="cadastre-button" class="tool-button" type="button" aria-pressed="false">▦ Catasto</button>
-          <button id="soil-button" class="tool-button" type="button" aria-pressed="false">◫ Suolo</button>
+
           <label id="cadastre-opacity-control" class="cadastre-opacity-control" hidden>Visibilità catasto <span><input id="cadastre-opacity" type="range" min="10" max="100" step="10" value="60" aria-label="Visibilità della cartografia catastale"><output id="cadastre-opacity-output" for="cadastre-opacity">60%</output></span></label>
         </div>
         <div class="desktop-tool-rail" aria-label="Strumenti mappa">
           <div class="map-tool-group map-tools-editor" data-map-tools="editor" aria-label="Modifica campo">
             <button id="draw-map-button" class="tool-button" type="button"><span class="tool-icon" aria-hidden="true">✎</span><span class="tool-label">Disegna terreno</span></button>
-            <button id="edit-vertices-button" class="tool-button" type="button" aria-pressed="false"><span class="tool-icon" aria-hidden="true">✥</span><span class="tool-label">Modifica punti</span></button><button id="clear-field-button" class="tool-button danger-soft" type="button"><span class="tool-icon" aria-hidden="true">⌫</span><span class="tool-label">Elimina campo</span></button><button id="remove-vertex-button" class="tool-button" type="button" aria-pressed="false"><span class="tool-icon" aria-hidden="true">−</span><span class="tool-label">Punto</span></button>
+            <button id="edit-vertices-button" class="tool-button" type="button" aria-pressed="false"><span class="tool-icon" aria-hidden="true">✥</span><span class="tool-label">Modifica punti</span></button><button id="clear-field-button" class="tool-button danger-soft" type="button"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg></span><span class="tool-label">Elimina campo</span></button><button id="remove-vertex-button" class="tool-button" type="button" aria-pressed="false"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m4 16-1 5 5-1L21 7l-4-4L4 16ZM14 6l4 4"/></svg></span><span class="tool-label">Punto</span></button>
             <button id="map-fullscreen-button" class="tool-button map-fullscreen-button" type="button" aria-label="Apri la mappa a tutto schermo" aria-pressed="false" title="Mappa a tutto schermo"><span class="tool-icon" aria-hidden="true">⛶</span><span class="tool-label">Mappa</span></button><button id="close-perimeter-button" class="tool-button close-perimeter-button" type="button" hidden disabled><span class="tool-icon" aria-hidden="true">✓</span><span class="tool-label">Chiudi perimetro</span></button>
           </div>
           <div class="map-tool-group map-tools-positioning" data-map-tools="positioning" aria-label="Posizionamento"><button id="map-gps-button" class="tool-button" type="button" aria-label="Posizione attuale" title="Posizione attuale"><span class="tool-icon" aria-hidden="true">◎</span><span class="tool-label">GPS</span></button><button id="center-field-button" class="tool-button" type="button" aria-label="Torna al campo selezionato" title="Torna al campo selezionato" disabled><span class="tool-icon" aria-hidden="true">⌖</span><span class="tool-label">Vai al campo</span></button></div>
-          <div class="map-tool-group map-tools-exclusions" data-map-tools="exclusions" aria-label="Gestione aree escluse"><button id="exclude-zone-button" class="tool-button" type="button"><span class="tool-icon" aria-hidden="true">⊖</span><span class="tool-label">Escludi zona</span></button><button id="exclude-line-button" class="tool-button" type="button" title="Escludi un passaggio rettilineo largo 1,50 m"><span class="tool-icon" aria-hidden="true">↔</span><span class="tool-label">Passaggio 1,50 m</span></button></div>
+          <div class="map-tool-group map-tools-exclusions" data-map-tools="exclusions" aria-label="Gestione aree escluse"><button id="exclude-zone-button" class="tool-button" type="button"><span class="tool-icon" aria-hidden="true">⊖</span><span class="tool-label">Escludi zona</span></button><button id="exclude-line-button" class="tool-button" type="button" title="Escludi un passaggio rettilineo largo 1,50 m"><span class="tool-icon" aria-hidden="true">↔</span><span class="tool-label">Passaggio 1,50 m</span></button><button id="manage-exclusions-button" class="tool-button" type="button" aria-label="Gestione aree escluse" aria-pressed="false"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 8l8 8m0-8-8 8"/></svg></span><span class="tool-label">Gestione aree escluse</span></button></div>
         </div>
         <div class="map-search-control map-tool-group" aria-label="Ricerca località o coordinate"><button id="map-search-button" class="tool-button" type="button" aria-label="Cerca località o coordinate" title="Cerca località o coordinate" aria-expanded="false" aria-controls="map-search-form">⌕</button><form id="map-search-form" class="map-search-form" hidden><input id="map-search-input" type="search" autocomplete="off" aria-autocomplete="list" aria-controls="map-search-suggestions" placeholder="Località o coordinate" aria-label="Località o coordinate"><button type="submit" aria-label="Cerca">Cerca</button><div id="map-search-suggestions" class="map-search-suggestions" role="listbox" hidden></div></form></div>
         <div class="map-rotation map-tool-group" data-map-tools="rotation" aria-label="Rotazione mappa" title="Desktop: Shift + scorrimento del trackpad; su mobile usa le frecce">
@@ -300,6 +293,6 @@
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <script src="https://unpkg.com/@mapbox/mapbox-gl-draw@1.5.0/dist/mapbox-gl-draw.js"></script>
   <footer class="vo-service-footer"><span>Uno strumento Vivai Obice</span><span>© 2026 Vivai Obice. Tutti i diritti riservati.</span></footer>
-  <script type="module" src="./src/app.js?v=1.3.16"></script>
+  <script type="module" src="./src/app.js?v=1.3.17"></script>
 </body>
 </html>

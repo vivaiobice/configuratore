@@ -1,11 +1,11 @@
-import {createTerrainBudget} from './terrain-budget.js?v=1.3.16';
-import {readAcquiredNativeSupport} from './terrain-contour-domain.js?v=1.3.16';
-import {FINITE_POLYLINE_AXIS_CONVENTION,resolveFinitePolylineSourceAxis} from './terrain-polyline-source.js?v=1.3.16';
-import {axisPieces} from './terrain-surface-flow.js?v=1.3.16';
+import {createTerrainBudget} from './terrain-budget.js?v=1.3.17';
+import {readAcquiredNativeSupport} from './terrain-contour-domain.js?v=1.3.17';
+import {FINITE_POLYLINE_AXIS_CONVENTION,resolveFinitePolylineSourceAxis} from './terrain-polyline-source.js?v=1.3.17';
+import {axisPieces} from './terrain-surface-flow.js?v=1.3.17';
 import {
  Q,ZERO,ONE,rational,add,sub,sq,min,max,cmp,xy,exactDomain,height,
  inRegion,inTriangle,splitSegment,segmentDistanceSquared,radical,lengthBounds
-} from './terrain-exact.js?v=1.3.16';
+} from './terrain-exact.js?v=1.3.17';
 
 function lifted(piece,axis,budget){
  budget.check(2);

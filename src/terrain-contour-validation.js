@@ -1,14 +1,14 @@
-import {createTerrainBudget} from './terrain-budget.js?v=1.3.16';
+import {createTerrainBudget} from './terrain-budget.js?v=1.3.17';
 import {
   Q, ZERO, ONE, number, add, sub, mul, div, neg, cmp, sign, sq, min, max, key, vsub, dot,
   cross, mid, xy, numberBounds, exactDomain, height, splitSegment,
   segmentDistanceSquared, radical, radicalCompare, lengthBounds, radd, rscale,
   radicalBounds
-} from './terrain-exact.js?v=1.3.16';
-import {axisPieces,coalescePlanePieces,traceNormalBundles} from './terrain-surface-flow.js?v=1.3.16';
-import {certifyUniformPlaneSupport} from './terrain-surface-bands.js?v=1.3.16';
-import {readAcquiredNativeSupport} from './terrain-contour-domain.js?v=1.3.16';
-import {FINITE_POLYLINE_AXIS_CONVENTION} from './terrain-polyline-source.js?v=1.3.16';
+} from './terrain-exact.js?v=1.3.17';
+import {axisPieces,coalescePlanePieces,traceNormalBundles} from './terrain-surface-flow.js?v=1.3.17';
+import {certifyUniformPlaneSupport} from './terrain-surface-bands.js?v=1.3.17';
+import {readAcquiredNativeSupport} from './terrain-contour-domain.js?v=1.3.17';
+import {FINITE_POLYLINE_AXIS_CONVENTION} from './terrain-polyline-source.js?v=1.3.17';
 /** Check every affine face-contained subsegment, including internal native
  * edge/vertex crossings. Extrema of affine elevation error occur at endpoints. */
 export function certifyContourElevation(domain, axes, {

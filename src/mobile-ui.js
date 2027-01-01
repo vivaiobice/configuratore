@@ -1,14 +1,14 @@
-import {rowPortionDescriptors,hasPortionDesign,formatPortionDesign} from './row-portion-summary.js?v=1.3.16';
-import {projectSummaryText} from './project-summary.js?v=1.3.16';
+import {rowPortionDescriptors,hasPortionDesign,formatPortionDesign} from './row-portion-summary.js?v=1.3.17';
+import {projectSummaryText} from './project-summary.js?v=1.3.17';
 import {soilProfileIsCurrent,SOIL_DISCLAIMER,SOIL_SOURCE} from './soil.js?v=55.3';
-import {renderProjectDiagramSvg} from './report-diagram.js?v=1.3.16';
-import {calculateManualPlants,calculateManualArea} from './project-calculator.js?v=1.3.16';
+import {renderProjectDiagramSvg} from './report-diagram.js?v=1.3.17';
+import {calculateManualPlants,calculateManualArea} from './project-calculator.js?v=1.3.17';
 import {createMobileChoices,installMobileKeyboard} from './mobile-controls.js?v=26';
 import {getTheme,setTheme} from './theme.js';
 import {installPenTapFallback} from './pen-tap.js?v=55.5';
-import {mobileUserProfileHtml,readMobileProfileForm} from './mobile-profile.js?v=1.3.16';
-import {terrainUsesCertifiedQuantities,terrainQuantityBasisText} from './terrain-report-summary.js?v=1.3.16';
-import {terrainFieldSummaryHtml} from './terrain-core-presentation.js?v=1.3.16';
+import {mobileUserProfileHtml,readMobileProfileForm} from './mobile-profile.js?v=1.3.17';
+import {terrainUsesCertifiedQuantities,terrainQuantityBasisText} from './terrain-report-summary.js?v=1.3.17';
+import {terrainFieldSummaryHtml} from './terrain-core-presentation.js?v=1.3.17';
 
 const icons={map:'M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2V5zm6-2v16m6-14v16',fields:'M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z',projects:'M3 7h7l2-3h9v16H3z',profile:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 9a7 7 0 0 1 14 0',plus:'M12 4v16M4 12h16',refresh:'M20 11a8 8 0 1 1-2.5-5.7M20 4v6h-6',search:'M16 16l5 5M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0',layers:'M2 7l10-5 10 5-10 5zm0 5l10 5 10-5M2 17l10 5 10-5',calc:'M5 2h14v20H5zM8 6h8M8 11h1m6 0h1m-8 4h1m6 0h1m-8 4h1m6 0h1',back:'M15 4l-8 8 8 8',north:'M12 2l4.2 8.1L12 8.4 7.8 10.1 12 2zm0 20V8.4',print:'M6 9V3h12v6M6 17H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M6 14h12v7H6z',mail:'M2 5h20v14H2zM3 7l9 7 9-7',edit:'M4 16l-.8 4.8L8 20 19 9l-4-4L4 16zM13.5 6.5l4 4',save:'M4 3h14l3 3v15H3V3zm3 0v7h10V3M7 21v-8h10v8'};
 const icon=name=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[name]}"/></svg>`;
@@ -23,8 +23,9 @@ export function createMobileUI(api){
  let oldAdvancedOpen=false,mobileAdvancedOpen=false,oldCompassLabel=null,refinementMode=false,refinementSection=null;
  const refinementBody=$('.advanced-body'),refinementHomeOrder=[...refinementBody.children];
  const refinementCards=new Map(refinementHomeOrder.filter(node=>node.dataset.refinement).map(node=>[node.dataset.refinement,node]));
- const parameterRefinementOrder=['plant','material','information','cadastre','soil','portions','curve','exclusions'];
- const mapRefinementOrder=['portions','curve','exclusions','plant','material','information','cadastre','soil'];
+ refinementCards.set('exclusions',$('[data-refinement="exclusions"]'));
+ const parameterRefinementOrder=['portions','curve','material','cadastre','soil','information'];
+ const mapRefinementOrder=[...parameterRefinementOrder];
  const root=document.createElement('div');root.id='mobile-app';root.className='mobile-only';
  root.innerHTML=`
  <div id="mobile-map-host"></div>
@@ -44,7 +45,7 @@ export function createMobileUI(api){
  </main>
  <nav class="mobile-navigation" aria-label="Navigazione principale"><button data-view="map">${icon('map')}<span>Mappa</span></button><button data-view="fields">${icon('fields')}<span>Campi</span></button><button data-view="projects">${icon('projects')}<span>Progetti</span></button><button data-view="profile">${icon('profile')}<span>Profilo</span></button></nav>
  <span class="mobile-release-label">${releaseLabel}</span>
- <section class="mobile-sheet" role="dialog" aria-label="Strumenti mappa" hidden><div class="mobile-sheet-handle"></div><header><strong id="mobile-sheet-title"></strong><button id="mobile-close-sheet" type="button" aria-label="Chiudi">×</button></header><div data-content="search"></div><div data-content="layers"></div><div data-content="perimeter"></div><div data-content="orientation"><div id="mobile-refinement-controls"></div></div><div data-content="calculator"><div class="mobile-quick-heading"><div><strong>Calcolo rapido senza mappa</strong><span>Usa un sesto indipendente dal progetto.</span></div><button id="mobile-quick-mode" class="calculator-mode-swap" type="button" aria-pressed="false" title="Calcola superficie dal numero di viti" aria-label="Calcola superficie dal numero di viti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h15m0 0-4-4m4 4-4 4M20 16H5m0 0 4-4m-4 4 4 4"/></svg></button></div><div class="mobile-quick-grid"><label id="mobile-quick-area-field">Superficie m²<input id="mobile-quick-area" type="number" min="1" inputmode="decimal" placeholder="5000"/></label><label id="mobile-quick-vines-field" hidden>Numero di viti<input id="mobile-quick-vines" type="number" min="1" step="1" inputmode="numeric" placeholder="1025"/></label><label>Distanza piante m<input id="mobile-quick-plants" type="number" min="0.3" step="0.05" value="0.9"/></label><label>Distanza filari m<input id="mobile-quick-rows" type="number" min="1" step="0.1" value="2.5"/></label></div><p id="mobile-quick-result" aria-live="polite">Inserisci la superficie</p></div></section>
+ <section class="mobile-sheet" role="dialog" aria-label="Strumenti mappa" hidden><div class="mobile-sheet-handle"></div><header><strong id="mobile-sheet-title"></strong><button id="mobile-close-sheet" type="button" aria-label="Chiudi">×</button></header><div data-content="search"></div><div data-content="layers"></div><div data-content="perimeter"></div><div data-content="orientation"><div id="mobile-refinement-controls"></div></div><div data-content="exclusions"></div><div data-content="calculator"><div class="mobile-quick-heading"><div><strong>Calcolo rapido senza mappa</strong><span>Usa un sesto indipendente dal progetto.</span></div><button id="mobile-quick-mode" class="calculator-mode-swap" type="button" aria-pressed="false" title="Calcola superficie dal numero di viti" aria-label="Calcola superficie dal numero di viti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h15m0 0-4-4m4 4-4 4M20 16H5m0 0 4-4m-4 4 4 4"/></svg></button></div><div class="mobile-quick-grid"><label id="mobile-quick-area-field">Superficie m²<input id="mobile-quick-area" type="number" min="1" inputmode="decimal" placeholder="5000"/></label><label id="mobile-quick-vines-field" hidden>Numero di viti<input id="mobile-quick-vines" type="number" min="1" step="1" inputmode="numeric" placeholder="1025"/></label><label>Distanza piante m<input id="mobile-quick-plants" type="number" min="0.3" step="0.05" value="0.9"/></label><label>Distanza filari m<input id="mobile-quick-rows" type="number" min="1" step="0.1" value="2.5"/></label></div><p id="mobile-quick-result" aria-live="polite">Inserisci la superficie</p></div></section>
  <p id="mobile-notice" role="status" hidden></p>`;
  document.body.append(root);
  const sheet=$('.mobile-sheet');
@@ -79,9 +80,13 @@ export function createMobileUI(api){
  function move(node,parent){if(!node||!parent)return;if(!homes.has(node)){const anchor=document.createComment('mobile-home');node.before(anchor);homes.set(node,anchor);}parent.append(node);}
  function closeSheet(){
   if(sheet.contains(document.activeElement))document.activeElement.blur?.();sheet.hidden=true;sheet.classList.remove('mobile-orientation-sheet');
-  refinementSection=null;delete root.dataset.refinementPanel;
+  const previousSection=refinementSection;refinementSection=null;delete root.dataset.refinementPanel;delete sheet.dataset.section;
+  for(const card of refinementCards.values())card.classList.remove('refinement-selected');
+  document.dispatchEvent(new document.defaultView.CustomEvent('refinement-close',{detail:{section:previousSection}}));
   $('#mobile-refinement-tools').querySelectorAll('button').forEach(button=>button.setAttribute('aria-pressed','false'));
-  if(refinementMode)for(const card of refinementCards.values())card.hidden=true;
+  if(refinementMode&&screen==='editor')for(const card of refinementCards.values())card.hidden=true;
+  else for(const card of refinementCards.values())card.hidden=false;
+  if(screen==='parameters')placeOrientation();
  }
  function setRefinementMode(active){
   if(active&&(!enabled||screen!=='editor'))return;
@@ -93,16 +98,24 @@ export function createMobileUI(api){
   else{delete root.dataset.refinementMode;for(const card of refinementCards.values())card.hidden=false;}
  }
  function openRefinementSection(key){
-  if(!enabled||screen!=='editor'||!refinementCards.has(key))return;
-  if(!refinementMode)setRefinementMode(true);
+  if(!enabled||!['editor','parameters'].includes(screen)||!refinementCards.has(key))return;
+  if(key==='exclusions'){openExclusions();return;}
+  closeSheet();
+  if(screen==='editor'&&!refinementMode)setRefinementMode(true);
+  if(screen==='parameters'){move($('.advanced'),$('#mobile-refinement-controls'));$('.advanced').open=true;}
   const card=refinementCards.get(key);refinementSection=key;
   for(const [name,node] of refinementCards)node.hidden=name!==key;
-  card.open=true;
+  card.open=true;card.classList.add('refinement-selected');sheet.dataset.section=key;
   $('#mobile-sheet-title').textContent=card.querySelector('.refinement-title').textContent.trim();
   sheet.querySelectorAll('[data-content]').forEach(node=>node.hidden=node.dataset.content!=='orientation');
   sheet.hidden=false;sheet.classList.add('mobile-orientation-sheet');root.dataset.refinementPanel='true';
   $('#mobile-refinement-tools').querySelectorAll('button').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.refinementSection===key)));
   sheet.scrollTop=0;
+  document.dispatchEvent(new document.defaultView.CustomEvent('refinement-open',{detail:{section:key}}));
+ }
+ function openExclusions(){
+  closeSheet();refinementSection='exclusions';const card=refinementCards.get('exclusions');card.hidden=false;card.open=true;sheet.dataset.section='exclusions';
+  $('#mobile-sheet-title').textContent='Gestione aree escluse';sheet.querySelectorAll('[data-content]').forEach(node=>node.hidden=node.dataset.content!=='exclusions');sheet.hidden=false;
  }
  function showNotice(message){$('#mobile-notice').textContent=message;$('#mobile-notice').hidden=false;}
  function placeMap(next){
@@ -168,7 +181,7 @@ export function createMobileUI(api){
   if(!enabled)return;
   if(['perimeter','cuts','orientation'].includes(name)&&screen!=='editor')return;
   if(name==='orientation'){setRefinementMode(!refinementMode);return;}
-  if(name==='cuts'){openRefinementSection('exclusions');return;}
+  if(name==='cuts'){openExclusions();return;}
   closeSheet();
   const titles={search:'Cerca il terreno',calculator:'Calcolatore rapido',layers:'Livelli mappa',perimeter:'Perimetro',orientation:'Affina il progetto'};
   $('#mobile-sheet-title').textContent=titles[name];sheet.querySelectorAll('[data-content]').forEach(node=>node.hidden=node.dataset.content!==name);sheet.hidden=false;sheet.classList.toggle('mobile-orientation-sheet',name==='orientation');
@@ -357,8 +370,10 @@ export function createMobileUI(api){
    move(map,$('#mobile-map-host'));
    move($('.field-manager'),$('[data-screen="parameters"]'));$('#mobile-parameters-map').before($('.field-manager'));
    move($('.step[data-step="2"]'),$('#mobile-parameters-body'));move($('.advanced'),$('#mobile-parameters-body'));$('.advanced').open=false;
-   for(const [name,selectors] of Object.entries({search:['.search-shell'],layers:['.segmented','#cadastre-button','#cadastre-opacity-control','#soil-button'],perimeter:['#draw-map-button','#edit-vertices-button','#remove-vertex-button','#clear-field-button']}))for(const selector of selectors)move($(selector),sheet.querySelector(`[data-content="${name}"]`));
-   for(const selector of ['#exclude-line-button','#exclude-zone-button'])move($(selector),$('#refinement-exclusions-body'));
+   for(const [name,selectors] of Object.entries({search:['.search-shell'],layers:['.segmented','#cadastre-button','#cadastre-opacity-control'],perimeter:['#draw-map-button','#edit-vertices-button','#remove-vertex-button','#clear-field-button']}))for(const selector of selectors)move($(selector),sheet.querySelector(`[data-content="${name}"]`));
+   move(refinementCards.get('exclusions'),sheet.querySelector('[data-content="exclusions"]'));
+   for(const selector of ['#exclude-zone-button','#exclude-line-button','#manage-exclusions-button'])move($(selector),sheet.querySelector('[data-content="exclusions"]'));
+   move($('.project-history-actions'),root);
    move($('#close-perimeter-button'),$('#mobile-drawing-actions'));
    move($('#map-gps-button'),$('.mobile-home-tools'));move($('#center-field-button'),$('.mobile-home-tools'));
    const compass=$('.maplibregl-ctrl-compass');
@@ -382,10 +397,12 @@ export function createMobileUI(api){
  root.addEventListener('click',event=>{
   if(!enabled||screen!=='parameters')return;
   const button=event.target.closest('button');if(!button)return;
-  const mapAction=['exclude-line-button','exclude-zone-button','curve-edit-button'].includes(button.id)||Boolean(button.closest('[data-refinement="exclusions"]')&&button.textContent.trim()==='Modifica');
+  const mapAction=['exclude-line-button','exclude-zone-button','curve-edit-button'].includes(button.id)||Boolean(button.closest('[data-refinement="exclusions"]')&&button.getAttribute('aria-label')==='Modifica area esclusa');
   if(mapAction){navigate('editor');api.focusField();}
  },true);
- $('#mobile-close-sheet').addEventListener('click',closeSheet);
+ root.addEventListener('click',event=>{const summary=event.target.closest?.('[data-refinement]>summary');if(!enabled||screen!=='parameters'||!summary)return;event.preventDefault();openRefinementSection(summary.parentElement.dataset.refinement);});
+ $('#manage-exclusions-button')?.addEventListener('click',()=>{if(enabled&&['editor','parameters'].includes(screen))openExclusions();});
+ $('#mobile-close-sheet').addEventListener('click',()=>closeSheet());
  $('#mobile-add-field').addEventListener('click',beginNew);$('#mobile-add-from-fields').addEventListener('click',beginNew);
  $('#mobile-active-field').addEventListener('click',()=>openField(api.getField().activeFieldId));
  $('#mobile-edit-parameters').addEventListener('click',()=>edit('parameters'));$('#mobile-edit-map').addEventListener('click',()=>edit('editor'));
@@ -409,7 +426,7 @@ export function createMobileUI(api){
  $('#mobile-delete-field').addEventListener('click',()=>deleteField(api.getField().activeFieldId));
  sheet.addEventListener('click',event=>{const b=event.target.closest('button');if(!b)return;
   if(b.id==='draw-map-button')awaitingPerimeter=true;
-  if(b.closest('[data-content="perimeter"]')||['exclude-line-button','exclude-zone-button'].includes(b.id)||b.textContent==='Modifica')closeSheet();
+  if(b.closest('[data-content="perimeter"]')||['exclude-line-button','exclude-zone-button','curve-edit-button'].includes(b.id)||b.getAttribute('aria-label')==='Modifica area esclusa')closeSheet();
   if(b.id==='remove-vertex-button')editingState({active:true});
  });
  let inverseCalculator=false;

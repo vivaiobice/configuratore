@@ -1,4 +1,4 @@
-<!-- release-documentation:current -->
+<!-- release-documentation:historical -->
 # Verifica 1.3.16
 
 221 test mirati superati, zero falliti e zero saltati; 238 file JavaScript/MJS verificati sintatticamente senza errori.

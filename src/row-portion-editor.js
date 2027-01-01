@@ -1,5 +1,5 @@
-import {resolveRowPortions,updateRowPortion,portionAtCoordinate} from './row-portions.js?v=1.3.16';
-import {normalizeRowCurvePoints,curvePointToLonLat,lonLatToCurvePoint,getRowCurveSegments} from './row-curves.js?v=1.3.16';
+import {resolveRowPortions,updateRowPortion,portionAtCoordinate} from './row-portions.js?v=1.3.17';
+import {normalizeRowCurvePoints,curvePointToLonLat,lonLatToCurvePoint,getRowCurveSegments} from './row-curves.js?v=1.3.17';
 import {nextCurveControlPoint} from './row-curve-control-state.js';
 export const NO_ROW_PORTION='__none__';
 
@@ -40,7 +40,7 @@ export function renderRowPortionPicker(container,state,onSelect){
  if(!container)return;
  const multiple=(state.portions?.length??0)>1;
  const label=multiple?'Porzioni':'Orientamento filari',document=container.ownerDocument;
- const title=container.closest('[data-refinement="portions"]')?.querySelector('.refinement-title');
+ const title=container.closest('[data-refinement="portions"]')?.querySelector('.refinement-title')??document.querySelector('.advanced-body [data-refinement="portions"] .refinement-title');
  if(title)title.textContent=label;
  for(const tool of document.querySelectorAll('[data-refinement-section="portions"]')){
   tool.title=label;tool.setAttribute('aria-label',label);

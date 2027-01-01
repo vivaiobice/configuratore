@@ -1,4 +1,4 @@
-import {packTerrainRowMirror,hydrateTerrainRows} from './terrain-row-mirror.js?v=1.3.16';
+import {packTerrainRowMirror,hydrateTerrainRows} from './terrain-row-mirror.js?v=1.3.17';
 // Inactive exclusions never enter calculation or terrain proof inputs.
 const clone=value=>structuredClone(value);
 const designKeys=['rowPortions','orientationDeg','orientationLocked','rowCurvePoints','maintainRowEquidistance','terrain'];
@@ -22,13 +22,13 @@ export function toggleExclusion(project,id){
  return {exclusions,disabledExclusions,exclusionOrder:order,exclusionVariants:variants,...(saved?hydrateTerrainRows(clone(saved.design)):{terrain:null,rowPortions:[]})};
 }
 
-export function createProjectHistory({limit=30}={}){
- let undo=[],redo=[],scope=null;
- const ensure=value=>{if(value!==scope){scope=value;undo=[];redo=[];}};
+export function createProjectHistory({limit=50,encode=clone,decode=clone}={}){
+ let undo=[],redo=[],scope=null,lastGroup=null;
+ const ensure=value=>{if(value!==scope){scope=value;undo=[];redo=[];lastGroup=null;}};
  return {
-  record(before,after,currentScope){ensure(currentScope);if(JSON.stringify(before)===JSON.stringify(after))return;undo.push(clone(before));if(undo.length>limit)undo.shift();redo=[];},
-  move(direction,current,currentScope){ensure(currentScope);const from=direction==='undo'?undo:redo,to=direction==='undo'?redo:undo;if(!from.length)return null;to.push(clone(current));return from.pop();},
+  record(before,after,currentScope,{group=null}={}){ensure(currentScope);if(JSON.stringify(before)===JSON.stringify(after))return;if(!group||group!==lastGroup){undo.push(encode(before));if(undo.length>limit)undo.shift();}lastGroup=group;redo=[];},
+  move(direction,current,currentScope){ensure(currentScope);lastGroup=null;const from=direction==='undo'?undo:redo,to=direction==='undo'?redo:undo;if(!from.length)return null;to.push(encode(current));return decode(from.pop());},
   status(currentScope){ensure(currentScope);return {undo:undo.length>0,redo:redo.length>0};},
-  clear(){scope=null;undo=[];redo=[];}
+  clear(){scope=null;undo=[];redo=[];lastGroup=null;}
  };
 }

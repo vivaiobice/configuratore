@@ -1,6 +1,6 @@
-import {terrainQuantityBasisText,terrainTheoreticalBasisText,terrainUsesCertifiedQuantities} from './terrain-report-summary.js?v=1.3.16';
-import {createTerrainControls} from './terrain-controls.js?v=1.3.16';
-import {terrainSpacingFailureFeedback} from './terrain-spacing-feedback.js?v=1.3.16';
+import {terrainQuantityBasisText,terrainTheoreticalBasisText,terrainUsesCertifiedQuantities} from './terrain-report-summary.js?v=1.3.17';
+import {createTerrainControls} from './terrain-controls.js?v=1.3.17';
+import {terrainSpacingFailureFeedback} from './terrain-spacing-feedback.js?v=1.3.17';
 
 const escape=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const quantity=value=>Number.isFinite(value)?value.toLocaleString('it-IT',{maximumFractionDigits:1}):'—';
@@ -138,6 +138,7 @@ export function createTerrainCoreMount({document,getController,getProject,getMet
   if(summary)summary.innerHTML=terrainFieldSummaryHtml({enabled:active,metrics:state.proposal?.result??getMetrics(),
    model:state.proposal?.terrain?.model??project.terrain?.model??(state.canAdapt===true?state.model:null),
    preview:Boolean(state.proposal),sourceAvailable:state.canAdapt===true});
+  const sourceSlot=document.querySelector('#summary-source-slot');if(sourceSlot){sourceSlot.replaceChildren();const source=summary?.querySelector('.terrain-source');if(source)sourceSlot.append(source);}
   clearRetry();
   if(active && retryHost && state.available===true && !state.busy && !state.viewOpening && !state.model && !state.proposal && state.statusKind==='unavailable' && state.portionId) {
    const target={portionId:state.portionId,contextKey:state.contextKey},captured=epoch;

@@ -16,7 +16,7 @@ const output=resolve(process.env.COUNTS_CLOUD_BROWSER_OUTPUT??'/tmp/counts-cloud
 const {APP_CONFIG}=await import(pathToFileURL(resolve(root,'src/config.js')));
 const {COUNTS_CONFIG}=await import(pathToFileURL(resolve(root,'conteggi/config.js')));
 await mkdir(output,{recursive:true});
-assert.equal(APP_CONFIG.version,'1.3.16','acceptance requires the final cloud release');
+assert.equal(APP_CONFIG.version,'1.3.17','acceptance requires the final cloud release');
 assert.equal(COUNTS_CONFIG.syncEnabled,true);
 assert.equal(COUNTS_CONFIG.submitEnabled,true);
 assert.equal(COUNTS_CONFIG.adminEnabled,true,'release must enable the authenticated administrator consultation');

@@ -1,0 +1,40 @@
+{
+  "version": "1.3.17",
+  "baselineVersion": "1.3.16",
+  "date": "2027-01-01",
+  "tests": {
+    "tests": 292,
+    "pass": 292,
+    "fail": 0,
+    "skipped": 0
+  },
+  "finalSmoke": {
+    "tests": 14,
+    "pass": 14,
+    "fail": 0
+  },
+  "syntax": {
+    "checked": 240,
+    "errors": []
+  },
+  "geometryFilesCompared": 61,
+  "geometryDifferencesBeyondVersionStrings": [],
+  "browserVisualCheckCompleted": false,
+  "productionChanges": false,
+  "offlineResources": 49,
+  "functionalCoverage": [
+    "Single reparented map window, selected sidebar item and close restoration",
+    "Automatic soil theme changes, cached values, stale result rejection across owners/fields/perimeters, laboratory preservation",
+    "Source attribution moved into reserved summary cell and kept out of scrollable soil values",
+    "Real desktop and mobile app-shell boot, undo/redo of parameters and field creation",
+    "50-step project history, input coalescing, redo branch invalidation, certified terrain snapshot replay",
+    "Mobile parameter bottom window, restoration to desktop, retained live controls",
+    "Prior exclusion toggles, independent curvature restoration, media, counts authentication, offline and release checks",
+    "Map gestures, ruler, overlay visibility, terrain button and edit controls"
+  ],
+  "limitations": [
+    "App-shell tests use a DOM emulator without MapLibre renderer or cloud SDK; not visual browser acceptance",
+    "No real regional soil service requests or physical mobile-device test in this environment",
+    "Production registration and prior terrain geometry limits remain subject to existing QA notes; no solver change"
+  ]
+}

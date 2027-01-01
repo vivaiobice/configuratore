@@ -1,7 +1,7 @@
-import {terrainMeasureText,terrainUsesCertifiedQuantities,terrainRowCountText} from './terrain-report-summary.js?v=1.3.16';
-import {hasPortionDesign,portionReportPages} from './row-portion-summary.js?v=1.3.16';
-import { buildReportMapModel, buildTechnicalReportMapModel } from './report-map-model.js?v=1.3.16';
-import {reportExclusionGeometry} from './report-satellite.js?v=1.3.16';
+import {terrainMeasureText,terrainUsesCertifiedQuantities,terrainRowCountText} from './terrain-report-summary.js?v=1.3.17';
+import {hasPortionDesign,portionReportPages} from './row-portion-summary.js?v=1.3.17';
+import { buildReportMapModel, buildTechnicalReportMapModel } from './report-map-model.js?v=1.3.17';
+import {reportExclusionGeometry} from './report-satellite.js?v=1.3.17';
 import { buildReportPdfFilename } from './report-filename.js?v=45';
 
 const A4=[595.28,841.89];
