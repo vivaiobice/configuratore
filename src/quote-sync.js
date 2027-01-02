@@ -1,5 +1,5 @@
-import {normalizeTerrainStorageForComparison} from './terrain-history.js?v=1.3.20';
-import {buildCloudSnapshot} from './cloud-project-model.js?v=1.3.20';
+import {normalizeTerrainStorageForComparison} from './terrain-history.js?v=1.3.22';
+import {buildCloudSnapshot} from './cloud-project-model.js?v=1.3.22';
 
 function comparable(value) {
   if (Array.isArray(value)) return value.map(comparable);

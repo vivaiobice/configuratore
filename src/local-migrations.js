@@ -1,4 +1,4 @@
-import {hydrateTerrainRows} from './terrain-row-mirror.js?v=1.3.20';
+import {hydrateTerrainRows} from './terrain-row-mirror.js?v=1.3.22';
 import {secureUuid} from './secure-id.js';
 
 function clone(value) {

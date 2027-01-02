@@ -1,6 +1,6 @@
-import {buildCadastralWmsUrl} from './cadastre.js?v=1.3.20';
-import {satelliteStyle,SATELLITE_ATTRIBUTION} from './satellite-style.js?v=1.3.20';
-import {terrainExclusionPresentationVerified} from './terrain-exclusion-groups.js?v=1.3.20';
+import {buildCadastralWmsUrl} from './cadastre.js?v=1.3.22';
+import {satelliteStyle,SATELLITE_ATTRIBUTION} from './satellite-style.js?v=1.3.22';
+import {terrainExclusionPresentationVerified} from './terrain-exclusion-groups.js?v=1.3.22';
 
 const projectedExclusionProofs=new WeakMap();
 const geographicExclusionProofs=new WeakMap();
@@ -232,21 +232,65 @@ function addOverviewField(map,field,index){
  if(field.exclusions.length){map.addSource(`${prefix}-exclusions`,{type:'geojson',data:{type:'FeatureCollection',features:field.exclusions.map(area=>feature(reportExclusionGeometry(area)))}});map.addLayer({id:`${prefix}-exclusions`,type:'fill',source:`${prefix}-exclusions`,paint:{'fill-color':'#bc6c56','fill-opacity':.4}});}
 }
 
-async function addCadastralImage(map,model,width,height,timeoutMs){
+// A successful WMS response can still be an entirely transparent PNG when
+// the service does not render parcels at the requested scale.
+export function hasVisibleCadastralPixels(data){
+ let first=null,transparent=false;
+ for(let i=0;i+3<data.length;i+=4){
+  if(data[i+3]<8){transparent=true;continue;}
+  const color=[data[i],data[i+1],data[i+2],data[i+3]];
+  if(!first)first=color;
+  else if(color.some((value,j)=>Math.abs(value-first[j])>5))return true;
+  if(transparent&&first)return true;
+ }
+ return Boolean(first&&transparent);
+}
+function readCapturePixels(source,documentRef){
+ const canvas=documentRef?.createElement?.('canvas'),ctx=canvas?.getContext?.('2d',{willReadFrequently:true});
+ if(!ctx?.getImageData||!source)return null;
+ const sourceWidth=source.naturalWidth||source.width,sourceHeight=source.naturalHeight||source.height;
+ if(!sourceWidth||!sourceHeight)return null;
+ const ratio=Math.min(1,1024/sourceWidth,1024/sourceHeight);
+ canvas.width=Math.max(1,Math.round(sourceWidth*ratio));canvas.height=Math.max(1,Math.round(sourceHeight*ratio));
+ ctx.drawImage(source,0,0,canvas.width,canvas.height);
+ return ctx.getImageData(0,0,canvas.width,canvas.height).data;
+}
+async function verifyCadastralImage(url,documentRef,timeoutMs){
+ const ImageCtor=documentRef?.defaultView?.Image??globalThis.Image;
+ if(typeof ImageCtor!=='function')return;
+ const image=new ImageCtor();
+ await new Promise((resolve,reject)=>{
+  const timer=setTimeout(()=>reject(new Error('Immagine catastale non caricata')),timeoutMs);
+  image.onload=()=>{clearTimeout(timer);resolve();};image.onerror=()=>{clearTimeout(timer);reject(new Error('Immagine catastale non leggibile'));};image.src=url;
+ });
+ const pixels=readCapturePixels(image,documentRef);
+ if(pixels&&!hasVisibleCadastralPixels(pixels))throw new Error('La cartografia catastale non contiene dettagli visibili a questa scala. Seleziona campi più vicini o disattiva Catasto.');
+}
+export function cadastralCaptureDimensions(width,height){
+ const scale=Math.min(2,2048/width,2048/height);
+ return {width:Math.max(1,Math.round(width*scale)),height:Math.max(1,Math.round(height*scale))};
+}
+
+async function addCadastralImage(map,model,width,height,timeoutMs,documentRef){
  const bounds=map.getBounds?.();
  const [[west,south],[east,north]]=bounds?[[bounds.getWest(),bounds.getSouth()],[bounds.getEast(),bounds.getNorth()]]:model.captureBounds;
- const url=buildCadastralWmsUrl({west,south,east,north,width,height});
+ const dimensions=cadastralCaptureDimensions(width,height);
+ const url=buildCadastralWmsUrl({west,south,east,north,...dimensions});
  const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),timeoutMs);
  let objectUrl;
  try{
   const response=await fetch(url,{signal:controller.signal});if(!response.ok||!response.headers.get('content-type')?.startsWith('image/'))throw new Error('Catasto non disponibile');
   const blob=await response.blob();objectUrl=URL.createObjectURL(blob);
+  await verifyCadastralImage(objectUrl,documentRef,timeoutMs);
+  const before=readCapturePixels(map.getCanvas(),documentRef);
   map.addSource('overview-cadastre',{type:'image',url:objectUrl,coordinates:[[west,north],[east,north],[east,south],[west,south]]});
   map.addLayer({id:'overview-cadastre',type:'raster',source:'overview-cadastre',paint:{'raster-opacity':.6,'raster-fade-duration':0}});
   await waitForIdle(map,timeoutMs);
   if(typeof map.isSourceLoaded==='function'&&!map.isSourceLoaded('overview-cadastre'))throw new Error('Livello catastale non caricato');
+  const after=readCapturePixels(map.getCanvas(),documentRef);
+  if(before&&after&&before.length===after.length&&!before.some((value,index)=>value!==after[index]))throw new Error('Il livello Catasto non è risultato visibile nella mappa acquisita.');
   return objectUrl;
- }catch(error){if(objectUrl)URL.revokeObjectURL(objectUrl);throw new SatelliteCaptureError('cadastre','Il livello Catasto non è disponibile. Riprova oppure disattivalo per generare il documento.',error);}
+ }catch(error){if(objectUrl)URL.revokeObjectURL(objectUrl);throw new SatelliteCaptureError('cadastre',`${error?.message||'Il livello Catasto non è disponibile'}. Riprova con una selezione più ravvicinata oppure disattiva Catasto per generare il documento.`,error);}
  finally{clearTimeout(timer);}
 }
 
@@ -315,7 +359,7 @@ export async function captureSatelliteImage({ container, maplibregl, mapModel, c
     const annotationPadding=mapModel.geo?Math.min(width/4,height/4,mapModel.geo.fields?92:64):0;
     map.fitBounds(mapModel.captureBounds, { padding: annotationPadding, duration: 0 });
     await waitForIdle(map, timeoutMs);
-    if(cadastre)cadastralObjectUrl=await addCadastralImage(map,mapModel,width,height,timeoutMs);
+    if(cadastre)cadastralObjectUrl=await addCadastralImage(map,mapModel,width,height,timeoutMs,documentRef);
     if(mapModel.geo?.polygon?.length||mapModel.geo?.fields?.length){
       addGeoreferencedDesign(map,mapModel);
       await waitForIdle(map,timeoutMs);

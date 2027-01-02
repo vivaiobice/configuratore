@@ -1,20 +1,21 @@
-import {buildOverviewMapModel} from './report-overview.js?v=1.3.20';
+import {openReportPdfInBrowser} from './report-pdf-browser.js?v=1.3.22';
+import {buildOverviewMapModel} from './report-overview.js?v=1.3.22';
 import {refreshFieldSoilForReport} from './soil-report.js';
-import { loadDraft } from './storage.js?v=1.3.20';
-import { ensureProjectFields } from './fields.js?v=1.3.20';
-import { calculateProject } from './project-calculator.js?v=1.3.20';
-import { buildProjectReportModel } from './pdf-model.js?v=1.3.20';
-import { createReportPreflight, updateReportPreflight, canIssueReport, DISCLAIMER_VERSION, resolveFieldLocations, locationForSelection } from './report-preflight.js?v=1.3.20';
-import { buildReportMapModel } from './report-map-model.js?v=1.3.20';
-import { captureSatelliteImage } from './report-satellite.js?v=1.3.20';
-import { newReportShareToken, hashReportShareToken, buildSharedReportUrl } from './report-share.js?v=1.3.20';
+import { loadDraft } from './storage.js?v=1.3.22';
+import { ensureProjectFields } from './fields.js?v=1.3.22';
+import { calculateProject } from './project-calculator.js?v=1.3.22';
+import { buildProjectReportModel } from './pdf-model.js?v=1.3.22';
+import { createReportPreflight, updateReportPreflight, canIssueReport, DISCLAIMER_VERSION, resolveFieldLocations, locationForSelection } from './report-preflight.js?v=1.3.22';
+import { buildReportMapModel } from './report-map-model.js?v=1.3.22';
+import { captureSatelliteImage } from './report-satellite.js?v=1.3.22';
+import { newReportShareToken, hashReportShareToken, buildSharedReportUrl } from './report-share.js?v=1.3.22';
 import { renderReportQrSvg } from './report-qr.js';
-import { renderProjectReportHtml } from './report-template.js?v=1.3.20';
-import { APP_CONFIG } from './config.js?v=1.3.20';
-import { connectSupabase, createBackend } from './backend.js?v=1.3.20';
+import { renderProjectReportHtml } from './report-template.js?v=1.3.22';
+import { APP_CONFIG } from './config.js?v=1.3.22';
+import { connectSupabase, createBackend } from './backend.js?v=1.3.22';
 import {bindBackendToIdentity} from './identity-guard.js';
 import { REPORT_HANDOFF_KEY } from './report-handoff.js';
-import {readReportContext,mountReportProjectContext,assertReportContextScope,refreshReportPreflight} from './report-context.js?v=1.3.20';
+import {readReportContext,mountReportProjectContext,assertReportContextScope,refreshReportPreflight} from './report-context.js?v=1.3.22';
 import { buildReportPdfFilename } from './report-filename.js?v=45';
 import { mountReportAddressAutocomplete } from './report-address.js?v=45';
 
@@ -126,7 +127,17 @@ function copyWithFallback(text,documentRef){
   const input=documentRef.createElement('textarea');input.value=text;input.readOnly=true;documentRef.body.append(input);input.select();documentRef.execCommand?.('copy');input.remove();return Promise.resolve();
 }
 
-export async function bootReportPage({documentRef=globalThis.document,storage=globalThis.localStorage,maplibregl=globalThis.maplibregl,locationRef=globalThis.location,connectClient=connectSupabase,backendFactory=createBackend,resolveLocations=resolveFieldLocations,orchestratorFactory=createReportOrchestrator}={}){
+// Do not enable native print until the map PNGs in the actual preview decode.
+export async function waitForReportRasterImages(preview,{timeoutMs=10000}={}){
+  const images=[...(preview?.querySelectorAll?.('img')??[])].filter(image=>/^data:image\/png;base64,/i.test(image.getAttribute('src')??'')&&typeof image.decode==='function');
+  if(!images.length)return;
+  let timer;
+  try{await Promise.race([Promise.all(images.map(image=>image.decode())),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Caricamento delle immagini del documento non terminato. Riprova.')),timeoutMs);})]);}
+  catch{throw new Error('Le immagini del documento non sono pronte per la stampa. Genera nuovamente l’anteprima.');}
+  finally{clearTimeout(timer);}
+}
+
+export async function bootReportPage({documentRef=globalThis.document,storage=globalThis.localStorage,maplibregl=globalThis.maplibregl,locationRef=globalThis.location,connectClient=connectSupabase,backendFactory=createBackend,resolveLocations=resolveFieldLocations,orchestratorFactory=createReportOrchestrator,openPdf=openReportPdfInBrowser}={}){
   const root=documentRef?.querySelector?.('#report-root');if(!root)return null;
   const params=new URL(locationRef.href).searchParams;
   const mobileSource=params.get('source')==='mobile';
@@ -161,6 +172,7 @@ export async function bootReportPage({documentRef=globalThis.document,storage=gl
   const generate=documentRef.querySelector('#report-generate');
   const print=documentRef.querySelector('#report-print');
   const copy=documentRef.querySelector('#report-copy-link');
+  const pdfButton=documentRef.querySelector('#report-open-pdf'),pdfTop=documentRef.querySelector('#report-open-pdf-top');
   const revoke=documentRef.querySelector('#report-revoke-link');
   const printTop=documentRef.querySelector('#report-print-top'),copyTop=documentRef.querySelector('#report-copy-link-top');
   const warning=documentRef.querySelector('#report-warning');
@@ -202,6 +214,7 @@ export async function bootReportPage({documentRef=globalThis.document,storage=gl
     refreshProject.disabled=busy||identityStopped||!backend||!requestId;refreshProject.setAttribute('aria-busy',String(busy));
     print.disabled=busy||identityStopped||!finalResult?.printEnabled;copy.disabled=busy||identityStopped||!finalResult?.copyEnabled;
     if(printTop)printTop.disabled=print.disabled;if(copyTop)copyTop.disabled=copy.disabled;
+    for(const button of [pdfButton,pdfTop])if(button)button.disabled=print.disabled||!finalResult?.model;
     if(revoke)revoke.disabled=busy||identityStopped||!finalResult?.reportId||!finalResult?.copyEnabled;
     for(const input of form.querySelectorAll('input'))input.disabled=busy||identityStopped;
     for(const input of options.querySelectorAll('input'))input.disabled=busy||identityStopped||!preflight.fieldOptions.find(field=>field.id===input.value)?.valid;
@@ -244,7 +257,9 @@ export async function bootReportPage({documentRef=globalThis.document,storage=gl
       if(!canIssueReport(preflight))throw new Error('Il progetto è stato aggiornato. Verifica i campi e accetta nuovamente l’avvertenza prima di generare il documento.');
       const result=await orchestrator.generate({preflight,state,fieldLocations,hostForField:()=>host,baseUrl:locationRef.href});
       if(identityStopped)throw new Error('Il profilo è cambiato: riapri il documento dal profilo corretto.');
-      finalResult=result;preview.innerHTML=finalResult.html;documentRef.title=buildReportPdfFilename({code:finalResult.model?.project?.code,recipient:finalResult.model?.recipient}).replace(/\.pdf$/i,'');preview.scrollIntoView({behavior:'smooth',block:'start'});
+      preview.innerHTML=result.html;await waitForReportRasterImages(preview);
+      if(identityStopped)throw new Error('Il profilo è cambiato: riapri il documento dal profilo corretto.');
+      finalResult=result;documentRef.title=buildReportPdfFilename({code:finalResult.model?.project?.code,recipient:finalResult.model?.recipient}).replace(/\.pdf$/i,'');preview.scrollIntoView({behavior:'smooth',block:'start'});
     }
     catch(error){finalResult=null;warning.textContent=error?.message||'Documento non generato.';warning.hidden=false;}
     finally{busy=false;preparedRevision=null;generate.textContent='Genera anteprima';refresh();}
@@ -254,6 +269,16 @@ export async function bootReportPage({documentRef=globalThis.document,storage=gl
     documentRef.title=buildReportPdfFilename({code:finalResult.model?.project?.code,recipient:finalResult.model?.recipient}).replace(/\.pdf$/i,'');
     globalThis.print?.();
   });
+  pdfButton?.addEventListener('click',async()=>{
+    if(busy||identityStopped||!finalResult?.printEnabled||!finalResult.model)return;
+    const issued=finalResult;busy=true;warning.hidden=true;
+    for(const button of [pdfButton,pdfTop])if(button)button.textContent='Apertura PDF…';
+    refresh();
+    try{await openPdf(issued.model,{documentRef,isCurrent:()=>!identityStopped&&finalResult===issued});}
+    catch(error){warning.textContent=error?.message||'Apertura PDF non riuscita. Puoi usare Stampa / salva PDF.';warning.hidden=false;}
+    finally{busy=false;for(const button of [pdfButton,pdfTop])if(button)button.textContent='Apri PDF nel browser';refresh();}
+  });
+  pdfTop?.addEventListener('click',()=>pdfButton?.click());
   copy.addEventListener('click',async()=>{if(finalResult?.shareUrl){await copyWithFallback(finalResult.shareUrl,documentRef);copy.textContent='Link copiato';setTimeout(()=>{copy.textContent='Copia link';},1600);}});
   revoke?.addEventListener('click',async()=>{if(!finalResult?.reportId||busy||identityStopped)return;if(!globalThis.confirm?.('Disattivare il link? Chi lo ha ricevuto non potrà più aprire il documento online.'))return;busy=true;refresh();try{await backend.revokeProjectReport(finalResult.reportId);finalResult=null;preview.replaceChildren();warning.textContent='Link disattivato. Per condividere di nuovo genera un nuovo documento.';warning.hidden=false;}catch{warning.textContent='Non è stato possibile disattivare il link.';warning.hidden=false;}finally{busy=false;refresh();}});
   printTop?.addEventListener('click',()=>print.click());copyTop?.addEventListener('click',()=>copy.click());

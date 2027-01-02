@@ -1,7 +1,7 @@
-import {terrainMeasureText,terrainUsesCertifiedQuantities,terrainRowCountText} from './terrain-report-summary.js?v=1.3.20';
-import {hasPortionDesign,formatPortionDesign,portionReportPages} from './row-portion-summary.js?v=1.3.20';
+import {terrainMeasureText,terrainUsesCertifiedQuantities,terrainRowCountText} from './terrain-report-summary.js?v=1.3.22';
+import {hasPortionDesign,formatPortionDesign,portionReportPages} from './row-portion-summary.js?v=1.3.22';
 import {soilRows,SOIL_DISCLAIMER} from './soil.js';
-import { renderProjectDiagramSvg } from './report-diagram.js?v=1.3.20';
+import { renderProjectDiagramSvg } from './report-diagram.js?v=1.3.22';
 
 function esc(value) {
   return String(value ?? '')
@@ -120,8 +120,8 @@ function summaryBody(model,{mobile=false,fields=model.fields,continuation=false,
   return `<section class="document-summary"><p class="document-kicker">Quadro generale</p><h1>Riepilogo dei campi${continuation?' · continua':''}</h1><ul class="document-field-list">${fieldList}</ul>${continuation?'':`<div class="document-summary-grid"><div><span>Campi</span><strong>${reportNumber(summary.fieldCount)}</strong></div><div><span>Superficie netta</span><strong>${reportNumber(summary.netAreaM2)} m²</strong></div><div><span>Filari</span><strong>${reportNumber(summary.rowCount)}</strong></div><div><span>Metri lineari</span><strong>${reportNumber(summary.rowLinearM)} m</strong></div><div class="quantity-commercial"><span>${mobile?'Quantità commerciale di barbatelle':'Quantità commerciale'}</span><strong>${reportNumber(summary.commercialPlants)}</strong></div><div class="quantity-calculated"><span>Barbatelle calcolate</span><strong>${reportNumber(summary.calculatedPlants)}</strong></div><div><span>Pali totali</span><strong>${reportNumber(summary.totalPosts)}</strong></div></div>`}${showOverview&&model.overview?overviewBody(model.overview):''}</section>`;
 }
 
-function overviewBody(overview){
- return `<figure class="document-overview"><h2>Visione aerea generale</h2><img src="${esc(overview.satelliteImage)}" alt="Vista satellitare di tutti i campi selezionati, con nomi e filari"><figcaption>${esc(overview.mapAttribution)}${overview.cadastre?' · Livello Catasto 60%':''}</figcaption></figure>`;
+function overviewBody(overview,{heading=true}={}){
+ return `<figure class="document-overview">${heading?'<h2>Visione aerea generale</h2>':''}<img src="${esc(overview.satelliteImage)}" alt="Vista satellitare di tutti i campi selezionati, con nomi e filari"><figcaption>${esc(overview.mapAttribution)}${overview.cadastre?' · Livello Catasto 60%':''}</figcaption></figure>`;
 }
 function fieldEvidenceSummary(field){
  const refs=field.cadastralRefs??[],soil=field.soil?.cartographic,lab=field.soil?.labAnalysis;
@@ -157,7 +157,9 @@ function disclaimerBody(model){
 export function renderProjectReportHtml(model,{mobile=false}={}){
   if(!model?.fields?.length)throw new TypeError('Il documento richiede almeno un campo.');
   const bodies=[coverBody(model)];
-  if(model.fields.length>1||model.overview){const size=model.overview?4:12;for(let i=0;i<model.fields.length;i+=size)bodies.push(summaryBody(model,{mobile,fields:model.fields.slice(i,i+size),continuation:i>0,showOverview:i+size>=model.fields.length}));}
+  const dedicatedCadastre=model.overview?.cadastre===true;
+  if(model.fields.length>1||model.overview){const size=model.overview&&!dedicatedCadastre?4:12;for(let i=0;i<model.fields.length;i+=size)bodies.push(summaryBody(model,{mobile,fields:model.fields.slice(i,i+size),continuation:i>0,showOverview:!dedicatedCadastre&&i+size>=model.fields.length}));}
+  if(dedicatedCadastre)bodies.push(`<section class="document-cadastral-overview"><p class="document-kicker">Quadro generale</p><h1>Visione aerea generale · Catasto</h1>${overviewBody(model.overview,{heading:false})}</section>`);
   model.fields.forEach((field,index)=>{const portions=portionReportPages(field.layout);bodies.push(fieldMapBody(field,index,model.fields.length));bodies.push(fieldDataBody(field,index,model.fields.length,{mobile,portionLines:portions[0]??[]}));portions.slice(1).forEach(lines=>bodies.push(portionContinuationBody(field,index,model.fields.length,lines)));});
   bodies.push(disclaimerBody(model));
   const total=bodies.length;

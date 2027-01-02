@@ -1,6 +1,6 @@
-import {terrainQuantityBasisText,terrainTheoreticalBasisText,terrainUsesCertifiedQuantities} from './terrain-report-summary.js?v=1.3.20';
-import {createTerrainControls} from './terrain-controls.js?v=1.3.20';
-import {terrainSpacingFailureFeedback} from './terrain-spacing-feedback.js?v=1.3.20';
+import {terrainQuantityBasisText,terrainTheoreticalBasisText,terrainUsesCertifiedQuantities} from './terrain-report-summary.js?v=1.3.22';
+import {createTerrainControls} from './terrain-controls.js?v=1.3.22';
+import {terrainSpacingFailureFeedback} from './terrain-spacing-feedback.js?v=1.3.22';
 
 const escape=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const quantity=value=>Number.isFinite(value)?value.toLocaleString('it-IT',{maximumFractionDigits:1}):'—';

@@ -1,4 +1,4 @@
-import {packTerrainRowMirror,hydrateTerrainRows} from './terrain-row-mirror.js?v=1.3.20';
+import {packTerrainRowMirror,hydrateTerrainRows} from './terrain-row-mirror.js?v=1.3.22';
 // Inactive exclusions never enter calculation or terrain proof inputs.
 const clone=value=>structuredClone(value);
 const designKeys=['rowPortions','orientationDeg','orientationLocked','rowCurvePoints','maintainRowEquidistance','terrain'];

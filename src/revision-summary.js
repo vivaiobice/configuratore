@@ -1,4 +1,4 @@
-import {normalizeTerrainStorageForComparison} from './terrain-history.js?v=1.3.20';
+import {normalizeTerrainStorageForComparison} from './terrain-history.js?v=1.3.22';
 const GROUPS = {
   geometry:['geometry'],
   exclusions:['exclusions'],

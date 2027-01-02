@@ -123,7 +123,7 @@ html[data-theme=dark] .project-history-actions button:hover:not(:disabled){backg
  .map-search-control>.tool-button{width:44px;min-width:44px;height:44px;min-height:44px}
 }
 
-/* 1.3.20: a single left editing column, a fixed summary, and clear map controls. */
+/* 1.3.22: a single left editing column, a fixed summary, and clear map controls. */
 .refinement-sidebar-toggle[hidden]{display:none!important}
 .map-top-controls,.map-bottom-dock{display:contents}
 @media(min-width:1101px),(min-width:801px) and (pointer:fine){
@@ -281,7 +281,7 @@ html[data-theme=dark] .project-history-actions button:hover:not(:disabled){backg
 }
 body #mobile-app .mobile-sheet[data-section] details.advanced{border:0;background:transparent;overflow:visible}
 
-/* 1.3.20 — Compact desktop chrome; the map canvas and hit testing remain at 1:1. */
+/* 1.3.22 — Compact desktop chrome; the map canvas and hit testing remain at 1:1. */
 .map-curve-editing :is(.map-field-label-overlay,.field-label-marker){display:none!important}
 #map-summary .summary-secondary:not([hidden]){display:flex;flex-direction:column;justify-content:space-between;align-items:stretch}
 #map-summary .summary-secondary strong{margin-top:auto}
@@ -339,7 +339,7 @@ body #mobile-app .mobile-sheet[data-section] details.advanced{border:0;backgroun
  body.mobile-app-active #mobile-app[data-screen=editor] .map-visibility-control{top:calc(210px + env(safe-area-inset-top))}
 }
 
-/* 1.3.20 — restore the compass, align map tools at the upper left and keep
+/* 1.3.22 — restore the compass, align map tools at the upper left and keep
    the selected field label legible without forcing a fixed-width picker. */
 select:not(:disabled),.refinement-window select:not(:disabled),.soil-section select:not(:disabled){color:var(--ink,#142019);-webkit-text-fill-color:currentColor;opacity:1}
 select:not(:disabled):has(option[value=""]:checked){color:var(--muted,#68736b)}

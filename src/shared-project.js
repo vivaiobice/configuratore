@@ -1,16 +1,16 @@
-import {hydrateTerrainRows} from './terrain-row-mirror.js?v=1.3.20';
-import {terrainReportMetadata,terrainMeasureText,terrainUsesCertifiedQuantities,terrainRowCountText} from './terrain-report-summary.js?v=1.3.20';
-import {rowPortionDescriptors,hasPortionDesign,formatPortionDesign} from './row-portion-summary.js?v=1.3.20';
-import { parseSharedReportUrl, buildSharedReportUrl } from './report-share.js?v=1.3.20';
-import { calculateProject } from './project-calculator.js?v=1.3.20';
-import { buildReportMapModel } from './report-map-model.js?v=1.3.20';
-import { renderProjectDiagramSvg } from './report-diagram.js?v=1.3.20';
-import { buildProjectReportModel } from './pdf-model.js?v=1.3.20';
-import { captureSatelliteImage } from './report-satellite.js?v=1.3.20';
-import { renderProjectReportHtml } from './report-template.js?v=1.3.20';
+import {hydrateTerrainRows} from './terrain-row-mirror.js?v=1.3.22';
+import {terrainReportMetadata,terrainMeasureText,terrainUsesCertifiedQuantities,terrainRowCountText} from './terrain-report-summary.js?v=1.3.22';
+import {rowPortionDescriptors,hasPortionDesign,formatPortionDesign} from './row-portion-summary.js?v=1.3.22';
+import { parseSharedReportUrl, buildSharedReportUrl } from './report-share.js?v=1.3.22';
+import { calculateProject } from './project-calculator.js?v=1.3.22';
+import { buildReportMapModel } from './report-map-model.js?v=1.3.22';
+import { renderProjectDiagramSvg } from './report-diagram.js?v=1.3.22';
+import { buildProjectReportModel } from './pdf-model.js?v=1.3.22';
+import { captureSatelliteImage } from './report-satellite.js?v=1.3.22';
+import { renderProjectReportHtml } from './report-template.js?v=1.3.22';
 import { buildReportPdfFilename } from './report-filename.js?v=45';
 import { renderReportQrSvg } from './report-qr.js';
-import {satelliteStyle} from './satellite-style.js?v=1.3.20';
+import {satelliteStyle} from './satellite-style.js?v=1.3.22';
 
 export const SHARED_UNAVAILABLE_MESSAGE = 'Collegamento non disponibile. Chiedi a Vivai Obice un nuovo collegamento.';
 const DISCLAIMER = 'Il presente documento è uno studio preliminare ed esemplificativo. Non costituisce progetto tecnico firmato, rilievo topografico o catastale, pratica autorizzativa, asseverazione o garanzia di realizzabilità. Prima dell’esecuzione devono essere verificati sul posto confini, quote, pendenze, vincoli, accessi e prescrizioni applicabili.';

@@ -1,5 +1,5 @@
-import {fieldCalculationInputs} from './field-calculation-inputs.js?v=1.3.20';
-import {actualTerrainContentKey,isSupportedActualTerrainContent} from './terrain-actual-content.js?v=1.3.20';
+import {fieldCalculationInputs} from './field-calculation-inputs.js?v=1.3.22';
+import {actualTerrainContentKey,isSupportedActualTerrainContent} from './terrain-actual-content.js?v=1.3.22';
 
 /** A single applied display result. Authority paths call the calculator fresh. */
 export function createTerrainCalculationPresentationCache(calculate){

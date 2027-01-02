@@ -1,9 +1,9 @@
-import { readAppliedTerrainResult } from './terrain-design.js?v=1.3.20';
+import { readAppliedTerrainResult } from './terrain-design.js?v=1.3.22';
 import { polygonMetrics, generateRows, estimatePlantsFromRows, roundUpTo25 } from './geometry.js?v=45';
-import { resolveRowPortions } from './row-portions.js?v=1.3.20';
-import { generateCurvedRows, normalizeRowCurvePoints, rowOwnerId } from './row-curves.js?v=1.3.20';
-import {terrainSurfaceGroupsPresent,resolveTerrainExclusionGroups} from './terrain-exclusion-groups.js?v=1.3.20';
-import {invalidTerrainResult} from './terrain-replay.js?v=1.3.20';
+import { resolveRowPortions } from './row-portions.js?v=1.3.22';
+import { generateCurvedRows, normalizeRowCurvePoints, rowOwnerId } from './row-curves.js?v=1.3.22';
+import {terrainSurfaceGroupsPresent,resolveTerrainExclusionGroups} from './terrain-exclusion-groups.js?v=1.3.22';
+import {invalidTerrainResult} from './terrain-replay.js?v=1.3.22';
 
 export function calculateManualPlants({ areaM2, rowSpacingM, plantSpacingM }) {
   const area = Number(areaM2);

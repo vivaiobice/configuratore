@@ -1,16 +1,16 @@
-import {nativeDirectionalServiceTerms} from './terrain-directional-certificate.js?v=1.3.20';
-import {nativeCoplanarServiceTerms,NATIVE_COPLANAR_SERVICE_METHOD} from './terrain-native-service.js?v=1.3.20';
-import {readExactNativeDomainAreaTerms,readAcquiredNativeSupport} from './terrain-contour-domain-owner.js?v=1.3.20';
+import {nativeDirectionalServiceTerms} from './terrain-directional-certificate.js?v=1.3.22';
+import {nativeCoplanarServiceTerms,NATIVE_COPLANAR_SERVICE_METHOD} from './terrain-native-service.js?v=1.3.22';
+import {readExactNativeDomainAreaTerms,readAcquiredNativeSupport} from './terrain-contour-domain-owner.js?v=1.3.22';
 export {NATIVE_COPLANAR_SERVICE_METHOD};
 import {
   createTerrainBudget
 }
-from './terrain-budget.js?v=1.3.20';
+from './terrain-budget.js?v=1.3.22';
 import {
   fromUTM,
   toUTM
 }
-from './coordinate-system.js?v=1.3.20';
+from './coordinate-system.js?v=1.3.22';
 import {
   Q,
   rationalSquareRoot,
@@ -36,27 +36,27 @@ import {
   nextUp,
   nextDown
 }
-from './terrain-exact.js?v=1.3.20';
-import {SOURCE_DOMAIN_AXIS_CONVENTION,SOURCE_PARAMETER_OPERATION,resolveSourceAxis} from './terrain-axis-geometry.js?v=1.3.20';
-import {FINITE_POLYLINE_AXIS_CONVENTION,POLYLINE_SOURCE_PARAMETER_OPERATION,validFinitePolylineSourceAxisSchema} from './terrain-polyline-source.js?v=1.3.20';
+from './terrain-exact.js?v=1.3.22';
+import {SOURCE_DOMAIN_AXIS_CONVENTION,SOURCE_PARAMETER_OPERATION,resolveSourceAxis} from './terrain-axis-geometry.js?v=1.3.22';
+import {FINITE_POLYLINE_AXIS_CONVENTION,POLYLINE_SOURCE_PARAMETER_OPERATION,validFinitePolylineSourceAxisSchema} from './terrain-polyline-source.js?v=1.3.22';
 import {
   axisPieces
 }
-from './terrain-surface-flow.js?v=1.3.20';
+from './terrain-surface-flow.js?v=1.3.22';
 import {
   certifyContourElevation
 }
-from './terrain-contour-validation.js?v=1.3.20';
+from './terrain-contour-validation.js?v=1.3.22';
 import {
   createAlgebraicField
 }
-from './terrain-algebraic.js?v=1.3.20';
-import {canonicalCutDomainScope} from './terrain-canonical-domain.js?v=1.3.20';
+from './terrain-algebraic.js?v=1.3.22';
+import {canonicalCutDomainScope} from './terrain-canonical-domain.js?v=1.3.22';
 import {
   createBandKernel,
   traceBandBundles
 }
-from './terrain-geodesic-flow.js?v=1.3.20';
+from './terrain-geodesic-flow.js?v=1.3.22';
 /** Compare an outward binary64 enclosure to exact binary-input thresholds.
  * Adding the ceiling in floating point first could admit an extra ULP. */
 export function widthBoundsWithin(bounds,centerM) {

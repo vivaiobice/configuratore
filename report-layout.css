@@ -9,3 +9,17 @@
 
 /* Long field names retain every character without consuming the notes/footer reserve. */
 .document-long-title h1{font-size:22px!important;line-height:1.25;overflow-wrap:anywhere}
+
+/* 1.3.22 — the three preview actions may wrap on narrow screens. */
+@media screen{
+ .report-preview-toolbar{flex-wrap:wrap}
+ .report-preview-toolbar button{min-width:0;white-space:normal}
+ @media(max-width:540px){.report-preview-column .report-preview-toolbar button{flex:1 1 130px}}
+}
+
+/* Catasto: full-size raster page; print the same composited PNG as the on-screen preview. */
+.document-cadastral-overview .document-overview img{width:100%;height:auto;max-height:none;object-fit:contain}
+@media print{
+ .document-cadastral-overview .document-overview{margin:5mm 0!important}
+ .document-cadastral-overview .document-overview img{width:100%!important;height:auto!important;max-height:150mm!important;object-fit:contain;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}

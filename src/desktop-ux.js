@@ -1,5 +1,5 @@
-import {createMapToolbarLayout} from './map-toolbar-layout.js?v=1.3.20';
-import {calculateManualArea} from './project-calculator.js?v=1.3.20';
+import {createMapToolbarLayout} from './map-toolbar-layout.js?v=1.3.22';
+import {calculateManualArea} from './project-calculator.js?v=1.3.22';
 
 function formatItalianInteger(value){
  const integer=Math.trunc(Number(value));
